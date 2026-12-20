@@ -1,11 +1,12 @@
 {
 	"key.bazaarflip.toggle_hud": "Bazaarフリップ表示の切り替え",
 	"key.category.bazaarflip.main": "Bazaar Flip Helper",
-	"bazaarflip.backlog.set": "売れ残り日数の上限を %s日 に設定しました",
+	"bazaarflip.backlog.set": "売れ残り期間の上限を %s に設定しました",
 	"bazaarflip.backlog.disabled": "売れ残り日数フィルタを無効にしました",
-	"bazaarflip.backlog.list": "  売残%s日",
-	"bazaarflip.backlog.item": "売れ残り日数: %s日（上限: %s）",
+	"bazaarflip.backlog.list": "  売残%s",
+	"bazaarflip.backlog.item": "売れ残り期間: %s（上限: %s）",
 	"bazaarflip.backlog.off": "なし",
 	"bazaarflip.backlog.excluded": "売れ残り日数が上限を超えるため対象外です",
-	"bazaarflip.hud.header": "商品 / 買い→売り / 利益/時 / 売残"
+	"bazaarflip.hud.header": "商品 / 買い→売り / 利益/時 / 売残",
+	"bazaarflip.backlog.invalid": "値が読めません。例: 12h、3d、0（無効）"
 }

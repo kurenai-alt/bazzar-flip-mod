@@ -18,7 +18,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip tax 1.125` | Bazaar税率（%）。Bazaar Flipper強化に合わせて変更 |
 | `/bzflip minvolume 200` | 1時間あたり取引量がこれ未満の品目を除外 |
 | `/bzflip minmargin 2` | 利益率（%）がこれ未満の品目を除外 |
-| `/bzflip backlog 3` | 売れ残り日数（sales backlog）がこの日数を超える品目を除外。既定3日、`0` 以下で無効 |
+| `/bzflip backlog 12h` / `/bzflip backlog 3d` | 売れ残り期間（sales backlog）が上限を超える品目を除外。`h` で時間、`d` または単位なしで日。既定3日、`0` 以下で無効 |
 | `/bzflip settings` | 今の設定 |
 
 設定は `.minecraft/config/bazaarflip.json` に保存されます（`volumeShare` = 市場の取引量のうち自分が取れると見込む割合、`refreshSeconds` = 更新間隔 なども変更可）。
@@ -34,7 +34,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
   - 売り注文の総数量は API の `sell_summary` の各注文の `amount` 合計（一覧が無ければ `quick_status.sellVolume`）
   - `sellMovingWeek` が 0 の品目は無限大として除外
   - **この式は推測です。** 参考にしたサイトの式は未確認です。また API の名前は直感と逆で、`sell_summary` と `sellMovingWeek` はどちらも即売り側（買い注文の板とその約定量）を表します。`sell_summary` は上位の注文だけに切り詰められているため、合計が実際より小さく出ることがあります
-  - 一覧（`/bzflip`）、詳細（`/bzflip item`）、HUD に表示されます
+  - 一覧（`/bzflip`）、詳細（`/bzflip item`）、HUD に表示されます。1日未満は時間（例 `18.5h`）、それ以上は日（例 `2.3d`）で表示
 
 ## ビルド方法
 

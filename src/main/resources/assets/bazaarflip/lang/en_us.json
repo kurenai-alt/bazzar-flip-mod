@@ -1,11 +1,12 @@
 {
 	"key.bazaarflip.toggle_hud": "Toggle Bazaar Flip HUD",
 	"key.category.bazaarflip.main": "Bazaar Flip Helper",
-	"bazaarflip.backlog.set": "Max sales backlog set to %s days",
+	"bazaarflip.backlog.set": "Max sales backlog set to %s",
 	"bazaarflip.backlog.disabled": "Sales backlog filter disabled",
-	"bazaarflip.backlog.list": "  backlog %sd",
-	"bazaarflip.backlog.item": "Sales backlog: %s days (limit: %s)",
+	"bazaarflip.backlog.list": "  backlog %s",
+	"bazaarflip.backlog.item": "Sales backlog: %s (limit: %s)",
 	"bazaarflip.backlog.off": "off",
 	"bazaarflip.backlog.excluded": "Excluded: sales backlog is over the limit",
-	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog"
+	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog",
+	"bazaarflip.backlog.invalid": "Invalid value. Examples: 12h, 3d, 0 (off)"
 }

@@ -23,7 +23,14 @@ public record FlipResult(
         double profitPerHour,
         double backlogDays
 ) {
-    /** 3.2日 のような表示。無限大は ∞。 */
+    /** 売れ残り期間の表示。1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */
+    public static String backlog(double days) {
+        if (Double.isInfinite(days) || Double.isNaN(days)) return "∞";
+        if (days < 1) return String.format("%.1fh", days * 24);
+        return days(days) + "d";
+    }
+
+    /** 3.2 のような日数の数値表示。無限大は ∞。 */
     public static String days(double d) {
         if (Double.isInfinite(d) || Double.isNaN(d)) return "∞";
         return d >= 100 ? String.format("%.0f", d) : String.format("%.1f", d);

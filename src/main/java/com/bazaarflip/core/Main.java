@@ -20,11 +20,11 @@ public final class Main {
         System.out.printf("%-28s %10s %10s %9s %7s %10s %8s%n",
                 "商品", "買い注文", "売り注文", "利益/個", "利益率", "利益/時", "backlog");
         for (FlipResult r : top) {
-            System.out.printf("%-28s %10s %10s %9s %6.1f%% %10s %7s日%n",
+            System.out.printf("%-28s %10s %10s %9s %6.1f%% %10s %8s%n",
                     r.product().displayName(),
                     FlipResult.coins(r.buyPrice()), FlipResult.coins(r.sellPrice()),
                     FlipResult.coins(r.profitPerItem()), r.marginPercent(),
-                    FlipResult.coins(r.profitPerHour()), FlipResult.days(r.backlogDays()));
+                    FlipResult.coins(r.profitPerHour()), FlipResult.backlog(r.backlogDays()));
         }
     }
 }

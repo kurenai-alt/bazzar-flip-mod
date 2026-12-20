@@ -58,7 +58,7 @@ public final class FlipHud implements HudElement {
             graphics.text(font, name, x, y, NAME);
             graphics.text(font, FlipResult.coins(r.buyPrice()) + "→" + FlipResult.coins(r.sellPrice()), x + 110, y, DIM);
             graphics.text(font, "+" + FlipResult.coins(r.profitPerHour()), x + 180, y, PROFIT);
-            graphics.text(font, FlipResult.days(r.backlogDays()) + "d", x + 228, y, BACKLOG);
+            graphics.text(font, FlipResult.backlog(r.backlogDays()), x + 228, y, BACKLOG);
             y += lineH;
         }
     }

@@ -116,22 +116,49 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                             applySettings(ctx, String.format("最低利益率: %.1f%%", config.calc.minMarginPercent));
                                             return 1;
                                         })))
+                        // /bzflip backlog <12h | 3d | 3>  単位なしは日。0以下でフィルタなし
                         .then(literal("backlog")
-                                .then(argument("days", DoubleArgumentType.doubleArg())
+                                .then(argument("value", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> {
+                                            for (String v : new String[]{"6h", "12h", "24h", "3d", "0"}) builder.suggest(v);
+                                            return builder.buildFuture();
+                                        })
                                         .executes(ctx -> {
-                                            double d = DoubleArgumentType.getDouble(ctx, "days");
-                                            config.calc.maxBacklogDays = d;
-                                            config.save();
-                                            tracker.recompute();
-                                            ctx.getSource().sendFeedback((d > 0
-                                                    ? Component.translatable("bazaarflip.backlog.set", FlipResult.days(d))
-                                                    : Component.translatable("bazaarflip.backlog.disabled"))
-                                                    .withStyle(ChatFormatting.YELLOW));
-                                            return 1;
+                                            Double days = parseBacklogDays(StringArgumentType.getString(ctx, "value"));
+                                            if (days == null) {
+                                                ctx.getSource().sendError(Component.translatable("bazaarflip.backlog.invalid"));
+                                                return 0;
+                                            }
+                                            return setBacklog(ctx, days);
                                         })))
                         .then(literal("settings").executes(this::showSettings))
                         .then(literal("help").executes(this::showHelp))
         ));
+    }
+
+    /** "12h" → 0.5日、"3d" / "3" → 3日。読めなければ null。 */
+    static Double parseBacklogDays(String raw) {
+        String v = raw.trim().toLowerCase(Locale.ROOT);
+        double factor = 1.0;
+        if (v.endsWith("h")) { factor = 1.0 / 24.0; v = v.substring(0, v.length() - 1); }
+        else if (v.endsWith("d")) { v = v.substring(0, v.length() - 1); }
+        try {
+            double n = Double.parseDouble(v);
+            return Double.isFinite(n) ? n * factor : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private int setBacklog(CommandContext<FabricClientCommandSource> ctx, double days) {
+        config.calc.maxBacklogDays = days;
+        config.save();
+        tracker.recompute();
+        ctx.getSource().sendFeedback((days > 0
+                ? Component.translatable("bazaarflip.backlog.set", FlipResult.backlog(days))
+                : Component.translatable("bazaarflip.backlog.disabled"))
+                .withStyle(ChatFormatting.YELLOW));
+        return 1;
     }
 
     private int showTop(CommandContext<FabricClientCommandSource> ctx, int count) {
@@ -153,7 +180,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
                             .withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal("  ≈+" + FlipResult.coins(r.profitPerHour()) + "/時")
                             .withStyle(ChatFormatting.GREEN))
-                    .append(Component.translatable("bazaarflip.backlog.list", FlipResult.days(r.backlogDays()))
+                    .append(Component.translatable("bazaarflip.backlog.list", FlipResult.backlog(r.backlogDays()))
                             .withStyle(ChatFormatting.LIGHT_PURPLE)));
         }
         return 1;
@@ -173,8 +200,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
         src.sendFeedback(Component.literal("週間の約定量: 即売り " + FlipResult.coins(p.instaSellWeek())
                 + " / 即買い " + FlipResult.coins(p.instaBuyWeek())));
         double limit = config.calc.maxBacklogDays;
-        src.sendFeedback(Component.translatable("bazaarflip.backlog.item", FlipResult.days(p.backlogDays()),
-                limit > 0 ? Component.literal(FlipResult.days(limit)) : Component.translatable("bazaarflip.backlog.off"))
+        src.sendFeedback(Component.translatable("bazaarflip.backlog.item", FlipResult.backlog(p.backlogDays()),
+                limit > 0 ? Component.literal(FlipResult.backlog(limit)) : Component.translatable("bazaarflip.backlog.off"))
                 .withStyle(ChatFormatting.LIGHT_PURPLE));
         FlipResult r = tracker.find(id);
         if (r == null && limit > 0 && !(p.backlogDays() <= limit)) {
@@ -195,13 +222,13 @@ public final class BazaarFlipClient implements ClientModInitializer {
         info(ctx, String.format("予算 %s / 税率 %.3f%% / 最低取引量 %s/時 / 最低利益率 %.1f%% / 取り分 %.0f%% / 更新間隔 %d秒 / 売れ残り上限 %s",
                 FlipResult.coins(s.budget), s.taxRate * 100, FlipResult.coins(s.minHourlyVolume),
                 s.minMarginPercent, s.volumeShare * 100, config.refreshSeconds,
-                s.maxBacklogDays > 0 ? FlipResult.days(s.maxBacklogDays) + "日" : "なし"));
+                s.maxBacklogDays > 0 ? FlipResult.backlog(s.maxBacklogDays) : "なし"));
         return 1;
     }
 
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <日数,0以下で無効> / settings");
+        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <12h|3d> (単位なしは日, 0以下で無効) / settings");
         return 1;
     }
 
