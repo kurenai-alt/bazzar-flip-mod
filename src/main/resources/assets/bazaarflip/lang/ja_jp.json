@@ -35,9 +35,6 @@
 	"bazaarflip.sort.backlog": "売れ残りが短い",
 	"bazaarflip.gui.sort": "並べ替え",
 	"bazaarflip.gui.enchants": "エンチャント本を含める",
-	"bazaarflip.gui.section.npc": "NPC・上限",
-	"bazaarflip.gui.npc": "NPCの方が高ければNPC価格",
-	"bazaarflip.gui.npconly": "NPC売りの品目だけ表示",
 	"bazaarflip.gui.maxoffers": "注文数の上限（1件71,680個）",
 	"bazaarflip.gui.maxitems": "個数の上限",
 	"bazaarflip.gui.unlimited": "無制限",
@@ -45,5 +42,10 @@
 	"bazaarflip.npc.none": "NPCには売れません",
 	"bazaarflip.enchant.excluded": "エンチャント本は除外する設定なので対象外です",
 	"bazaarflip.orders.item": "注文の分け方: %s件（1件最大%s個、最後の注文は%s個）",
-	"bazaarflip.gui.minprice": "最低買値"
+	"bazaarflip.gui.minprice": "最低買値",
+	"bazaarflip.mode.bazaar": "Bazaar Flip",
+	"bazaarflip.mode.npc": "NPC Flip",
+	"bazaarflip.gui.mode": "モード",
+	"bazaarflip.gui.section.mode": "モード",
+	"bazaarflip.gui.section.limits": "上限"
 }

@@ -11,6 +11,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,6 +76,11 @@ public final class ConfigScreen extends Screen {
      * 当たり判定とドラッグはすべてこの値で行う。
      */
     private double lastMx = -1, lastMy = -1;
+    /**
+     * 左ボタンの状態を毎フレーム直接読む。他のmodがクリックイベントを横取りする環境でも
+     * 確実に反応させるため、クリックの処理はイベントではなくこの状態の変化で行う。
+     */
+    private Boolean leftWasDown = null;
 
     public ConfigScreen(FlipConfig config, FlipTracker tracker, FlipHud hud) {
         super(Component.translatable("bazaarflip.gui.title"));
@@ -86,6 +92,12 @@ public final class ConfigScreen extends Screen {
 
     private void build() {
         FlipCalculator.Settings s = config.calc;
+
+        Section modeSec = new Section("bazaarflip.gui.section.mode");
+        modeSec.rows.add(new Cycle("bazaarflip.gui.mode",
+                () -> tr(BazaarFlipClient.modeKey(s.mode)),
+                () -> s.mode = (s.mode == null ? FlipCalculator.FlipMode.BAZAAR : s.mode).next()));
+        sections.add(modeSec);
 
         Section filter = new Section("bazaarflip.gui.section.filter");
         filter.rows.add(new Cycle("bazaarflip.gui.sort",
@@ -112,9 +124,7 @@ public final class ConfigScreen extends Screen {
         filter.rows.add(new Toggle("bazaarflip.gui.enchants", () -> s.includeEnchantments, v -> s.includeEnchantments = v));
         sections.add(filter);
 
-        Section npc = new Section("bazaarflip.gui.section.npc");
-        npc.rows.add(new Toggle("bazaarflip.gui.npc", () -> s.npcSell, v -> s.npcSell = v));
-        npc.rows.add(new Toggle("bazaarflip.gui.npconly", () -> s.npcOnly, v -> s.npcOnly = v));
+        Section npc = new Section("bazaarflip.gui.section.limits");
         npc.rows.add(new Slider("bazaarflip.gui.maxoffers", 0, 50, Scale.LINEAR, step(1),
                 () -> s.maxOffers, v -> s.maxOffers = (int) Math.round(v),
                 v -> v <= 0 ? tr("bazaarflip.gui.unlimited") : String.valueOf((int) Math.round(v)), InputParse::plain));
@@ -182,6 +192,7 @@ public final class ConfigScreen extends Screen {
         int mx = g.mouseX(), my = g.mouseY();
         lastMx = mx;
         lastMy = my;
+        pollMouse(mx, my);
         updateDrag(mx, my);
 
         // HUD（移動用の枠つき）
@@ -255,22 +266,35 @@ public final class ConfigScreen extends Screen {
 
     // ---------------------------------------------------------------- 入力
 
+    private void pollMouse(double mx, double my) {
+        long window = Minecraft.getInstance().getWindow().handle();
+        boolean down = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+        if (leftWasDown == null) leftWasDown = down; // 開いた瞬間に押しっぱなしだった分は無視
+        if (down && !leftWasDown) handleLeftClick(mx, my);
+        if (!down && leftWasDown) endDrag();
+        leftWasDown = down;
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = lastMx >= 0 ? lastMx : event.x(), my = lastMy >= 0 ? lastMy : event.y();
+        // 左クリックは pollMouse で処理する（二重に反応しないよう、ここでは受け取るだけ）
+        if (event.button() == 0) return true;
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    private void handleLeftClick(double mx, double my) {
         if (editing != null) commitEdit();
-        if (event.button() != 0) return super.mouseClicked(event, doubleClick);
 
         int x = panelX, y = panelY;
         if (inside(mx, my, x, y, WIDTH, HEADER_H)) {
             startDrag(Drag.PANEL, mx - panelX, my - panelY);
-            return true;
+            return;
         }
         y += HEADER_H;
         for (Section sec : sections) {
             if (inside(mx, my, x, y, WIDTH, SECTION_H)) {
                 sec.open = !sec.open;
-                return true;
+                return;
             }
             y += SECTION_H;
             if (!sec.open) continue;
@@ -287,18 +311,17 @@ public final class ConfigScreen extends Screen {
                     } else {
                         r.click();
                     }
-                    return true;
+                    return;
                 }
                 y += r.height();
             }
         }
-        if (overPanel(mx, my)) return true;
+        if (overPanel(mx, my)) return;
 
         if (config.hudEnabled && inside(mx, my, config.hudX, config.hudY, FlipHud.WIDTH, hud.height())) {
             startDrag(Drag.HUD, mx - config.hudX, my - config.hudY);
-            return true;
+            return;
         }
-        return super.mouseClicked(event, doubleClick);
     }
 
     private void startDrag(Drag d, double offX, double offY) {
@@ -315,12 +338,13 @@ public final class ConfigScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (drag != Drag.NONE) {
-            drag = Drag.NONE;
-            activeSlider = null;
-            return true;
-        }
+        if (event.button() == 0) return true; // pollMouse で処理
         return super.mouseReleased(event);
+    }
+
+    private void endDrag() {
+        drag = Drag.NONE;
+        activeSlider = null;
     }
 
     @Override

@@ -157,16 +157,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                             applySettings(ctx, "エンチャント本: " + (config.calc.includeEnchantments ? "含める" : "除外"));
                             return 1;
                         }))
-                        .then(literal("npc").executes(ctx -> {
-                            config.calc.npcSell = !config.calc.npcSell;
-                            applySettings(ctx, "NPC売り価格: " + (config.calc.npcSell ? "使う" : "使わない"));
-                            return 1;
-                        }))
-                        .then(literal("npconly").executes(ctx -> {
-                            config.calc.npcOnly = !config.calc.npcOnly;
-                            applySettings(ctx, "NPC売りの品目だけ表示: " + (config.calc.npcOnly ? "ON" : "OFF"));
-                            return 1;
-                        }))
+                        .then(literal("mode")
+                                .then(literal("bazaar").executes(ctx -> setMode(ctx, FlipCalculator.FlipMode.BAZAAR)))
+                                .then(literal("npc").executes(ctx -> setMode(ctx, FlipCalculator.FlipMode.NPC))))
                         .then(literal("maxoffers")
                                 .then(argument("count", IntegerArgumentType.integer(0, 1000))
                                         .executes(ctx -> {
@@ -206,6 +199,16 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    private int setMode(CommandContext<FabricClientCommandSource> ctx, FlipCalculator.FlipMode mode) {
+        config.calc.mode = mode;
+        applySettings(ctx, "モード: " + Component.translatable(modeKey(mode)).getString());
+        return 1;
+    }
+
+    static String modeKey(FlipCalculator.FlipMode mode) {
+        return "bazaarflip.mode." + (mode == null ? FlipCalculator.FlipMode.BAZAAR : mode).name().toLowerCase(Locale.ROOT);
+    }
+
     private int setSort(CommandContext<FabricClientCommandSource> ctx, FlipCalculator.SortMode mode) {
         config.calc.sortMode = mode;
         applySettings(ctx, "並べ替え: " + Component.translatable(sortKey(mode)).getString());
@@ -219,7 +222,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private int showTop(CommandContext<FabricClientCommandSource> ctx, int count) {
         if (!checkData(ctx)) return 0;
         List<FlipResult> rows = tracker.top(count);
-        ctx.getSource().sendFeedback(Component.literal("── Bazaar フリップ候補 上位" + rows.size() + "件（"
+        ctx.getSource().sendFeedback(Component.literal("── " + Component.translatable(modeKey(config.calc.mode)).getString() + " 候補 上位" + rows.size() + "件（"
                 + Component.translatable(sortKey(config.calc.sortMode)).getString() + "順・"
                 + tracker.secondsSinceUpdate() + "秒前のデータ）──").withStyle(ChatFormatting.GOLD));
         if (rows.isEmpty()) {
@@ -294,9 +297,10 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 FlipResult.coins(s.budget), s.taxRate * 100, FlipResult.coins(s.minHourlyVolume),
                 s.minMarginPercent, s.volumeShare * 100, config.refreshSeconds,
                 s.maxBacklogDays > 0 ? FlipResult.backlog(s.maxBacklogDays) : "なし"));
-        info(ctx, String.format("並べ替え %s / エンチャント本 %s / NPC売り %s / NPC売りのみ %s / 注文数上限 %s / 個数上限 %s",
+        info(ctx, String.format("モード %s / 並べ替え %s / エンチャント本 %s / 注文数上限 %s / 個数上限 %s",
+                Component.translatable(modeKey(s.mode)).getString(),
                 Component.translatable(sortKey(s.sortMode)).getString(),
-                s.includeEnchantments ? "含める" : "除外", s.npcSell ? "使う" : "使わない", s.npcOnly ? "ON" : "OFF",
+                s.includeEnchantments ? "含める" : "除外",
                 s.maxOffers > 0 ? s.maxOffers + "件" : "無制限", s.maxItems > 0 ? String.format("%,d", s.maxItems) : "無制限"));
         return 1;
     }
@@ -304,7 +308,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip sort <hour|total|item|backlog> / enchants / npc / npconly / maxoffers <件> / maxitems <個>");
+        info(ctx, "/bzflip mode <bazaar|npc> / sort <hour|total|item|backlog> / enchants / maxoffers <件> / maxitems <個>");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / settings");
         return 1;
     }

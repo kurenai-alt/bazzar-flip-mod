@@ -35,9 +35,6 @@
 	"bazaarflip.sort.backlog": "Sales backlog",
 	"bazaarflip.gui.sort": "Sort by",
 	"bazaarflip.gui.enchants": "Include enchanted books",
-	"bazaarflip.gui.section.npc": "NPC & limits",
-	"bazaarflip.gui.npc": "Use NPC price when higher",
-	"bazaarflip.gui.npconly": "Only items sold to NPC",
 	"bazaarflip.gui.maxoffers": "Max orders (71,680 each)",
 	"bazaarflip.gui.maxitems": "Max items total",
 	"bazaarflip.gui.unlimited": "No limit",
@@ -45,5 +42,10 @@
 	"bazaarflip.npc.none": "cannot be sold to NPC",
 	"bazaarflip.enchant.excluded": "Excluded: enchanted books are turned off",
 	"bazaarflip.orders.item": "Orders: %s (up to %s each, last order %s)",
-	"bazaarflip.gui.minprice": "Min buy price"
+	"bazaarflip.gui.minprice": "Min buy price",
+	"bazaarflip.mode.bazaar": "Bazaar Flip",
+	"bazaarflip.mode.npc": "NPC Flip",
+	"bazaarflip.gui.mode": "Mode",
+	"bazaarflip.gui.section.mode": "Mode",
+	"bazaarflip.gui.section.limits": "Limits"
 }

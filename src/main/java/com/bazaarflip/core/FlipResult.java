@@ -14,7 +14,7 @@ package com.bazaarflip.core;
  * @param budgetQty     /bzflip budget の予算で買える個数 = floor(予算 ÷ 買い注文価格)
  * @param budgetCost    その個数を買うのにかかるコイン
  * @param budgetProfit  その個数をすべて売ったときの利益（総利益）
- * @param npcSell       NPCに売る前提で計算したか（sellPrice は NPC 価格、backlogDays は NaN）
+ * @param npcSell       NPCモードで計算したか（sellPrice は NPC 価格、backlogDays は NaN）
  */
 public record FlipResult(
         Product product,

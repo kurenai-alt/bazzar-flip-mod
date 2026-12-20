@@ -13,8 +13,10 @@ import java.util.Map;
  * 予算で買える個数 = min(floor(予算 ÷ 買い注文価格), 注文数の上限 × 71,680, 個数の上限)
  * その利益（総利益） = 1個あたり利益 × 予算で買える個数
  *
- * NPC売り: NPCの買取価格が Bazaar の売り注文（税引き後）より高ければ、NPCに売る前提で計算する。
- * このときの取引量は買い注文側（即売り量）だけで決まり、売れ残り期間は対象外（N/A）。
+ * モード:
+ *   BAZAAR … 買い注文 → Bazaar の売り注文（従来どおり）
+ *   NPC    … 買い注文 → NPC に売る。NPC売りに税金はかからず、取引量は買い注文側（即売り量）だけで決まり、
+ *            売れ残り期間は対象外（N/A）。
  */
 public final class FlipCalculator {
 
@@ -35,16 +37,23 @@ public final class FlipCalculator {
         public double maxBacklogDays = 3.0;
         /** エンチャント本（ENCHANTMENT_～）も対象にするか。 */
         public boolean includeEnchantments = false;
-        /** NPCに売る方が高い品目は NPC 価格で計算するか。 */
-        public boolean npcSell = true;
-        /** NPCに売る品目だけを表示するか。 */
-        public boolean npcOnly = false;
+        /** フリップの種類（Bazaarで売る / NPCに売る）。 */
+        public FlipMode mode = FlipMode.BAZAAR;
         /** 出す注文の数の上限（1注文は最大 71,680 個）。0 = 無制限。 */
         public int maxOffers = 0;
         /** 扱う個数の上限。0 = 無制限。 */
         public long maxItems = 0;
         /** 並べ替えの基準。 */
         public SortMode sortMode = SortMode.PROFIT_PER_HOUR;
+    }
+
+    /** フリップの種類。 */
+    public enum FlipMode {
+        BAZAAR, NPC;
+
+        public FlipMode next() {
+            return this == BAZAAR ? NPC : BAZAAR;
+        }
     }
 
     /** 並べ替えの基準。 */
@@ -83,16 +92,19 @@ public final class FlipCalculator {
         double buy = p.topBuyOrder() + 0.1;
         if (p.topBuyOrder() <= 0 || buy < settings.minPrice) return null;
 
-        double bazaarSell = p.lowestSellOffer() > 0 ? p.lowestSellOffer() - 0.1 : 0;
-        double bazaarNet = bazaarSell * (1 - settings.taxRate);
-        Double npc = npcPrices.get(p.id());
-        boolean hasNpc = npc != null && npc > 0;
-        boolean useNpc = hasNpc && (settings.npcOnly || (settings.npcSell && npc > bazaarNet));
-        if (settings.npcOnly && !useNpc) return null;
-        if (!useNpc && bazaarSell <= 0) return null;
-
-        double sell = useNpc ? npc : bazaarSell;
-        double profitPerItem = (useNpc ? npc : bazaarNet) - buy; // NPC売りに税金はかからない
+        boolean useNpc = settings.mode == FlipMode.NPC;
+        double sell, net;
+        if (useNpc) {
+            Double npc = npcPrices.get(p.id());
+            if (npc == null || npc <= 0) return null;
+            sell = npc;
+            net = npc; // NPC売りに税金はかからない
+        } else {
+            if (p.lowestSellOffer() <= 0) return null;
+            sell = p.lowestSellOffer() - 0.1;
+            net = sell * (1 - settings.taxRate);
+        }
+        double profitPerItem = net - buy;
         if (profitPerItem <= 0) return null;
         double marginPercent = profitPerItem / buy * 100;
 

@@ -52,7 +52,8 @@ public final class FlipHud implements HudElement {
         graphics.fill(left, top, left + WIDTH, top + height(), BG);
 
         long age = tracker.secondsSinceUpdate();
-        String title = "Bazaar Flip" + (age >= 0 ? "  (" + age + "s)" : "");
+        String title = Component.translatable(BazaarFlipClient.modeKey(config.calc.mode)).getString()
+                + (age >= 0 ? "  (" + age + "s)" : "");
         graphics.text(font, title, x, y, TITLE);
         y += LINE_H;
         graphics.text(font, Component.translatable("bazaarflip.hud.header").getString(), x, y, DIM);
