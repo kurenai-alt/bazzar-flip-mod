@@ -13,7 +13,8 @@ package com.bazaarflip.core;
  * @param backlogDays   sales backlog（売れ残り日数）。定義は {@link Product#backlogDays()}
  * @param budgetQty     /bzflip budget の予算で買える個数 = floor(予算 ÷ 買い注文価格)
  * @param budgetCost    その個数を買うのにかかるコイン
- * @param budgetProfit  その個数をすべて売り注文で売ったときの税引き後利益
+ * @param budgetProfit  その個数をすべて売ったときの利益（総利益）
+ * @param npcSell       NPCに売る前提で計算したか（sellPrice は NPC 価格、backlogDays は NaN）
  */
 public record FlipResult(
         Product product,
@@ -27,8 +28,30 @@ public record FlipResult(
         double backlogDays,
         long budgetQty,
         double budgetCost,
-        double budgetProfit
+        double budgetProfit,
+        boolean npcSell
 ) {
+    /** 予算の個数を 71,680 個ずつの注文に分けたときの注文数。 */
+    public long orderCount() {
+        return (budgetQty + FlipCalculator.MAX_ORDER_SIZE - 1) / FlipCalculator.MAX_ORDER_SIZE;
+    }
+
+    /** 最後の注文の個数（全部が満杯なら 71,680）。 */
+    public long lastOrderSize() {
+        long rest = budgetQty % FlipCalculator.MAX_ORDER_SIZE;
+        return rest == 0 ? Math.min(budgetQty, FlipCalculator.MAX_ORDER_SIZE) : rest;
+    }
+
+    /** 売値の表示。NPC売りなら "3(NPC)"。 */
+    public String sellLabel() {
+        return coins(sellPrice) + (npcSell ? "(NPC)" : "");
+    }
+
+    /** 売れ残り期間の表示。NPC売りなら "NPC"。 */
+    public String backlogLabel() {
+        return npcSell ? "NPC" : backlog(backlogDays);
+    }
+
     /** 売れ残り期間の表示。1時間未満は分（45m）、1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */
     public static String backlog(double days) {
         if (Double.isInfinite(days) || Double.isNaN(days)) return "∞";

@@ -88,6 +88,9 @@ public final class ConfigScreen extends Screen {
         FlipCalculator.Settings s = config.calc;
 
         Section filter = new Section("bazaarflip.gui.section.filter");
+        filter.rows.add(new Cycle("bazaarflip.gui.sort",
+                () -> tr(BazaarFlipClient.sortKey(s.sortMode == null ? FlipCalculator.SortMode.PROFIT_PER_HOUR : s.sortMode)),
+                () -> s.sortMode = (s.sortMode == null ? FlipCalculator.SortMode.PROFIT_PER_HOUR : s.sortMode).next()));
         filter.rows.add(new Slider("bazaarflip.gui.budget", 100_000, 2_000_000_000, Scale.LOG, ConfigScreen::twoDigits,
                 () -> s.budget, v -> s.budget = v, FlipResult::coins, InputParse::coins));
         // 売れ残り期間は「分」で持つ。0 = フィルタなし。7日まではスライダー、それ以上はキーボード入力で。
@@ -104,7 +107,21 @@ public final class ConfigScreen extends Screen {
                 () -> s.volumeShare * 100, v -> s.volumeShare = v / 100.0, v -> String.format("%.0f%%", v), InputParse::plain));
         filter.rows.add(new Slider("bazaarflip.gui.tax", 1.0, 1.25, Scale.LINEAR, step(0.125),
                 () -> s.taxRate * 100, v -> s.taxRate = v / 100.0, v -> String.format("%.3f%%", v), InputParse::plain));
+        filter.rows.add(new Slider("bazaarflip.gui.minprice", 0, 1000, Scale.SQUARE, v -> v < 10 ? Math.round(v * 10) / 10.0 : Math.round(v),
+                () -> s.minPrice, v -> s.minPrice = v, FlipResult::coins, InputParse::coins));
+        filter.rows.add(new Toggle("bazaarflip.gui.enchants", () -> s.includeEnchantments, v -> s.includeEnchantments = v));
         sections.add(filter);
+
+        Section npc = new Section("bazaarflip.gui.section.npc");
+        npc.rows.add(new Toggle("bazaarflip.gui.npc", () -> s.npcSell, v -> s.npcSell = v));
+        npc.rows.add(new Toggle("bazaarflip.gui.npconly", () -> s.npcOnly, v -> s.npcOnly = v));
+        npc.rows.add(new Slider("bazaarflip.gui.maxoffers", 0, 50, Scale.LINEAR, step(1),
+                () -> s.maxOffers, v -> s.maxOffers = (int) Math.round(v),
+                v -> v <= 0 ? tr("bazaarflip.gui.unlimited") : String.valueOf((int) Math.round(v)), InputParse::plain));
+        npc.rows.add(new Slider("bazaarflip.gui.maxitems", 0, 10_000_000, Scale.SQUARE, ConfigScreen::twoDigits,
+                () -> s.maxItems, v -> s.maxItems = (long) Math.floor(v),
+                v -> v <= 0 ? tr("bazaarflip.gui.unlimited") : String.format("%,d", (long) v), InputParse::coins));
+        sections.add(npc);
 
         Section hudSec = new Section("bazaarflip.gui.section.hud");
         hudSec.rows.add(new Toggle("bazaarflip.gui.hud", () -> config.hudEnabled, v -> config.hudEnabled = v));
@@ -479,6 +496,31 @@ public final class ConfigScreen extends Screen {
         @Override
         void click() {
             action.run();
+        }
+    }
+
+    /** クリックするたびに次の選択肢へ切り替わる行。 */
+    private final class Cycle extends Row {
+        final java.util.function.Supplier<String> label;
+        final Runnable next;
+
+        Cycle(String key, java.util.function.Supplier<String> label, Runnable next) {
+            super(key);
+            this.label = label;
+            this.next = next;
+        }
+
+        @Override
+        void draw(GuiGraphicsExtractor g, Font font, int x, int y, int w, boolean hover) {
+            g.text(font, tr(key), x, y + 4, TEXT);
+            String v = "◀ " + label.get() + " ▶";
+            g.text(font, v, x + w - font.width(v), y + 4, ACCENT);
+        }
+
+        @Override
+        void click() {
+            next.run();
+            changed();
         }
     }
 

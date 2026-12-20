@@ -28,5 +28,22 @@
 	"bazaarflip.gui.refresh": "Refresh interval",
 	"bazaarflip.gui.refresh_now": "Refresh now",
 	"bazaarflip.gui.hint": "Drag title / HUD to move · drag or scroll sliders · click a value to type",
-	"bazaarflip.gui.hud_drag": "Drag to move HUD"
+	"bazaarflip.gui.hud_drag": "Drag to move HUD",
+	"bazaarflip.sort.profit_per_hour": "Profit/hour",
+	"bazaarflip.sort.total_profit": "Total profit",
+	"bazaarflip.sort.profit_per_item": "Profit/item",
+	"bazaarflip.sort.backlog": "Sales backlog",
+	"bazaarflip.gui.sort": "Sort by",
+	"bazaarflip.gui.enchants": "Include enchanted books",
+	"bazaarflip.gui.section.npc": "NPC & limits",
+	"bazaarflip.gui.npc": "Use NPC price when higher",
+	"bazaarflip.gui.npconly": "Only items sold to NPC",
+	"bazaarflip.gui.maxoffers": "Max orders (71,680 each)",
+	"bazaarflip.gui.maxitems": "Max items total",
+	"bazaarflip.gui.unlimited": "No limit",
+	"bazaarflip.npc.item": "NPC sell price: %s",
+	"bazaarflip.npc.none": "cannot be sold to NPC",
+	"bazaarflip.enchant.excluded": "Excluded: enchanted books are turned off",
+	"bazaarflip.orders.item": "Orders: %s (up to %s each, last order %s)",
+	"bazaarflip.gui.minprice": "Min buy price"
 }

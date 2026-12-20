@@ -3,6 +3,7 @@ package com.bazaarflip;
 import com.bazaarflip.core.BazaarClient;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.NpcPriceClient;
 import com.bazaarflip.core.Product;
 
 import java.util.List;
@@ -14,6 +15,9 @@ public final class FlipTracker {
     private final FlipConfig config;
     private final FlipCalculator calculator;
     private final AtomicBoolean fetching = new AtomicBoolean(false);
+    private final NpcPriceClient npcClient = new NpcPriceClient();
+    private final AtomicBoolean fetchingNpc = new AtomicBoolean(false);
+    private volatile long npcLoadedMillis = 0;
 
     private volatile List<Product> products = List.of();
     private volatile List<FlipResult> top = List.of();
@@ -36,6 +40,7 @@ public final class FlipTracker {
 
     /** 裏スレッドで取得を開始する。すでに取得中なら何もしない。 */
     public boolean refresh() {
+        refreshNpcPricesIfStale();
         if (!fetching.compareAndSet(false, true)) return false;
         client.fetchAsync().whenComplete((snap, err) -> {
             try {
@@ -56,6 +61,29 @@ public final class FlipTracker {
             }
         });
         return true;
+    }
+
+    /** NPC価格は起動時と1時間ごとに取得する（失敗したら次の更新で再試行）。 */
+    private void refreshNpcPricesIfStale() {
+        if (System.currentTimeMillis() - npcLoadedMillis < 60 * 60 * 1000L) return;
+        if (!fetchingNpc.compareAndSet(false, true)) return;
+        npcClient.fetchAsync().whenComplete((prices, err) -> {
+            try {
+                if (err != null) {
+                    BazaarFlipClient.LOGGER.warn("NPC価格の取得に失敗しました", err);
+                } else {
+                    calculator.setNpcPrices(prices);
+                    npcLoadedMillis = System.currentTimeMillis();
+                    recompute();
+                }
+            } finally {
+                fetchingNpc.set(false);
+            }
+        });
+    }
+
+    public Double npcPrice(String id) {
+        return calculator.npcPrice(id);
     }
 
     /** 設定変更後に、取得済みデータで計算し直す。 */

@@ -66,11 +66,11 @@ public final class FlipHud implements HudElement {
         }
         for (FlipResult r : rows) {
             String name = r.product().displayName();
-            if (name.length() > 18) name = name.substring(0, 17) + "…";
+            if (name.length() > 17) name = name.substring(0, 16) + "…";
             graphics.text(font, name, x, y, NAME);
-            graphics.text(font, FlipResult.coins(r.buyPrice()) + "→" + FlipResult.coins(r.sellPrice()), x + 110, y, DIM);
+            graphics.text(font, FlipResult.coins(r.buyPrice()) + "→" + r.sellLabel(), x + 110, y, DIM);
             graphics.text(font, "+" + FlipResult.coins(r.profitPerHour()), x + 180, y, PROFIT);
-            graphics.text(font, FlipResult.backlog(r.backlogDays()), x + 228, y, BACKLOG);
+            graphics.text(font, r.backlogLabel(), x + 228, y, BACKLOG);
             graphics.text(font, FlipResult.coins(r.budgetQty()), x + 262, y, NAME);
             graphics.text(font, "+" + FlipResult.coins(r.budgetProfit()), x + 304, y, BUDGET);
             y += LINE_H;

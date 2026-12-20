@@ -22,6 +22,12 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip minvolume 200` | 1時間あたり取引量がこれ未満の品目を除外 |
 | `/bzflip minmargin 2` | 利益率（%）がこれ未満の品目を除外 |
 | `/bzflip backlog 30m` / `12h` / `3d` | 売れ残り期間（sales backlog）が上限を超える品目を除外。`m` で分、`h` で時間、`d` または単位なしで日。既定3日、`0` 以下で無効 |
+| `/bzflip sort hour` / `total` / `item` / `backlog` | 並べ替え（1時間あたり利益／総利益／1個あたり利益／売れ残りが短い順） |
+| `/bzflip enchants` | エンチャント本を含めるかの切り替え（既定は除外） |
+| `/bzflip npc` | NPCに売る方が高い品目はNPC価格で計算するかの切り替え（既定はオン） |
+| `/bzflip npconly` | NPC売りの品目だけ表示するかの切り替え |
+| `/bzflip maxoffers 3` | 出す注文の数の上限（1注文は最大71,680個）。`0` で無制限 |
+| `/bzflip maxitems 500k` | 扱う個数の上限。`0` で無制限 |
 | `/bzflip settings` | 今の設定 |
 
 設定は `.minecraft/config/bazaarflip.json` に保存されます（`volumeShare` = 市場の取引量のうち自分が取れると見込む割合、`refreshSeconds` = 更新間隔 なども変更可）。
@@ -35,6 +41,9 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 - 予算で買える個数 = floor(予算 ÷ 買い注文価格)
 - 予算の利益 = 1個あたり利益 × 予算で買える個数（全部が売り注文で売れたと仮定）
 - 1時間あたり利益 = 1個あたり利益 × min(予算で買える個数, 取引量 × 取り分)
+- 予算で買える個数には「注文数の上限 × 71,680」と「個数の上限」もかかります。`/bzflip item` で注文の分け方（何件、最後の注文が何個か）を表示します
+- NPC売り：NPCの買取価格（Hypixelの公開アイテム一覧 `v2/resources/skyblock/items` の `npc_sell_price`、起動時と1時間ごとに取得）が、Bazaarの売り注文の税引き後より高ければNPCに売る前提で計算します。NPC売りに税金はかからず、取引量は買い注文側（即売り量）だけで決まり、売れ残り期間は対象外（`NPC` と表示）です
+- エンチャント本（`ENCHANTMENT_` で始まる商品）は既定で除外します
 - 売れ残り日数（sales backlog）= 売り注文の総数量 ÷ (sellMovingWeek ÷ 7)
   - 売り注文の総数量は API の `sell_summary` の各注文の `amount` 合計（一覧が無ければ `quick_status.sellVolume`）
   - `sellMovingWeek` が 0 の品目は無限大として除外

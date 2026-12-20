@@ -2,6 +2,7 @@ package com.bazaarflip.core;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 買い注文 → 売り注文 のフリップ候補を計算して並べる。
@@ -9,7 +10,11 @@ import java.util.List;
  * 1個あたり利益 = (売り注文価格 - 0.1) × (1 - 税率) - (買い注文価格 + 0.1)
  * 1時間に回せる個数 ≒ min(即売り量, 即買い量) / 168 × 取り分
  * 1時間あたり利益 = 1個あたり利益 × 回せる個数（予算で上限）
- * 予算で買える個数 = floor(予算 ÷ 買い注文価格)、その利益 = 1個あたり利益 × 予算で買える個数
+ * 予算で買える個数 = min(floor(予算 ÷ 買い注文価格), 注文数の上限 × 71,680, 個数の上限)
+ * その利益（総利益） = 1個あたり利益 × 予算で買える個数
+ *
+ * NPC売り: NPCの買取価格が Bazaar の売り注文（税引き後）より高ければ、NPCに売る前提で計算する。
+ * このときの取引量は買い注文側（即売り量）だけで決まり、売れ残り期間は対象外（N/A）。
  */
 public final class FlipCalculator {
 
@@ -28,9 +33,34 @@ public final class FlipCalculator {
         public double minPrice = 1.0;
         /** sales backlog（売れ残り日数）の上限。これより大きい品目は除外。0以下ならフィルタなし。 */
         public double maxBacklogDays = 3.0;
+        /** エンチャント本（ENCHANTMENT_～）も対象にするか。 */
+        public boolean includeEnchantments = false;
+        /** NPCに売る方が高い品目は NPC 価格で計算するか。 */
+        public boolean npcSell = true;
+        /** NPCに売る品目だけを表示するか。 */
+        public boolean npcOnly = false;
+        /** 出す注文の数の上限（1注文は最大 71,680 個）。0 = 無制限。 */
+        public int maxOffers = 0;
+        /** 扱う個数の上限。0 = 無制限。 */
+        public long maxItems = 0;
+        /** 並べ替えの基準。 */
+        public SortMode sortMode = SortMode.PROFIT_PER_HOUR;
     }
 
+    /** 並べ替えの基準。 */
+    public enum SortMode {
+        PROFIT_PER_HOUR, TOTAL_PROFIT, PROFIT_PER_ITEM, BACKLOG;
+
+        public SortMode next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
+    /** Bazaar の1注文あたりの最大個数。 */
+    public static final long MAX_ORDER_SIZE = 71_680;
+
     private final Settings settings;
+    private volatile Map<String, Double> npcPrices = Map.of();
 
     public FlipCalculator(Settings settings) {
         this.settings = settings;
@@ -40,36 +70,67 @@ public final class FlipCalculator {
         return settings;
     }
 
-    public FlipResult evaluate(Product p) {
-        double buy = p.topBuyOrder() + 0.1;
-        double sell = p.lowestSellOffer() - 0.1;
-        if (p.topBuyOrder() <= 0 || p.lowestSellOffer() <= 0 || buy < settings.minPrice) return null;
+    public void setNpcPrices(Map<String, Double> prices) {
+        this.npcPrices = Map.copyOf(prices);
+    }
 
-        double profitPerItem = sell * (1 - settings.taxRate) - buy;
+    public Double npcPrice(String id) {
+        return npcPrices.get(id);
+    }
+
+    public FlipResult evaluate(Product p) {
+        if (!settings.includeEnchantments && p.id().startsWith("ENCHANTMENT_")) return null;
+        double buy = p.topBuyOrder() + 0.1;
+        if (p.topBuyOrder() <= 0 || buy < settings.minPrice) return null;
+
+        double bazaarSell = p.lowestSellOffer() > 0 ? p.lowestSellOffer() - 0.1 : 0;
+        double bazaarNet = bazaarSell * (1 - settings.taxRate);
+        Double npc = npcPrices.get(p.id());
+        boolean hasNpc = npc != null && npc > 0;
+        boolean useNpc = hasNpc && (settings.npcOnly || (settings.npcSell && npc > bazaarNet));
+        if (settings.npcOnly && !useNpc) return null;
+        if (!useNpc && bazaarSell <= 0) return null;
+
+        double sell = useNpc ? npc : bazaarSell;
+        double profitPerItem = (useNpc ? npc : bazaarNet) - buy; // NPC売りに税金はかからない
         if (profitPerItem <= 0) return null;
         double marginPercent = profitPerItem / buy * 100;
 
-        double hourlyVolume = Math.min(p.instaSellWeek(), p.instaBuyWeek()) / 168.0;
+        double hourlyVolume = (useNpc ? p.instaSellWeek() : Math.min(p.instaSellWeek(), p.instaBuyWeek())) / 168.0;
         if (hourlyVolume < settings.minHourlyVolume || marginPercent < settings.minMarginPercent) return null;
 
-        double backlog = p.backlogDays();
-        if (settings.maxBacklogDays > 0 && !(backlog <= settings.maxBacklogDays)) return null;
+        double backlog = useNpc ? Double.NaN : p.backlogDays();
+        if (!useNpc && settings.maxBacklogDays > 0 && !(backlog <= settings.maxBacklogDays)) return null;
 
-        long affordable = (long) Math.floor(settings.budget / buy);
+        long cap = Long.MAX_VALUE;
+        if (settings.maxOffers > 0) cap = Math.min(cap, settings.maxOffers * MAX_ORDER_SIZE);
+        if (settings.maxItems > 0) cap = Math.min(cap, settings.maxItems);
+        long affordable = Math.min(cap, (long) Math.floor(settings.budget / buy));
         long hourlyItems = Math.min(affordable, (long) Math.floor(hourlyVolume * settings.volumeShare));
-        if (hourlyItems <= 0) return null;
+        if (affordable <= 0 || hourlyItems <= 0) return null;
 
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
                 hourlyItems, profitPerItem * hourlyItems, backlog,
-                affordable, buy * affordable, profitPerItem * affordable);
+                affordable, buy * affordable, profitPerItem * affordable, useNpc);
     }
 
-    /** 1時間あたり利益が大きい順に上位 limit 件。 */
+    private Comparator<FlipResult> comparator() {
+        return switch (settings.sortMode == null ? SortMode.PROFIT_PER_HOUR : settings.sortMode) {
+            case TOTAL_PROFIT -> Comparator.comparingDouble(FlipResult::budgetProfit).reversed();
+            case PROFIT_PER_ITEM -> Comparator.comparingDouble(FlipResult::profitPerItem).reversed();
+            // 売れ残りが短い順。NPC売り（N/A）は最後
+            case BACKLOG -> Comparator.comparingDouble((FlipResult r) -> Double.isNaN(r.backlogDays()) ? Double.MAX_VALUE : r.backlogDays())
+                    .thenComparing(Comparator.comparingDouble(FlipResult::profitPerHour).reversed());
+            case PROFIT_PER_HOUR -> Comparator.comparingDouble(FlipResult::profitPerHour).reversed();
+        };
+    }
+
+    /** 設定の並べ替え基準で上位 limit 件。 */
     public List<FlipResult> topFlips(List<Product> products, int limit) {
         return products.stream()
                 .map(this::evaluate)
                 .filter(r -> r != null)
-                .sorted(Comparator.comparingDouble(FlipResult::profitPerHour).reversed())
+                .sorted(comparator())
                 .limit(limit)
                 .toList();
     }
