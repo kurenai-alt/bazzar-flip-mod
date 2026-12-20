@@ -11,7 +11,6 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,11 +75,6 @@ public final class ConfigScreen extends Screen {
      * 当たり判定とドラッグはすべてこの値で行う。
      */
     private double lastMx = -1, lastMy = -1;
-    /**
-     * 左ボタンの状態を毎フレーム直接読む。他のmodがクリックイベントを横取りする環境でも
-     * 確実に反応させるため、クリックの処理はイベントではなくこの状態の変化で行う。
-     */
-    private Boolean leftWasDown = null;
 
     public ConfigScreen(FlipConfig config, FlipTracker tracker, FlipHud hud) {
         super(Component.translatable("bazaarflip.gui.title"));
@@ -192,7 +186,6 @@ public final class ConfigScreen extends Screen {
         int mx = g.mouseX(), my = g.mouseY();
         lastMx = mx;
         lastMy = my;
-        pollMouse(mx, my);
         updateDrag(mx, my);
 
         // HUD（移動用の枠つき）
@@ -266,20 +259,12 @@ public final class ConfigScreen extends Screen {
 
     // ---------------------------------------------------------------- 入力
 
-    private void pollMouse(double mx, double my) {
-        long window = Minecraft.getInstance().getWindow().handle();
-        boolean down = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
-        if (leftWasDown == null) leftWasDown = down; // 開いた瞬間に押しっぱなしだった分は無視
-        if (down && !leftWasDown) handleLeftClick(mx, my);
-        if (!down && leftWasDown) endDrag();
-        leftWasDown = down;
-    }
-
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // 左クリックは pollMouse で処理する（二重に反応しないよう、ここでは受け取るだけ）
-        if (event.button() == 0) return true;
-        return super.mouseClicked(event, doubleClick);
+        // 26.4 では左ボタンの番号が 0 とは限らないので isLeftMouse() で判定する
+        if (!event.isLeftMouse()) return super.mouseClicked(event, doubleClick);
+        handleLeftClick(lastMx >= 0 ? lastMx : event.x(), lastMy >= 0 ? lastMy : event.y());
+        return true;
     }
 
     private void handleLeftClick(double mx, double my) {
@@ -338,7 +323,10 @@ public final class ConfigScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) return true; // pollMouse で処理
+        if (event.isLeftMouse()) {
+            endDrag();
+            return true;
+        }
         return super.mouseReleased(event);
     }
 
