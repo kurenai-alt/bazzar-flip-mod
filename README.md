@@ -17,7 +17,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip item ENCHANTED_DIAMOND` | 品目の詳細とおすすめ価格（Tabで候補） |
 | `/bzflip refresh` | 今すぐデータ更新（通常は20秒ごとに自動。Hypixel側でデータが更新されたときだけ表示が変わります） |
 | `/bzflip hud` または **Jキー** | 画面左上の表示をON/OFF |
-| `/bzflip budget 50000000` | 1回のフリップに使う予算。一覧と `item` に、この予算で買える個数とその利益が出ます |
+| `/bzflip budget 50000000` | 1回のフリップに使う予算。一覧・`item`・HUD に、この予算で買える個数とその利益が出ます |
 | `/bzflip tax 1.125` | Bazaar税率（%）。Bazaar Flipper強化に合わせて変更 |
 | `/bzflip minvolume 200` | 1時間あたり取引量がこれ未満の品目を除外 |
 | `/bzflip minmargin 2` | 利益率（%）がこれ未満の品目を除外 |
@@ -45,7 +45,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 
 1. **JDK 25** をインストール（例: Adoptium Temurin 25）
 2. このフォルダで `./gradlew build`（Windowsは `gradlew.bat build`）
-3. `build/libs/bazaar-flip-helper-0.1.0.jar` を `.minecraft/mods/` に入れる
+3. `build/libs/bazaar-flip-helper-<バージョン>.jar` を `.minecraft/mods/` に入れる
 4. 同じ `mods` フォルダに **Fabric API（26.4用）** も入れ、Fabric Loader 0.20.1 以上で起動
 
 ## ファイル構成

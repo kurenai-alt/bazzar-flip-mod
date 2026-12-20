@@ -18,6 +18,7 @@ public final class FlipHud implements HudElement {
     private static final int DIM = 0xFFAAAAAA;
     private static final int ERROR = 0xFFFF5555;
     private static final int BACKLOG = 0xFFFF55FF;
+    private static final int BUDGET = 0xFFFFAA00;
 
     private final FlipConfig config;
     private final FlipTracker tracker;
@@ -35,7 +36,7 @@ public final class FlipHud implements HudElement {
 
         List<FlipResult> rows = tracker.top(config.hudLines);
         int x = 4, y = 4, lineH = 10;
-        int width = 262;
+        int width = 352;
         int lines = 2 + Math.max(1, rows.size());
         graphics.fill(x - 2, y - 2, x + width, y + lines * lineH + 1, BG);
 
@@ -59,6 +60,8 @@ public final class FlipHud implements HudElement {
             graphics.text(font, FlipResult.coins(r.buyPrice()) + "→" + FlipResult.coins(r.sellPrice()), x + 110, y, DIM);
             graphics.text(font, "+" + FlipResult.coins(r.profitPerHour()), x + 180, y, PROFIT);
             graphics.text(font, FlipResult.backlog(r.backlogDays()), x + 228, y, BACKLOG);
+            graphics.text(font, FlipResult.coins(r.budgetQty()), x + 262, y, NAME);
+            graphics.text(font, "+" + FlipResult.coins(r.budgetProfit()), x + 304, y, BUDGET);
             y += lineH;
         }
     }

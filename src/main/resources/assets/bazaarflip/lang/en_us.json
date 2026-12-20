@@ -7,7 +7,7 @@
 	"bazaarflip.backlog.item": "Sales backlog: %s (limit: %s)",
 	"bazaarflip.backlog.off": "off",
 	"bazaarflip.backlog.excluded": "Excluded: sales backlog is over the limit",
-	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog",
+	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog / qty / budget profit",
 	"bazaarflip.backlog.invalid": "Invalid value. Examples: 12h, 3d, 0 (off)",
 	"bazaarflip.budget.list": "  budget: %s pcs → +%s",
 	"bazaarflip.budget.item": "With budget %s: buy %s pcs (cost %s) → profit +%s after tax",
