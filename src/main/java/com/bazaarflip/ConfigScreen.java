@@ -3,6 +3,7 @@ package com.bazaarflip;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -357,11 +358,11 @@ public final class ConfigScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         if (editing != null) {
             int key = event.key();
-            if (key == 257 || key == 335) { // Enter / テンキーEnter
+            if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) {
                 commitEdit();
-            } else if (key == 256) {        // Esc は入力の取り消しだけ（画面は閉じない）
+            } else if (key == InputConstants.KEY_ESCAPE) { // Esc は入力の取り消しだけ（画面は閉じない）
                 editing = null;
-            } else if (key == 259) {        // Backspace
+            } else if (key == InputConstants.KEY_BACKSPACE) {
                 if (!editText.isEmpty()) editText = editText.substring(0, editText.length() - 1);
                 editError = false;
             }
