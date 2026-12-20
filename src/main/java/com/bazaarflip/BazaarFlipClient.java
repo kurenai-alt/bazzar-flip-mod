@@ -37,6 +37,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private FlipConfig config;
     private FlipTracker tracker;
     private KeyMapping toggleHudKey;
+    private KeyMapping openGuiKey;
+    /** チャットからコマンドで開くと、チャットが閉じるときに画面が上書きされるので次のtickで開く。 */
+    private boolean openGuiNextTick;
 
     @Override
     public void onInitializeClient() {
@@ -46,11 +49,18 @@ public final class BazaarFlipClient implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         toggleHudKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.bazaarflip.toggle_hud", InputConstants.KEY_J, category));
+        openGuiKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.bazaarflip.open_gui", InputConstants.KEY_K, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHudKey.consumeClick()) {
                 config.hudEnabled = !config.hudEnabled;
                 config.save();
+            }
+            while (openGuiKey.consumeClick()) openGuiNextTick = true;
+            if (openGuiNextTick) {
+                openGuiNextTick = false;
+                client.gui.setScreen(new ConfigScreen(config, tracker));
             }
             // ワールド（サーバー）に入っている間だけ取得する
             if (client.level != null) tracker.tick();
@@ -131,6 +141,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                             }
                                             return setBacklog(ctx, days);
                                         })))
+                        .then(literal("gui").executes(ctx -> { openGuiNextTick = true; return 1; }))
+                        .then(literal("config").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("settings").executes(this::showSettings))
                         .then(literal("help").executes(this::showHelp))
         ));
@@ -233,6 +245,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     }
 
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
+        info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <12h|3d> (単位なしは日, 0以下で無効) / settings");
         return 1;

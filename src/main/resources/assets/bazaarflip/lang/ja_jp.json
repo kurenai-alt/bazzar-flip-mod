@@ -10,5 +10,22 @@
 	"bazaarflip.hud.header": "商品 / 買い→売り / 利益/時 / 売残",
 	"bazaarflip.backlog.invalid": "値が読めません。例: 12h、3d、0（無効）",
 	"bazaarflip.budget.list": "  予算で%s個→+%s",
-	"bazaarflip.budget.item": "予算 %s なら: %s個 買える（費用 %s）→ 全部売ると税引き後 +%s"
+	"bazaarflip.budget.item": "予算 %s なら: %s個 買える（費用 %s）→ 全部売ると税引き後 +%s",
+	"key.bazaarflip.open_gui": "Bazaarフリップ設定を開く",
+	"bazaarflip.gui.title": "Bazaar Flip",
+	"bazaarflip.gui.matches": "該当 %s件",
+	"bazaarflip.gui.section.filter": "フィルタ",
+	"bazaarflip.gui.section.hud": "HUD",
+	"bazaarflip.gui.section.data": "データ",
+	"bazaarflip.gui.budget": "予算",
+	"bazaarflip.gui.backlog": "売れ残り期間の上限",
+	"bazaarflip.gui.minmargin": "最低利益率",
+	"bazaarflip.gui.minvolume": "最低取引量",
+	"bazaarflip.gui.share": "自分の取り分",
+	"bazaarflip.gui.tax": "Bazaar税",
+	"bazaarflip.gui.hud": "HUDを表示",
+	"bazaarflip.gui.hudlines": "HUDの行数",
+	"bazaarflip.gui.refresh": "更新間隔",
+	"bazaarflip.gui.refresh_now": "今すぐ更新",
+	"bazaarflip.gui.hint": "タイトルをドラッグで移動 / スライダー上でホイールで微調整"
 }

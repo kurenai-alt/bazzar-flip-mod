@@ -10,5 +10,22 @@
 	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog",
 	"bazaarflip.backlog.invalid": "Invalid value. Examples: 12h, 3d, 0 (off)",
 	"bazaarflip.budget.list": "  budget: %s pcs → +%s",
-	"bazaarflip.budget.item": "With budget %s: buy %s pcs (cost %s) → profit +%s after tax"
+	"bazaarflip.budget.item": "With budget %s: buy %s pcs (cost %s) → profit +%s after tax",
+	"key.bazaarflip.open_gui": "Open Bazaar Flip settings",
+	"bazaarflip.gui.title": "Bazaar Flip",
+	"bazaarflip.gui.matches": "%s matches",
+	"bazaarflip.gui.section.filter": "Filters",
+	"bazaarflip.gui.section.hud": "HUD",
+	"bazaarflip.gui.section.data": "Data",
+	"bazaarflip.gui.budget": "Budget",
+	"bazaarflip.gui.backlog": "Max sales backlog",
+	"bazaarflip.gui.minmargin": "Min margin",
+	"bazaarflip.gui.minvolume": "Min volume",
+	"bazaarflip.gui.share": "Your volume share",
+	"bazaarflip.gui.tax": "Bazaar tax",
+	"bazaarflip.gui.hud": "Show HUD",
+	"bazaarflip.gui.hudlines": "HUD rows",
+	"bazaarflip.gui.refresh": "Refresh interval",
+	"bazaarflip.gui.refresh_now": "Refresh now",
+	"bazaarflip.gui.hint": "Drag the title to move / scroll on a slider to fine-tune"
 }
