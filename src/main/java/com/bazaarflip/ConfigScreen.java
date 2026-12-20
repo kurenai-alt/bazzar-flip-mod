@@ -69,6 +69,12 @@ public final class ConfigScreen extends Screen {
     private String editText = "";
     private boolean editError;
     private boolean dirty;
+    /**
+     * 最後に描画したときのマウス位置（GUI座標）。
+     * マウスイベントの座標は環境によって描画と単位がずれることがあるため、
+     * 当たり判定とドラッグはすべてこの値で行う。
+     */
+    private double lastMx = -1, lastMy = -1;
 
     public ConfigScreen(FlipConfig config, FlipTracker tracker, FlipHud hud) {
         super(Component.translatable("bazaarflip.gui.title"));
@@ -157,6 +163,8 @@ public final class ConfigScreen extends Screen {
         Font font = Minecraft.getInstance().font;
         if (panelX < 0) panelX = Math.max(0, this.width - WIDTH - 10);
         int mx = g.mouseX(), my = g.mouseY();
+        lastMx = mx;
+        lastMy = my;
         updateDrag(mx, my);
 
         // HUD（移動用の枠つき）
@@ -232,7 +240,7 @@ public final class ConfigScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = event.x(), my = event.y();
+        double mx = lastMx >= 0 ? lastMx : event.x(), my = lastMy >= 0 ? lastMy : event.y();
         if (editing != null) commitEdit();
         if (event.button() != 0) return super.mouseClicked(event, doubleClick);
 
@@ -284,17 +292,13 @@ public final class ConfigScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (drag != Drag.NONE) {
-            updateDrag(event.x(), event.y());
-            return true;
-        }
+        if (drag != Drag.NONE) return true; // 位置の反映は描画ごとに updateDrag で行う
         return super.mouseDragged(event, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
         if (drag != Drag.NONE) {
-            updateDrag(event.x(), event.y());
             drag = Drag.NONE;
             activeSlider = null;
             return true;
@@ -303,7 +307,8 @@ public final class ConfigScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double scrollX, double scrollY) {
+    public boolean mouseScrolled(double rawX, double rawY, double scrollX, double scrollY) {
+        double mx = lastMx >= 0 ? lastMx : rawX, my = lastMy >= 0 ? lastMy : rawY;
         int x = panelX, y = panelY + HEADER_H;
         for (Section sec : sections) {
             y += SECTION_H;
@@ -316,7 +321,7 @@ public final class ConfigScreen extends Screen {
                 y += r.height();
             }
         }
-        return super.mouseScrolled(mx, my, scrollX, scrollY);
+        return super.mouseScrolled(rawX, rawY, scrollX, scrollY);
     }
 
     @Override
