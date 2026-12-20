@@ -1,0 +1,37 @@
+name: inspect-mc
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew && ./gradlew compileJava --stacktrace
+      - name: javap Minecraft input classes
+        run: |
+          JAR=$(find ~/.gradle .gradle -name "*.jar" -path "*minecraft*" 2>/dev/null | xargs -I{} sh -c 'unzip -l "{}" 2>/dev/null | grep -q "net/minecraft/client/MouseHandler.class" && echo "{}"' | head -1)
+          echo "JAR=$JAR"
+          {
+            echo "JAR: $JAR"
+            javap -p -c -cp "$JAR" net.minecraft.client.MouseHandler | sed -n '/onButton/,/^$/p'
+            echo "==== Screen"
+            javap -p -cp "$JAR" net.minecraft.client.gui.screens.Screen
+            echo "==== ContainerEventHandler"
+            javap -p -c -cp "$JAR" net.minecraft.client.gui.components.events.ContainerEventHandler | sed -n '/mouseClicked/,/^$/p'
+            echo "==== GuiEventListener"
+            javap -p -cp "$JAR" net.minecraft.client.gui.components.events.GuiEventListener
+          } > inspect.txt 2>&1
+          head -c 120000 inspect.txt > inspect-short.txt
+      - name: Save as release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete inspect --yes --cleanup-tag || true
+          gh release create inspect inspect.txt --title "inspect" --notes "debug" --prerelease
