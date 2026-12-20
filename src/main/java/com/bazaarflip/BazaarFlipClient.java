@@ -181,7 +181,10 @@ public final class BazaarFlipClient implements ClientModInitializer {
                     .append(Component.literal("  ≈+" + FlipResult.coins(r.profitPerHour()) + "/時")
                             .withStyle(ChatFormatting.GREEN))
                     .append(Component.translatable("bazaarflip.backlog.list", FlipResult.backlog(r.backlogDays()))
-                            .withStyle(ChatFormatting.LIGHT_PURPLE)));
+                            .withStyle(ChatFormatting.LIGHT_PURPLE))
+                    .append(Component.translatable("bazaarflip.budget.list", String.format("%,d", r.budgetQty()),
+                                    FlipResult.coins(r.budgetProfit()))
+                            .withStyle(ChatFormatting.GOLD)));
         }
         return 1;
     }
@@ -213,6 +216,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                     FlipResult.coins(r.buyPrice()), FlipResult.coins(r.sellPrice()),
                     FlipResult.coins(r.profitPerItem()), r.marginPercent(), FlipResult.coins(r.profitPerHour())))
                     .withStyle(ChatFormatting.GREEN));
+            src.sendFeedback(Component.translatable("bazaarflip.budget.item", FlipResult.coins(config.calc.budget),
+                            String.format("%,d", r.budgetQty()), FlipResult.coins(r.budgetCost()), FlipResult.coins(r.budgetProfit()))
+                    .withStyle(ChatFormatting.GOLD));
         }
         return 1;
     }

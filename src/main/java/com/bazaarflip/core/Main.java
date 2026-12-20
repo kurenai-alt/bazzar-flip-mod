@@ -17,14 +17,15 @@ public final class Main {
 
         FlipCalculator calc = new FlipCalculator(new FlipCalculator.Settings());
         List<FlipResult> top = calc.topFlips(products, 10);
-        System.out.printf("%-28s %10s %10s %9s %7s %10s %8s%n",
-                "商品", "買い注文", "売り注文", "利益/個", "利益率", "利益/時", "backlog");
+        System.out.printf("%-28s %10s %10s %9s %7s %10s %8s %9s %10s%n",
+                "商品", "買い注文", "売り注文", "利益/個", "利益率", "利益/時", "backlog", "予算で個数", "予算の利益");
         for (FlipResult r : top) {
-            System.out.printf("%-28s %10s %10s %9s %6.1f%% %10s %8s%n",
+            System.out.printf("%-28s %10s %10s %9s %6.1f%% %10s %8s %9d %10s%n",
                     r.product().displayName(),
                     FlipResult.coins(r.buyPrice()), FlipResult.coins(r.sellPrice()),
                     FlipResult.coins(r.profitPerItem()), r.marginPercent(),
-                    FlipResult.coins(r.profitPerHour()), FlipResult.backlog(r.backlogDays()));
+                    FlipResult.coins(r.profitPerHour()), FlipResult.backlog(r.backlogDays()),
+                    r.budgetQty(), FlipResult.coins(r.budgetProfit()));
         }
     }
 }

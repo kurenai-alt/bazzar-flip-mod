@@ -9,6 +9,7 @@ import java.util.List;
  * 1個あたり利益 = (売り注文価格 - 0.1) × (1 - 税率) - (買い注文価格 + 0.1)
  * 1時間に回せる個数 ≒ min(即売り量, 即買い量) / 168 × 取り分
  * 1時間あたり利益 = 1個あたり利益 × 回せる個数（予算で上限）
+ * 予算で買える個数 = floor(予算 ÷ 買い注文価格)、その利益 = 1個あたり利益 × 予算で買える個数
  */
 public final class FlipCalculator {
 
@@ -59,7 +60,8 @@ public final class FlipCalculator {
         if (hourlyItems <= 0) return null;
 
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
-                hourlyItems, profitPerItem * hourlyItems, backlog);
+                hourlyItems, profitPerItem * hourlyItems, backlog,
+                affordable, buy * affordable, profitPerItem * affordable);
     }
 
     /** 1時間あたり利益が大きい順に上位 limit 件。 */

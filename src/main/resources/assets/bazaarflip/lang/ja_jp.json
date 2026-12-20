@@ -8,5 +8,7 @@
 	"bazaarflip.backlog.off": "なし",
 	"bazaarflip.backlog.excluded": "売れ残り日数が上限を超えるため対象外です",
 	"bazaarflip.hud.header": "商品 / 買い→売り / 利益/時 / 売残",
-	"bazaarflip.backlog.invalid": "値が読めません。例: 12h、3d、0（無効）"
+	"bazaarflip.backlog.invalid": "値が読めません。例: 12h、3d、0（無効）",
+	"bazaarflip.budget.list": "  予算で%s個→+%s",
+	"bazaarflip.budget.item": "予算 %s なら: %s個 買える（費用 %s）→ 全部売ると税引き後 +%s"
 }

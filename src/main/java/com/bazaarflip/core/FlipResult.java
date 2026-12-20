@@ -11,6 +11,9 @@ package com.bazaarflip.core;
  * @param hourlyItems   1時間に自分が回せる見込み個数
  * @param profitPerHour 1時間あたりの見込み利益
  * @param backlogDays   sales backlog（売れ残り日数）。定義は {@link Product#backlogDays()}
+ * @param budgetQty     /bzflip budget の予算で買える個数 = floor(予算 ÷ 買い注文価格)
+ * @param budgetCost    その個数を買うのにかかるコイン
+ * @param budgetProfit  その個数をすべて売り注文で売ったときの税引き後利益
  */
 public record FlipResult(
         Product product,
@@ -21,7 +24,10 @@ public record FlipResult(
         double hourlyVolume,
         long hourlyItems,
         double profitPerHour,
-        double backlogDays
+        double backlogDays,
+        long budgetQty,
+        double budgetCost,
+        double budgetProfit
 ) {
     /** 売れ残り期間の表示。1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */
     public static String backlog(double days) {
