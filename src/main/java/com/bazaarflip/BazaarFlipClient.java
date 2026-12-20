@@ -1,6 +1,7 @@
 package com.bazaarflip;
 
 import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.InputParse;
 import com.bazaarflip.core.Product;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -36,6 +37,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
 
     private FlipConfig config;
     private FlipTracker tracker;
+    private FlipHud hud;
     private KeyMapping toggleHudKey;
     private KeyMapping openGuiKey;
     /** チャットからコマンドで開くと、チャットが閉じるときに画面が上書きされるので次のtickで開く。 */
@@ -60,13 +62,14 @@ public final class BazaarFlipClient implements ClientModInitializer {
             while (openGuiKey.consumeClick()) openGuiNextTick = true;
             if (openGuiNextTick) {
                 openGuiNextTick = false;
-                client.gui.setScreen(new ConfigScreen(config, tracker));
+                client.gui.setScreen(new ConfigScreen(config, tracker, hud));
             }
             // ワールド（サーバー）に入っている間だけ取得する
             if (client.level != null) tracker.tick();
         });
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), new FlipHud(config, tracker));
+        hud = new FlipHud(config, tracker);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), hud);
         registerCommands();
     }
 
@@ -126,11 +129,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                             applySettings(ctx, String.format("最低利益率: %.1f%%", config.calc.minMarginPercent));
                                             return 1;
                                         })))
-                        // /bzflip backlog <12h | 3d | 3>  単位なしは日。0以下でフィルタなし
+                        // /bzflip backlog <30m | 12h | 3d | 3>  単位なしは日。0以下でフィルタなし
                         .then(literal("backlog")
                                 .then(argument("value", StringArgumentType.word())
                                         .suggests((ctx, builder) -> {
-                                            for (String v : new String[]{"6h", "12h", "24h", "3d", "0"}) builder.suggest(v);
+                                            for (String v : new String[]{"30m", "6h", "12h", "3d", "0"}) builder.suggest(v);
                                             return builder.buildFuture();
                                         })
                                         .executes(ctx -> {
@@ -148,18 +151,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
         ));
     }
 
-    /** "12h" → 0.5日、"3d" / "3" → 3日。読めなければ null。 */
     static Double parseBacklogDays(String raw) {
-        String v = raw.trim().toLowerCase(Locale.ROOT);
-        double factor = 1.0;
-        if (v.endsWith("h")) { factor = 1.0 / 24.0; v = v.substring(0, v.length() - 1); }
-        else if (v.endsWith("d")) { v = v.substring(0, v.length() - 1); }
-        try {
-            double n = Double.parseDouble(v);
-            return Double.isFinite(n) ? n * factor : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
+        return InputParse.days(raw);
     }
 
     private int setBacklog(CommandContext<FabricClientCommandSource> ctx, double days) {
@@ -247,7 +240,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <12h|3d> (単位なしは日, 0以下で無効) / settings");
+        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / settings");
         return 1;
     }
 

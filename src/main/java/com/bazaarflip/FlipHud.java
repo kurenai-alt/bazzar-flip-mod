@@ -28,24 +28,35 @@ public final class FlipHud implements HudElement {
         this.tracker = tracker;
     }
 
+    public static final int WIDTH = 354;
+    private static final int LINE_H = 10;
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        Minecraft mc = Minecraft.getInstance();
-        if (!config.hudEnabled) return;
-        Font font = mc.font;
+        // 設定画面を開いている間は、設定画面側が移動用の枠つきで描く
+        if (!config.hudEnabled || ConfigScreen.isOpen()) return;
+        draw(graphics, config.hudX, config.hudY);
+    }
 
+    /** HUDの外枠の高さ（背景を含む）。 */
+    public int height() {
+        int lines = 2 + Math.max(1, tracker.top(config.hudLines).size());
+        return lines * LINE_H + 3;
+    }
+
+    /** (left, top) を背景の左上として描く。 */
+    public void draw(GuiGraphicsExtractor graphics, int left, int top) {
+        Font font = Minecraft.getInstance().font;
         List<FlipResult> rows = tracker.top(config.hudLines);
-        int x = 4, y = 4, lineH = 10;
-        int width = 352;
-        int lines = 2 + Math.max(1, rows.size());
-        graphics.fill(x - 2, y - 2, x + width, y + lines * lineH + 1, BG);
+        int x = left + 2, y = top + 2;
+        graphics.fill(left, top, left + WIDTH, top + height(), BG);
 
         long age = tracker.secondsSinceUpdate();
-        String title = "Bazaar Flip" + (age >= 0 ? "  (" + age + "秒前)" : "");
+        String title = "Bazaar Flip" + (age >= 0 ? "  (" + age + "s)" : "");
         graphics.text(font, title, x, y, TITLE);
-        y += lineH;
+        y += LINE_H;
         graphics.text(font, Component.translatable("bazaarflip.hud.header").getString(), x, y, DIM);
-        y += lineH;
+        y += LINE_H;
 
         if (rows.isEmpty()) {
             String msg = tracker.lastError() != null ? "取得失敗: " + tracker.lastError()
@@ -62,7 +73,7 @@ public final class FlipHud implements HudElement {
             graphics.text(font, FlipResult.backlog(r.backlogDays()), x + 228, y, BACKLOG);
             graphics.text(font, FlipResult.coins(r.budgetQty()), x + 262, y, NAME);
             graphics.text(font, "+" + FlipResult.coins(r.budgetProfit()), x + 304, y, BUDGET);
-            y += lineH;
+            y += LINE_H;
         }
     }
 }

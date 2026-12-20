@@ -29,9 +29,10 @@ public record FlipResult(
         double budgetCost,
         double budgetProfit
 ) {
-    /** 売れ残り期間の表示。1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */
+    /** 売れ残り期間の表示。1時間未満は分（45m）、1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */
     public static String backlog(double days) {
         if (Double.isInfinite(days) || Double.isNaN(days)) return "∞";
+        if (days * 24 < 1) return String.format("%.0fm", days * 24 * 60);
         if (days < 1) return String.format("%.1fh", days * 24);
         return days(days) + "d";
     }

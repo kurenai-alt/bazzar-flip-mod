@@ -19,6 +19,9 @@ public final class FlipConfig {
     public int hudLines = 5;
     /** 取得間隔（秒）。最短10秒。 */
     public int refreshSeconds = 20;
+    /** HUDの左上位置（GUI座標）。設定画面でドラッグして変更できる。 */
+    public int hudX = 4;
+    public int hudY = 4;
 
     public static FlipConfig load() {
         try {

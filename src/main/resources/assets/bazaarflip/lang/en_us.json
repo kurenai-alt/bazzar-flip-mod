@@ -8,7 +8,7 @@
 	"bazaarflip.backlog.off": "off",
 	"bazaarflip.backlog.excluded": "Excluded: sales backlog is over the limit",
 	"bazaarflip.hud.header": "Item / buy→sell / profit/h / backlog / qty / budget profit",
-	"bazaarflip.backlog.invalid": "Invalid value. Examples: 12h, 3d, 0 (off)",
+	"bazaarflip.backlog.invalid": "Invalid value. Examples: 30m, 12h, 3d, 0 (off)",
 	"bazaarflip.budget.list": "  budget: %s pcs → +%s",
 	"bazaarflip.budget.item": "With budget %s: buy %s pcs (cost %s) → profit +%s after tax",
 	"key.bazaarflip.open_gui": "Open Bazaar Flip settings",
@@ -27,5 +27,6 @@
 	"bazaarflip.gui.hudlines": "HUD rows",
 	"bazaarflip.gui.refresh": "Refresh interval",
 	"bazaarflip.gui.refresh_now": "Refresh now",
-	"bazaarflip.gui.hint": "Drag the title to move / scroll on a slider to fine-tune"
+	"bazaarflip.gui.hint": "Drag title / HUD to move · drag or scroll sliders · click a value to type",
+	"bazaarflip.gui.hud_drag": "Drag to move HUD"
 }
