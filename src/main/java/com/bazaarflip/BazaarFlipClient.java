@@ -1,0 +1,206 @@
+package com.bazaarflip;
+
+import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.Product;
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.util.List;
+import java.util.Locale;
+
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
+
+/**
+ * Bazaar Flip Helper のクライアント側エントリポイント。
+ * 表示のみで、Bazaar の操作（注文など）は一切自動化しない。
+ */
+public final class BazaarFlipClient implements ClientModInitializer {
+    public static final String MOD_ID = "bazaarflip";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private FlipConfig config;
+    private FlipTracker tracker;
+    private KeyMapping toggleHudKey;
+
+    @Override
+    public void onInitializeClient() {
+        config = FlipConfig.load();
+        tracker = new FlipTracker(config);
+
+        KeyMapping.Category category = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        toggleHudKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.bazaarflip.toggle_hud", InputConstants.KEY_J, category));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggleHudKey.consumeClick()) {
+                config.hudEnabled = !config.hudEnabled;
+                config.save();
+            }
+            // ワールド（サーバー）に入っている間だけ取得する
+            if (client.level != null) tracker.tick();
+        });
+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), new FlipHud(config, tracker));
+        registerCommands();
+    }
+
+    private void registerCommands() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> dispatcher.register(
+                literal("bzflip")
+                        .executes(ctx -> showTop(ctx, 10))
+                        .then(literal("top")
+                                .then(argument("count", IntegerArgumentType.integer(1, 50))
+                                        .executes(ctx -> showTop(ctx, IntegerArgumentType.getInteger(ctx, "count")))))
+                        .then(literal("item")
+                                .then(argument("id", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> {
+                                            String rem = builder.getRemaining().toUpperCase(Locale.ROOT);
+                                            for (Product p : tracker.products()) {
+                                                if (p.id().startsWith(rem)) builder.suggest(p.id());
+                                            }
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(ctx -> showItem(ctx, StringArgumentType.getString(ctx, "id")))))
+                        .then(literal("refresh").executes(ctx -> {
+                            boolean started = tracker.refresh();
+                            info(ctx, started ? "Bazaarデータを更新しています…（数秒後に /bzflip）" : "すでに更新中です");
+                            return 1;
+                        }))
+                        .then(literal("hud").executes(ctx -> {
+                            config.hudEnabled = !config.hudEnabled;
+                            config.save();
+                            info(ctx, "HUD表示: " + (config.hudEnabled ? "ON" : "OFF"));
+                            return 1;
+                        }))
+                        .then(literal("budget")
+                                .then(argument("coins", DoubleArgumentType.doubleArg(1))
+                                        .executes(ctx -> {
+                                            config.calc.budget = DoubleArgumentType.getDouble(ctx, "coins");
+                                            applySettings(ctx, "予算: " + FlipResult.coins(config.calc.budget));
+                                            return 1;
+                                        })))
+                        .then(literal("tax")
+                                .then(argument("percent", DoubleArgumentType.doubleArg(0, 10))
+                                        .executes(ctx -> {
+                                            config.calc.taxRate = DoubleArgumentType.getDouble(ctx, "percent") / 100.0;
+                                            applySettings(ctx, String.format("税率: %.3f%%", config.calc.taxRate * 100));
+                                            return 1;
+                                        })))
+                        .then(literal("minvolume")
+                                .then(argument("perHour", DoubleArgumentType.doubleArg(0))
+                                        .executes(ctx -> {
+                                            config.calc.minHourlyVolume = DoubleArgumentType.getDouble(ctx, "perHour");
+                                            applySettings(ctx, "最低取引量: " + FlipResult.coins(config.calc.minHourlyVolume) + "/時");
+                                            return 1;
+                                        })))
+                        .then(literal("minmargin")
+                                .then(argument("percent", DoubleArgumentType.doubleArg(0))
+                                        .executes(ctx -> {
+                                            config.calc.minMarginPercent = DoubleArgumentType.getDouble(ctx, "percent");
+                                            applySettings(ctx, String.format("最低利益率: %.1f%%", config.calc.minMarginPercent));
+                                            return 1;
+                                        })))
+                        .then(literal("settings").executes(this::showSettings))
+                        .then(literal("help").executes(this::showHelp))
+        ));
+    }
+
+    private int showTop(CommandContext<FabricClientCommandSource> ctx, int count) {
+        if (!checkData(ctx)) return 0;
+        List<FlipResult> rows = tracker.top(count);
+        ctx.getSource().sendFeedback(Component.literal("── Bazaar フリップ候補 上位" + rows.size() + "件（"
+                + tracker.secondsSinceUpdate() + "秒前のデータ）──").withStyle(ChatFormatting.GOLD));
+        if (rows.isEmpty()) {
+            info(ctx, "条件に合う品目がありません。/bzflip settings で条件を確認してください");
+            return 1;
+        }
+        int rank = 1;
+        for (FlipResult r : rows) {
+            ctx.getSource().sendFeedback(Component.literal(rank++ + ". ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(r.product().displayName()).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal("  買 " + FlipResult.coins(r.buyPrice()) + " → 売 " + FlipResult.coins(r.sellPrice()))
+                            .withStyle(ChatFormatting.AQUA))
+                    .append(Component.literal(String.format("  +%s/個 (%.1f%%)", FlipResult.coins(r.profitPerItem()), r.marginPercent()))
+                            .withStyle(ChatFormatting.YELLOW))
+                    .append(Component.literal("  ≈+" + FlipResult.coins(r.profitPerHour()) + "/時")
+                            .withStyle(ChatFormatting.GREEN)));
+        }
+        return 1;
+    }
+
+    private int showItem(CommandContext<FabricClientCommandSource> ctx, String id) {
+        if (!checkData(ctx)) return 0;
+        Product p = tracker.product(id);
+        if (p == null) {
+            ctx.getSource().sendError(Component.literal("商品IDが見つかりません: " + id + "（Tabキーで候補が出ます）"));
+            return 0;
+        }
+        var src = ctx.getSource();
+        src.sendFeedback(Component.literal("── " + p.displayName() + " ──").withStyle(ChatFormatting.GOLD));
+        src.sendFeedback(Component.literal("一番高い買い注文: " + FlipResult.coins(p.topBuyOrder()) + "（" + p.buyOrderCount() + "件）"));
+        src.sendFeedback(Component.literal("一番安い売り注文: " + FlipResult.coins(p.lowestSellOffer()) + "（" + p.sellOfferCount() + "件）"));
+        src.sendFeedback(Component.literal("週間の約定量: 即売り " + FlipResult.coins(p.instaSellWeek())
+                + " / 即買い " + FlipResult.coins(p.instaBuyWeek())));
+        FlipResult r = tracker.find(id);
+        if (r == null) {
+            src.sendFeedback(Component.literal("今の設定ではフリップ対象外です（利益なし・取引量不足など）").withStyle(ChatFormatting.RED));
+        } else {
+            src.sendFeedback(Component.literal(String.format("おすすめ: %s で買い注文 → %s で売り注文、+%s/個 (%.1f%%)、≈+%s/時",
+                    FlipResult.coins(r.buyPrice()), FlipResult.coins(r.sellPrice()),
+                    FlipResult.coins(r.profitPerItem()), r.marginPercent(), FlipResult.coins(r.profitPerHour())))
+                    .withStyle(ChatFormatting.GREEN));
+        }
+        return 1;
+    }
+
+    private int showSettings(CommandContext<FabricClientCommandSource> ctx) {
+        var s = config.calc;
+        info(ctx, String.format("予算 %s / 税率 %.3f%% / 最低取引量 %s/時 / 最低利益率 %.1f%% / 取り分 %.0f%% / 更新間隔 %d秒",
+                FlipResult.coins(s.budget), s.taxRate * 100, FlipResult.coins(s.minHourlyVolume),
+                s.minMarginPercent, s.volumeShare * 100, config.refreshSeconds));
+        return 1;
+    }
+
+    private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
+        info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
+        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / settings");
+        return 1;
+    }
+
+    private boolean checkData(CommandContext<FabricClientCommandSource> ctx) {
+        if (tracker.hasData()) return true;
+        if (tracker.lastError() != null) {
+            ctx.getSource().sendError(Component.literal("Bazaarデータの取得に失敗しました: " + tracker.lastError()));
+        } else {
+            info(ctx, "Bazaarデータを取得中です。数秒後にもう一度試してください");
+        }
+        tracker.refresh();
+        return false;
+    }
+
+    private void applySettings(CommandContext<FabricClientCommandSource> ctx, String msg) {
+        config.save();
+        tracker.recompute();
+        info(ctx, msg + " に設定しました");
+    }
+
+    private static void info(CommandContext<FabricClientCommandSource> ctx, String msg) {
+        ctx.getSource().sendFeedback(Component.literal(msg).withStyle(ChatFormatting.YELLOW));
+    }
+}

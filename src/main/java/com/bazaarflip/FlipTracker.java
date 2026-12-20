@@ -1,0 +1,88 @@
+package com.bazaarflip;
+
+import com.bazaarflip.core.BazaarClient;
+import com.bazaarflip.core.FlipCalculator;
+import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.Product;
+
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/** Bazaar データを定期的に（初期値20秒ごと）裏で取得し、最新のフリップ候補を保持する。 */
+public final class FlipTracker {
+    private final BazaarClient client = new BazaarClient();
+    private final FlipConfig config;
+    private final FlipCalculator calculator;
+    private final AtomicBoolean fetching = new AtomicBoolean(false);
+
+    private volatile List<Product> products = List.of();
+    private volatile List<FlipResult> top = List.of();
+    private volatile long lastUpdateMillis = 0;
+    private volatile String lastError = null;
+    private int ticksUntilRefresh = 0;
+
+    public FlipTracker(FlipConfig config) {
+        this.config = config;
+        this.calculator = new FlipCalculator(config.calc);
+    }
+
+    /** 毎tick呼ばれる。refreshSeconds ごとに取得する。 */
+    public void tick() {
+        if (--ticksUntilRefresh <= 0) {
+            ticksUntilRefresh = Math.max(10, config.refreshSeconds) * 20;
+            refresh();
+        }
+    }
+
+    /** 裏スレッドで取得を開始する。すでに取得中なら何もしない。 */
+    public boolean refresh() {
+        if (!fetching.compareAndSet(false, true)) return false;
+        client.fetchAsync().whenComplete((snap, err) -> {
+            try {
+                if (err != null) {
+                    lastError = String.valueOf(err.getCause() != null ? err.getCause().getMessage() : err.getMessage());
+                    BazaarFlipClient.LOGGER.warn("Bazaarデータの取得に失敗しました", err);
+                } else {
+                    lastError = null;
+                    // Hypixel 側のデータが新しくなったときだけ計算し直す
+                    if (snap.lastUpdated() != lastUpdateMillis) {
+                        products = snap.products();
+                        lastUpdateMillis = snap.lastUpdated();
+                        recompute();
+                    }
+                }
+            } finally {
+                fetching.set(false);
+            }
+        });
+        return true;
+    }
+
+    /** 設定変更後に、取得済みデータで計算し直す。 */
+    public void recompute() {
+        top = calculator.topFlips(products, 50);
+    }
+
+    public List<FlipResult> top(int n) {
+        List<FlipResult> t = top;
+        return t.subList(0, Math.min(n, t.size()));
+    }
+
+    public FlipResult find(String id) {
+        return calculator.find(products, id);
+    }
+
+    public Product product(String id) {
+        for (Product p : products) if (p.id().equalsIgnoreCase(id)) return p;
+        return null;
+    }
+
+    public List<Product> products() { return products; }
+    public boolean hasData() { return lastUpdateMillis > 0; }
+    public boolean isFetching() { return fetching.get(); }
+    public String lastError() { return lastError; }
+
+    public long secondsSinceUpdate() {
+        return lastUpdateMillis == 0 ? -1 : (System.currentTimeMillis() - lastUpdateMillis) / 1000;
+    }
+}

@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "bazaarflip",
+	"version": "${version}",
+	"name": "Bazaar Flip Helper",
+	"description": "Hypixel SkyBlock の Bazaar で儲かるフリップ候補を表示する補助mod（表示のみ・自動操作なし）",
+	"authors": ["か"],
+	"license": "MIT",
+	"icon": "assets/bazaarflip/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["com.bazaarflip.BazaarFlipClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

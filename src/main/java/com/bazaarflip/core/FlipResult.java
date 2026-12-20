@@ -1,0 +1,32 @@
+package com.bazaarflip.core;
+
+/**
+ * 1品目のフリップ評価結果。
+ *
+ * @param buyPrice      出すべき買い注文の単価
+ * @param sellPrice     出すべき売り注文の単価
+ * @param profitPerItem 税引き後の1個あたり利益
+ * @param marginPercent 利益率（%）
+ * @param hourlyVolume  1時間あたりの市場の約定量（推定）
+ * @param hourlyItems   1時間に自分が回せる見込み個数
+ * @param profitPerHour 1時間あたりの見込み利益
+ */
+public record FlipResult(
+        Product product,
+        double buyPrice,
+        double sellPrice,
+        double profitPerItem,
+        double marginPercent,
+        double hourlyVolume,
+        long hourlyItems,
+        double profitPerHour
+) {
+    /** 1,234,567 -> 1.23M のような短い表記。 */
+    public static String coins(double v) {
+        double a = Math.abs(v);
+        if (a >= 1e9) return String.format("%.2fB", v / 1e9);
+        if (a >= 1e6) return String.format("%.2fM", v / 1e6);
+        if (a >= 1e3) return String.format("%.1fk", v / 1e3);
+        return String.format("%.1f", v);
+    }
+}
