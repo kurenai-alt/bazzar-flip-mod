@@ -25,6 +25,8 @@ public final class FlipCalculator {
         public double minMarginPercent = 1.0;
         /** 買い価格の下限（極端に安い品目の誤差を除外）。 */
         public double minPrice = 1.0;
+        /** sales backlog（売れ残り日数）の上限。これより大きい品目は除外。0以下ならフィルタなし。 */
+        public double maxBacklogDays = 3.0;
     }
 
     private final Settings settings;
@@ -49,12 +51,15 @@ public final class FlipCalculator {
         double hourlyVolume = Math.min(p.instaSellWeek(), p.instaBuyWeek()) / 168.0;
         if (hourlyVolume < settings.minHourlyVolume || marginPercent < settings.minMarginPercent) return null;
 
+        double backlog = p.backlogDays();
+        if (settings.maxBacklogDays > 0 && !(backlog <= settings.maxBacklogDays)) return null;
+
         long affordable = (long) Math.floor(settings.budget / buy);
         long hourlyItems = Math.min(affordable, (long) Math.floor(hourlyVolume * settings.volumeShare));
         if (hourlyItems <= 0) return null;
 
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
-                hourlyItems, profitPerItem * hourlyItems);
+                hourlyItems, profitPerItem * hourlyItems, backlog);
     }
 
     /** 1時間あたり利益が大きい順に上位 limit 件。 */

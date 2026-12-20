@@ -10,6 +10,7 @@ package com.bazaarflip.core;
  * @param hourlyVolume  1時間あたりの市場の約定量（推定）
  * @param hourlyItems   1時間に自分が回せる見込み個数
  * @param profitPerHour 1時間あたりの見込み利益
+ * @param backlogDays   sales backlog（売れ残り日数）。定義は {@link Product#backlogDays()}
  */
 public record FlipResult(
         Product product,
@@ -19,8 +20,15 @@ public record FlipResult(
         double marginPercent,
         double hourlyVolume,
         long hourlyItems,
-        double profitPerHour
+        double profitPerHour,
+        double backlogDays
 ) {
+    /** 3.2日 のような表示。無限大は ∞。 */
+    public static String days(double d) {
+        if (Double.isInfinite(d) || Double.isNaN(d)) return "∞";
+        return d >= 100 ? String.format("%.0f", d) : String.format("%.1f", d);
+    }
+
     /** 1,234,567 -> 1.23M のような短い表記。 */
     public static String coins(double v) {
         double a = Math.abs(v);

@@ -75,7 +75,9 @@ public final class BazaarClient {
                     num(qs, "sellMovingWeek"),
                     num(qs, "buyMovingWeek"),
                     (int) num(qs, "buyOrders"),
-                    (int) num(qs, "sellOrders")
+                    (int) num(qs, "sellOrders"),
+                    totalAmount(p.getAsJsonArray("sell_summary")),
+                    num(qs, "sellVolume")
             ));
         }
         long lastUpdated = root.has("lastUpdated") ? root.get("lastUpdated").getAsLong() : System.currentTimeMillis();
@@ -85,6 +87,17 @@ public final class BazaarClient {
     private static double topPrice(JsonArray arr) {
         if (arr == null || arr.isEmpty()) return 0;
         return arr.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
+    }
+
+    /** 注文一覧の amount 合計。一覧そのものが無いときは -1（呼び出し側で sellVolume を使う）。 */
+    private static double totalAmount(JsonArray arr) {
+        if (arr == null) return -1;
+        double sum = 0;
+        for (JsonElement el : arr) {
+            JsonObject o = el.getAsJsonObject();
+            if (o.has("amount")) sum += o.get("amount").getAsDouble();
+        }
+        return sum;
     }
 
     private static double num(JsonObject o, String key) {
