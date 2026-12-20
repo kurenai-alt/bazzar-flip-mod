@@ -2,10 +2,17 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+repositories {
+	mavenCentral()
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// マウスボタンの状態を直接読むため。実行時は Minecraft 同梱の LWJGL が使われる
+	compileOnly "org.lwjgl:lwjgl:3.3.3"
+	compileOnly "org.lwjgl:lwjgl-glfw:3.3.3"
 }
 
 processResources {
