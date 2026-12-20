@@ -28,7 +28,7 @@ public final class FlipHud implements HudElement {
         this.tracker = tracker;
     }
 
-    public static final int WIDTH = 354;
+    public static final int WIDTH = 392;
     private static final int LINE_H = 10;
 
     @Override
@@ -36,6 +36,15 @@ public final class FlipHud implements HudElement {
         // 設定画面を開いている間は、設定画面側が移動用の枠つきで描く
         if (!config.hudEnabled || ConfigScreen.isOpen()) return;
         draw(graphics, config.hudX, config.hudY);
+    }
+
+    /** 買い注文が埋まる目安の色: 1時間以内=緑、12時間以内=黄、1日以内=橙、それ以上=赤。 */
+    static int fillColor(double days) {
+        double h = days * 24;
+        if (h <= 1) return 0xFF55FF55;
+        if (h <= 12) return 0xFFFFFF55;
+        if (h <= 24) return 0xFFFFAA00;
+        return 0xFFFF5555;
     }
 
     /** HUDの外枠の高さ（背景を含む）。 */
@@ -74,6 +83,7 @@ public final class FlipHud implements HudElement {
             graphics.text(font, r.backlogLabel(), x + 228, y, BACKLOG);
             graphics.text(font, FlipResult.coins(r.budgetQty()), x + 262, y, NAME);
             graphics.text(font, "+" + FlipResult.coins(r.budgetProfit()), x + 304, y, BUDGET);
+            graphics.text(font, FlipResult.backlog(r.buyFillDays()), x + 352, y, fillColor(r.buyFillDays()));
             y += LINE_H;
         }
     }

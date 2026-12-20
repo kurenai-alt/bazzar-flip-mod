@@ -15,6 +15,9 @@ package com.bazaarflip.core;
  * @param budgetCost    その個数を買うのにかかるコイン
  * @param budgetProfit  その個数をすべて売ったときの利益（総利益）
  * @param npcSell       NPCモードで計算したか（sellPrice は NPC 価格、backlogDays は NaN）
+ * @param buyFillDays   予算の個数ぶんの買い注文が埋まるまでの目安（日）。
+ *                      = 個数 ÷ (即売り量/週 ÷ 7)。市場の即売りがすべて自分の注文に来た場合の最短の目安（推定）
+ * @param sellFillDays  同じ個数の売り注文が売り切れるまでの目安（日）。= 個数 ÷ (即買い量/週 ÷ 7)。NPC売りなら 0
  */
 public record FlipResult(
         Product product,
@@ -29,8 +32,15 @@ public record FlipResult(
         long budgetQty,
         double budgetCost,
         double budgetProfit,
-        boolean npcSell
+        boolean npcSell,
+        double buyFillDays,
+        double sellFillDays
 ) {
+    /** 買って売り切るまでの合計の目安（日）。 */
+    public double cycleDays() {
+        return buyFillDays + sellFillDays;
+    }
+
     /** 予算の個数を 71,680 個ずつの注文に分けたときの注文数。 */
     public long orderCount() {
         return (budgetQty + FlipCalculator.MAX_ORDER_SIZE - 1) / FlipCalculator.MAX_ORDER_SIZE;

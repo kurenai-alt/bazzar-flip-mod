@@ -12,6 +12,9 @@ import java.util.Map;
  * 1時間あたり利益 = 1個あたり利益 × 回せる個数（予算で上限）
  * 予算で買える個数 = min(floor(予算 ÷ 買い注文価格), 注文数の上限 × 71,680, 個数の上限)
  * その利益（総利益） = 1個あたり利益 × 予算で買える個数
+ * 買い注文が埋まる目安（日） = 予算で買える個数 ÷ (即売り量/週 ÷ 7)
+ * 売り注文が売り切れる目安（日） = 予算で買える個数 ÷ (即買い量/週 ÷ 7)（NPC売りは 0）
+ *   ※ 市場の即売り/即買いがすべて自分の注文に来た場合の最短の目安。実際は他の注文と取り合うので遅くなる（推定）
  *
  * モード:
  *   BAZAAR … 買い注文 → Bazaar の売り注文（従来どおり）
@@ -43,6 +46,8 @@ public final class FlipCalculator {
         public int maxOffers = 0;
         /** 扱う個数の上限。0 = 無制限。 */
         public long maxItems = 0;
+        /** 買い注文が埋まるまでの目安の上限（日）。0以下ならフィルタなし。 */
+        public double maxBuyFillDays = 0;
         /** 並べ替えの基準。 */
         public SortMode sortMode = SortMode.PROFIT_PER_HOUR;
     }
@@ -58,7 +63,7 @@ public final class FlipCalculator {
 
     /** 並べ替えの基準。 */
     public enum SortMode {
-        PROFIT_PER_HOUR, TOTAL_PROFIT, PROFIT_PER_ITEM, BACKLOG;
+        PROFIT_PER_HOUR, TOTAL_PROFIT, PROFIT_PER_ITEM, BACKLOG, BUY_FILL;
 
         public SortMode next() {
             return values()[(ordinal() + 1) % values().length];
@@ -121,9 +126,19 @@ public final class FlipCalculator {
         long hourlyItems = Math.min(affordable, (long) Math.floor(hourlyVolume * settings.volumeShare));
         if (affordable <= 0 || hourlyItems <= 0) return null;
 
+        double buyFill = fillDays(affordable, p.instaSellWeek());
+        double sellFill = useNpc ? 0 : fillDays(affordable, p.instaBuyWeek());
+        if (settings.maxBuyFillDays > 0 && !(buyFill <= settings.maxBuyFillDays)) return null;
+
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
                 hourlyItems, profitPerItem * hourlyItems, backlog,
-                affordable, buy * affordable, profitPerItem * affordable, useNpc);
+                affordable, buy * affordable, profitPerItem * affordable, useNpc, buyFill, sellFill);
+    }
+
+    /** qty 個が、週 weekVolume 個のペースで約定したときにかかる日数。取引がなければ無限大。 */
+    public static double fillDays(long qty, double weekVolume) {
+        if (weekVolume <= 0) return Double.POSITIVE_INFINITY;
+        return qty / (weekVolume / 7.0);
     }
 
     private Comparator<FlipResult> comparator() {
@@ -132,6 +147,9 @@ public final class FlipCalculator {
             case PROFIT_PER_ITEM -> Comparator.comparingDouble(FlipResult::profitPerItem).reversed();
             // 売れ残りが短い順。NPC売り（N/A）は最後
             case BACKLOG -> Comparator.comparingDouble((FlipResult r) -> Double.isNaN(r.backlogDays()) ? Double.MAX_VALUE : r.backlogDays())
+                    .thenComparing(Comparator.comparingDouble(FlipResult::profitPerHour).reversed());
+            // 買い注文が早く埋まる順
+            case BUY_FILL -> Comparator.comparingDouble(FlipResult::buyFillDays)
                     .thenComparing(Comparator.comparingDouble(FlipResult::profitPerHour).reversed());
             case PROFIT_PER_HOUR -> Comparator.comparingDouble(FlipResult::profitPerHour).reversed();
         };

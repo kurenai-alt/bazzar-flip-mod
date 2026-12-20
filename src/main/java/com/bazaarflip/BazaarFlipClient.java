@@ -145,13 +145,32 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                             }
                                             return setBacklog(ctx, days);
                                         })))
+                        // /bzflip fill <30m | 12h | 3d | 0>  買い注文が埋まる目安の上限。0以下でフィルタなし
+                        .then(literal("fill")
+                                .then(argument("value", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> {
+                                            for (String v : new String[]{"30m", "1h", "6h", "1d", "0"}) builder.suggest(v);
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(ctx -> {
+                                            Double days = parseBacklogDays(StringArgumentType.getString(ctx, "value"));
+                                            if (days == null) {
+                                                ctx.getSource().sendError(Component.translatable("bazaarflip.backlog.invalid"));
+                                                return 0;
+                                            }
+                                            config.calc.maxBuyFillDays = days <= 0 ? 0 : days;
+                                            applySettings(ctx, Component.translatable("bazaarflip.fill.set",
+                                                    days > 0 ? FlipResult.backlog(days) : Component.translatable("bazaarflip.backlog.off").getString()).getString());
+                                            return 1;
+                                        })))
                         .then(literal("gui").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("config").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("sort")
                                 .then(literal("hour").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.PROFIT_PER_HOUR)))
                                 .then(literal("total").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.TOTAL_PROFIT)))
                                 .then(literal("item").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.PROFIT_PER_ITEM)))
-                                .then(literal("backlog").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BACKLOG))))
+                                .then(literal("backlog").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BACKLOG)))
+                                .then(literal("fill").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BUY_FILL))))
                         .then(literal("enchants").executes(ctx -> {
                             config.calc.includeEnchantments = !config.calc.includeEnchantments;
                             applySettings(ctx, "エンチャント本: " + (config.calc.includeEnchantments ? "含める" : "除外"));
@@ -215,6 +234,15 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    /** 埋まる目安の色: 1時間以内=緑、12時間以内=黄、1日以内=金、それ以上=赤。 */
+    static ChatFormatting fillColor(double days) {
+        double h = days * 24;
+        if (h <= 1) return ChatFormatting.GREEN;
+        if (h <= 12) return ChatFormatting.YELLOW;
+        if (h <= 24) return ChatFormatting.GOLD;
+        return ChatFormatting.RED;
+    }
+
     static String sortKey(FlipCalculator.SortMode mode) {
         return "bazaarflip.sort." + mode.name().toLowerCase(Locale.ROOT);
     }
@@ -243,7 +271,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                             .withStyle(ChatFormatting.LIGHT_PURPLE))
                     .append(Component.translatable("bazaarflip.budget.list", String.format("%,d", r.budgetQty()),
                                     FlipResult.coins(r.budgetProfit()))
-                            .withStyle(ChatFormatting.GOLD)));
+                            .withStyle(ChatFormatting.GOLD))
+                    .append(Component.translatable("bazaarflip.fill.list", FlipResult.backlog(r.buyFillDays()))
+                            .withStyle(fillColor(r.buyFillDays()))));
         }
         return 1;
     }
@@ -284,6 +314,15 @@ public final class BazaarFlipClient implements ClientModInitializer {
             src.sendFeedback(Component.translatable("bazaarflip.budget.item", FlipResult.coins(config.calc.budget),
                             String.format("%,d", r.budgetQty()), FlipResult.coins(r.budgetCost()), FlipResult.coins(r.budgetProfit()))
                     .withStyle(ChatFormatting.GOLD));
+            src.sendFeedback(Component.translatable("bazaarflip.fill.item",
+                            String.format("%,d", r.budgetQty()),
+                            FlipResult.backlog(r.buyFillDays()),
+                            r.npcSell() ? Component.translatable("bazaarflip.fill.npc").getString() : FlipResult.backlog(r.sellFillDays()),
+                            FlipResult.backlog(r.cycleDays()))
+                    .withStyle(fillColor(r.buyFillDays())));
+            src.sendFeedback(Component.translatable("bazaarflip.fill.rate",
+                            FlipResult.coins(p.instaSellWeek() / 168.0), FlipResult.coins(p.instaBuyWeek() / 168.0))
+                    .withStyle(ChatFormatting.GRAY));
             src.sendFeedback(Component.translatable("bazaarflip.orders.item", r.orderCount(),
                             String.format("%,d", FlipCalculator.MAX_ORDER_SIZE), String.format("%,d", r.lastOrderSize()))
                     .withStyle(ChatFormatting.GOLD));
@@ -297,19 +336,20 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 FlipResult.coins(s.budget), s.taxRate * 100, FlipResult.coins(s.minHourlyVolume),
                 s.minMarginPercent, s.volumeShare * 100, config.refreshSeconds,
                 s.maxBacklogDays > 0 ? FlipResult.backlog(s.maxBacklogDays) : "なし"));
-        info(ctx, String.format("モード %s / 並べ替え %s / エンチャント本 %s / 注文数上限 %s / 個数上限 %s",
+        info(ctx, String.format("モード %s / 並べ替え %s / エンチャント本 %s / 注文数上限 %s / 個数上限 %s / 買い埋まり上限 %s",
                 Component.translatable(modeKey(s.mode)).getString(),
                 Component.translatable(sortKey(s.sortMode)).getString(),
                 s.includeEnchantments ? "含める" : "除外",
-                s.maxOffers > 0 ? s.maxOffers + "件" : "無制限", s.maxItems > 0 ? String.format("%,d", s.maxItems) : "無制限"));
+                s.maxOffers > 0 ? s.maxOffers + "件" : "無制限", s.maxItems > 0 ? String.format("%,d", s.maxItems) : "無制限",
+                s.maxBuyFillDays > 0 ? FlipResult.backlog(s.maxBuyFillDays) : "なし"));
         return 1;
     }
 
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip mode <bazaar|npc> / sort <hour|total|item|backlog> / enchants / maxoffers <件> / maxitems <個>");
-        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / settings");
+        info(ctx, "/bzflip mode <bazaar|npc> / sort <hour|total|item|backlog|fill> / enchants / maxoffers <件> / maxitems <個>");
+        info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / fill <30m|6h|1d> (買い注文が埋まる目安の上限) / settings");
         return 1;
     }
 

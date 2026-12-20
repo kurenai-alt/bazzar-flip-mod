@@ -106,6 +106,12 @@ public final class ConfigScreen extends Screen {
                 v -> s.maxBacklogDays = v <= 0 ? 0 : v / 1440.0,
                 v -> v <= 0 ? off() : FlipResult.backlog(v / 1440.0),
                 t -> { Double d = InputParse.days(t); return d == null ? null : d * 1440; }));
+        // 買い注文が埋まる目安の上限（分で持つ）。0 = フィルタなし
+        filter.rows.add(new Slider("bazaarflip.gui.buyfill", 0, 7 * 24 * 60, Scale.SQUARE, ConfigScreen::snapMinutes,
+                () -> s.maxBuyFillDays <= 0 ? 0 : s.maxBuyFillDays * 1440,
+                v -> s.maxBuyFillDays = v <= 0 ? 0 : v / 1440.0,
+                v -> v <= 0 ? off() : FlipResult.backlog(v / 1440.0),
+                t -> { Double d = InputParse.days(t); return d == null ? null : d * 1440; }));
         filter.rows.add(new Slider("bazaarflip.gui.minmargin", 0, 30, Scale.LINEAR, step(0.5),
                 () -> s.minMarginPercent, v -> s.minMarginPercent = v, v -> String.format("%.1f%%", v), InputParse::plain));
         filter.rows.add(new Slider("bazaarflip.gui.minvolume", 0, 10_000, Scale.LINEAR, step(50),
