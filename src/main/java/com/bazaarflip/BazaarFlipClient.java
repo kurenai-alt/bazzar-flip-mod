@@ -522,6 +522,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     }
 
     private void onChatLine(String line) {
+        if (echoing || line.startsWith("[Bazaar Flip]")) return;
         ChatOrders.Setup s = ChatOrders.parseSetup(line);
         if (s != null) {
             String id = resolveId(s.product());
@@ -544,7 +545,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
             return;
         }
         if (line.contains("was filled")) {
-            notifyChat("約定の文を読めませんでした: " + escapeNonAscii(line));
+            LOGGER.warn("約定の文を読めませんでした: {}", line);
+            notifyChat("約定の文を読めませんでした（ログに記録）: " + shorten(escapeNonAscii(line), 120));
             return;
         }
         ChatOrders.Cancel c = ChatOrders.parseCancel(line);
@@ -594,9 +596,26 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    /**
+     * 画面のチャットに通知を出す。出した通知はチャットの受信イベントにも届くので、
+     * 送信中の再入（echoing）と、自分の通知の行（[Bazaar Flip] で始まる）は読み直さない。
+     * 読み直すと、通知が通知を呼んで無限に続き、StackOverflowError でゲームが落ちる。
+     */
+    private static boolean echoing;
+
     private static void notifyChat(String msg) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.sendSystemMessage(Component.literal("[Bazaar Flip] " + msg));
+        if (mc.player == null || echoing) return;
+        echoing = true;
+        try {
+            mc.player.sendSystemMessage(Component.literal("[Bazaar Flip] " + msg));
+        } finally {
+            echoing = false;
+        }
+    }
+
+    private static String shorten(String s, int max) {
+        return s.length() <= max ? s : s.substring(0, max) + "...";
     }
 
     private int applyPreset(CommandContext<FabricClientCommandSource> ctx, Preset preset) {
