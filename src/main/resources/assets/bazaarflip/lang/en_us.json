@@ -26,6 +26,7 @@
 	"bazaarflip.gui.warn.median": "Median window",
 	"bazaarflip.gui.warn.gap": "Thin sell book (gap to 2nd)",
 	"bazaarflip.gui.warn.streak": "Short profit streak (warn below)",
+	"bazaarflip.gui.warn.crowded": "Crowded queue (hours to clear)",
 	"bazaarflip.gui.share": "Your volume share",
 	"bazaarflip.gui.tax": "Bazaar tax",
 	"bazaarflip.gui.hud": "Show HUD",

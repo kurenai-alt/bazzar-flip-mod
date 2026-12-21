@@ -221,6 +221,15 @@ public final class CoreTests {
         FlipResult rg = new FlipCalculator(new FlipCalculator.Settings()).evaluate(gapSmall);
         check("warn: small gap not flagged", rg != null && !kinds(Warnings.check(rg, t, Double.NaN, -1)).contains(Warnings.Kind.THIN_BOOK));
 
+        Product crowded = new Product("CROWD", 100, 110, 100_000, 100_000, 1, 1, -1, -1, 1_000_000, 500, 200);
+        FlipCalculator.Settings open = new FlipCalculator.Settings();
+        open.minHourlyVolume = 0;
+        open.maxBacklogDays = 0;
+        FlipResult rcw = new FlipCalculator(open).evaluate(crowded);
+        check("warn: crowded queue flagged", rcw != null && kinds(Warnings.check(rcw, t, Double.NaN, -1)).contains(Warnings.Kind.CROWDED));
+        check("warn: short queue not flagged", !kinds(Warnings.check(r, t, Double.NaN, -1)).contains(Warnings.Kind.CROWDED));
+        check("warn: queue hours formula", rcw != null && near(rcw.queueHours(), 1_000_000 / (100_000 / 168.0), 1e-6));
+
         check("warn: NPC results are never warned",
                 Warnings.check(null, t, 0.1, 1).isEmpty());
     }

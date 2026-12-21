@@ -68,6 +68,13 @@ public final class FlipHud implements HudElement {
         return lines * LINE_H + PAD * 2;
     }
 
+    /** 同値の先行の埋まる時間。長いほど競争が激しい（赤）。 */
+    private static int competitionColor(double hours) {
+        if (hours >= 6) return BAD;
+        if (hours >= 1) return MID;
+        return GOOD;
+    }
+
     /** 列ごとの文字（行）。 */
     private static String[] cells(FlipResult r) {
         String name = r.product().displayName();
@@ -80,10 +87,11 @@ public final class FlipHud implements HudElement {
                 FlipResult.coins(r.budgetQty()),
                 "+" + FlipResult.coins(r.budgetProfit()),
                 FlipResult.backlog(r.buyFillDays()),
+                FlipResult.backlog(r.queueHours() / 24),
         };
     }
 
-    private static final String[] HEADERS = {"商品", "買→売", "利益/時", "売残", "個数", "予算利益", "買埋"};
+    private static final String[] HEADERS = {"商品", "買→売", "利益/時", "売残", "個数", "予算利益", "買埋", "先行"};
 
     /** (left, top) を背景の左上として描く。 */
     public void draw(GuiGraphicsExtractor graphics, int left, int top) {
@@ -132,10 +140,12 @@ public final class FlipHud implements HudElement {
             graphics.text(font, msg, left + PAD, y, tracker.lastError() != null ? ERROR : DIM);
             y += LINE_H;
         }
-        int[] colors = {NAME, DIM, PROFIT, BACKLOG, NAME, BUDGET, 0};
+        int[] colors = {NAME, DIM, PROFIT, BACKLOG, NAME, BUDGET, 0, 0};
         for (int r = 0; r < rows.size(); r++) {
             for (int i = 0; i < cols; i++) {
-                int color = i == 6 ? fillColor(rows.get(r).buyFillDays()) : (i == 0 && warned[r] ? MID : colors[i]);
+                int color = i == 6 ? fillColor(rows.get(r).buyFillDays())
+                        : i == 7 ? competitionColor(rows.get(r).queueHours())
+                        : (i == 0 && warned[r] ? MID : colors[i]);
                 graphics.text(font, cellText[r][i], left + xs[i], y, color);
             }
             graphics.fill(left + PAD, y + LINE_H - 1, left + width - PAD, y + LINE_H, ROW_LINE);

@@ -26,6 +26,7 @@
 	"bazaarflip.gui.warn.median": "中央値を取る期間",
 	"bazaarflip.gui.warn.gap": "売り注文の薄さ（2番目との差）",
 	"bazaarflip.gui.warn.streak": "利益の継続（これ未満で警告）",
+	"bazaarflip.gui.warn.crowded": "同値の先行が埋まるまでの時間",
 	"bazaarflip.gui.share": "自分の取り分",
 	"bazaarflip.gui.tax": "Bazaar税",
 	"bazaarflip.gui.hud": "HUDを表示",

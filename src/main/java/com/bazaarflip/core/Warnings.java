@@ -29,9 +29,11 @@ public final class Warnings {
         public double thinGapPercent = 10;
         /** (c) 利益が続いている時間（分）。これより短ければ警告。 */
         public double streakMinutes = 5;
+        /** (d) 同値の先行が、即売りの流れで埋まるまでの時間（時間）。これ以上なら警告。 */
+        public double crowdedHours = 6;
     }
 
-    public enum Kind { MARGIN_SPIKE, THIN_BOOK, SHORT_STREAK }
+    public enum Kind { MARGIN_SPIKE, THIN_BOOK, SHORT_STREAK, CROWDED }
 
     public record Warning(Kind kind, String text) {
     }
@@ -74,6 +76,12 @@ public final class Warnings {
                 out.add(new Warning(Kind.THIN_BOOK, "売り注文が薄い: 最安 " + FlipResult.coins(p.lowestSellQty())
                         + " 個 < 購入 " + FlipResult.coins(r.budgetQty()) + " 個、2番目との差 " + gapText));
             }
+        }
+
+        double queue = r.queueHours();
+        if (t.crowdedHours > 0 && !Double.isInfinite(queue) && queue >= t.crowdedHours) {
+            out.add(new Warning(Kind.CROWDED, String.format(
+                    "同値の先行が多い: 先に埋まるまで約 %.1f 時間（先行 %s 個）", queue, FlipResult.coins(r.queueAhead()))));
         }
 
         if (t.streakMinutes > 0 && streakMinutes >= 0 && streakMinutes < t.streakMinutes) {

@@ -38,6 +38,12 @@ public record FlipResult(
         double sellFillDays,
         double queueAhead
 ) {
+    /** 同じ価格に先に並んでいる数量を、即売りの流れで埋め切るまでの時間（時間）。流れが無ければ無限大。 */
+    public double queueHours() {
+        double flow = product.instaSellWeek() / 168.0;
+        return flow <= 0 ? Double.POSITIVE_INFINITY : queueAhead / flow;
+    }
+
     /** 自分の取り分 Q/(D+Q)（買い側）。 */
     public double buyShare() {
         return FlipCalculator.share(queueAhead, budgetQty);

@@ -189,6 +189,8 @@ public final class ConfigScreen extends Screen {
                 () -> w.thinGapPercent, v -> w.thinGapPercent = v, v -> v <= 0 ? off() : String.format("%.0f%%", v), InputParse::plain));
         warnSec.rows.add(new Slider("bazaarflip.gui.warn.streak", 0, 60, Scale.LINEAR, step(1),
                 () -> w.streakMinutes, v -> w.streakMinutes = v, v -> v <= 0 ? off() : String.format("%.0f分", v), InputParse::plain));
+        warnSec.rows.add(new Slider("bazaarflip.gui.warn.crowded", 0, 48, Scale.LINEAR, step(1),
+                () -> w.crowdedHours, v -> w.crowdedHours = v, v -> v <= 0 ? off() : String.format("%.0f時間", v), InputParse::plain));
         sections.add(warnSec);
 
         // ---- 列2: テンプレートとデータ
