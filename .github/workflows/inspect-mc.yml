@@ -1,0 +1,37 @@
+name: inspect-mc
+on:
+  push:
+    branches: [inspect-mc]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Resolve Minecraft and Fabric jars
+        run: chmod +x gradlew && ./gradlew compileJava --stacktrace || true
+      - name: javap the sign-screen and input classes
+        run: |
+          J=$(find "$HOME/.gradle" -name "*.jar" -path "*fabric-loom*" | grep -i minecraft | grep -i client | head -1)
+          echo "MC jar: $J"
+          F=$(find "$HOME/.gradle" -name "fabric-screen-api-v1*.jar" | head -1)
+          echo "Fabric screen jar: $F"
+          echo "=== sign-related classes"
+          unzip -l "$J" | awk '{print $4}' | grep -E "Sign|CharacterEvent|KeyEvent|input/" | grep -v "^$" | head -60
+          echo "=== AbstractSignEditScreen"; javap -p -cp "$J" net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen || true
+          echo "=== SignEditScreen"; javap -p -cp "$J" net.minecraft.client.gui.screens.inventory.SignEditScreen || true
+          echo "=== SignEditScreen bytecode (first 400 lines)"; javap -p -c -cp "$J" net.minecraft.client.gui.screens.inventory.SignEditScreen | head -400 || true
+          echo "=== Screen (char/key/init/render methods)"; javap -p -cp "$J" net.minecraft.client.gui.screens.Screen | grep -E "char|key|init|extract|render|Widget|addRenderable|addWidget|children" || true
+          echo "=== Button"; javap -p -cp "$J" net.minecraft.client.gui.components.Button | head -40 || true
+          echo "=== Button\$Builder"; javap -p -cp "$J" 'net.minecraft.client.gui.components.Button$Builder' || true
+          echo "=== CharacterEvent"; javap -p -cp "$J" net.minecraft.client.input.CharacterEvent || true
+          echo "=== Fabric Screens"; javap -p -cp "$F" net.fabricmc.fabric.api.client.screen.v1.Screens || true
