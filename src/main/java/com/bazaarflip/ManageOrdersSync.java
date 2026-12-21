@@ -6,11 +6,9 @@ import com.bazaarflip.core.Product;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -55,8 +53,10 @@ public final class ManageOrdersSync {
         sync(client, cs);
     }
 
+    /** 注文の一覧画面。実際の表示は「Co-op Bazaar Orders」だったので、「Bazaar Orders」を含むものを対象にする。 */
     private static boolean isManageOrders(AbstractContainerScreen<?> cs) {
-        return cs.getTitle().getString().contains("Manage Orders");
+        String title = cs.getTitle().getString();
+        return title.contains("Bazaar Orders") || title.contains("Manage Orders");
     }
 
     private void sync(Minecraft client, AbstractContainerScreen<?> cs) {
@@ -69,12 +69,21 @@ public final class ManageOrdersSync {
         for (Slot slot : cs.getMenu().slots) {
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
-            String lore = loreText(st);
-            boolean buy = lore.contains("Buy Order");
-            boolean sell = lore.contains("Sell Offer");
-            if (!buy && !sell) continue;
+            // 注文の項目名は「BUY 商品名」または「SELL 商品名」（スクリーンショットで確認）
+            String name = st.getHoverName().getString().trim();
+            boolean sell;
+            String product;
+            if (name.startsWith("BUY ")) {
+                sell = false;
+                product = name.substring(4);
+            } else if (name.startsWith("SELL ")) {
+                sell = true;
+                product = name.substring(5);
+            } else {
+                continue;
+            }
             orderItems++;
-            String id = nameToId.get(st.getHoverName().getString().trim().toLowerCase(Locale.ROOT));
+            String id = nameToId.get(product.trim().toLowerCase(Locale.ROOT));
             if (id != null) seen.add(OrderSync.key(id, sell));
         }
         if (orderItems == 0) {
@@ -89,13 +98,5 @@ public final class ManageOrdersSync {
                         + "件、登録から外しました（残り " + config.myOrders.size() + "件）"));
             }
         }
-    }
-
-    private static String loreText(ItemStack st) {
-        ItemLore lore = st.get(DataComponents.LORE);
-        if (lore == null) return "";
-        StringBuilder sb = new StringBuilder();
-        for (Component c : lore.lines()) sb.append(c.getString()).append('\n');
-        return sb.toString();
     }
 }
