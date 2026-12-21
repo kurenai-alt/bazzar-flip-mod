@@ -39,7 +39,7 @@ public final class ManageOrdersSync {
     }
 
     public void tick(Minecraft client) {
-        Screen s = client.screen;
+        Screen s = client.gui.screen();
         if (!(s instanceof AbstractContainerScreen<?> cs) || !isManageOrders(cs)) {
             pending = null;
             done = null;
