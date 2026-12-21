@@ -17,21 +17,16 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
-      - name: Resolve Minecraft and Fabric jars
+      - name: Resolve Minecraft jars
         run: chmod +x gradlew && ./gradlew compileJava --stacktrace || true
-      - name: javap the sign-screen and input classes
+      - name: javap the edit box and event classes
         run: |
           J=$(find "$HOME/.gradle" -name "*.jar" -path "*fabric-loom*" | grep -i minecraft | grep -i client | head -1)
           echo "MC jar: $J"
-          F=$(find "$HOME/.gradle" -name "fabric-screen-api-v1*.jar" | head -1)
-          echo "Fabric screen jar: $F"
-          echo "=== sign-related classes"
-          unzip -l "$J" | awk '{print $4}' | grep -E "Sign|CharacterEvent|KeyEvent|input/" | grep -v "^$" | head -60
-          echo "=== AbstractSignEditScreen"; javap -p -cp "$J" net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen || true
-          echo "=== SignEditScreen"; javap -p -cp "$J" net.minecraft.client.gui.screens.inventory.SignEditScreen || true
-          echo "=== SignEditScreen bytecode (first 400 lines)"; javap -p -c -cp "$J" net.minecraft.client.gui.screens.inventory.SignEditScreen | head -400 || true
-          echo "=== Screen (char/key/init/render methods)"; javap -p -cp "$J" net.minecraft.client.gui.screens.Screen | grep -E "char|key|init|extract|render|Widget|addRenderable|addWidget|children" || true
-          echo "=== Button"; javap -p -cp "$J" net.minecraft.client.gui.components.Button | head -40 || true
-          echo "=== Button\$Builder"; javap -p -cp "$J" 'net.minecraft.client.gui.components.Button$Builder' || true
-          echo "=== CharacterEvent"; javap -p -cp "$J" net.minecraft.client.input.CharacterEvent || true
-          echo "=== Fabric Screens"; javap -p -cp "$F" net.fabricmc.fabric.api.client.screen.v1.Screens || true
+          echo "=== EditBox"; javap -p -cp "$J" net.minecraft.client.gui.components.EditBox || true
+          echo "=== SignLineEditBox"; javap -p -cp "$J" 'net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen$SignLineEditBox' || true
+          echo "=== AbstractWidget"; javap -p -cp "$J" net.minecraft.client.gui.components.AbstractWidget | grep -E "char|key|Value|active|visible|setFocused|isFocused|getX|getY|getWidth|setPosition|bounds" || true
+          echo "=== GuiEventListener"; javap -p -cp "$J" net.minecraft.client.gui.components.events.GuiEventListener | grep -E "char|key|Focus" || true
+          echo "=== Screen.init/extract/children"; javap -p -cp "$J" net.minecraft.client.gui.screens.Screen | grep -E "setInitialFocus|Focus|keyPressed" || true
+          echo "=== AbstractSignEditScreen.onDone bytecode (first 120 lines)"; javap -p -c -cp "$J" net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen | grep -A60 "void onDone()" | head -120 || true
+          echo "=== AbstractSignEditScreen lambda init bytecode (first 80 lines)"; javap -p -c -cp "$J" net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen | grep -A40 "void lambda\$init\$1(int, java.lang.String)" | head -80 || true
