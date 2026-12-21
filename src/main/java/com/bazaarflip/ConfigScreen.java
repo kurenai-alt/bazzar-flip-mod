@@ -51,7 +51,6 @@ public final class ConfigScreen extends Screen {
     /** 詳細パネルの幅。 */
     private static final int WIDTH = 230;
     private static final int HEADER_H = 20;
-    private static final int DETAIL_HDR_H = 18;
     private static final int COL_W = 170;
     private static final int COL_GAP = 8;
     private static final int COLS = 3;
@@ -73,10 +72,12 @@ public final class ConfigScreen extends Screen {
     private final FlipHud hud;
     private final List<Section> sections = new ArrayList<>();
 
-    /** いま詳細を開いている項目。 */
-    private Section openSec;
-    /** 詳細パネルの位置と高さ（描画のたびに更新。当たり判定に使う）。 */
-    private int detailX, detailY, detailH;
+    /** ドラッグ中のスライダーの位置（操作した行の左端と幅）。 */
+    private int sliderX, sliderW;
+    /** 展開・収納アニメーションの前回の時刻（ミリ秒）。 */
+    private long lastFrameMs;
+    /** アニメーションの長さ（ミリ秒）。 */
+    private static final float ANIM_MS = 180f;
 
     private Drag drag = Drag.NONE;
     private double dragOffX, dragOffY;
@@ -247,11 +248,20 @@ public final class ConfigScreen extends Screen {
         return out;
     }
 
+    /** 項目の下に伸びている設定部分の今の高さ（アニメーション中は途中の高さ）。 */
+    private static int bodyHeight(Section sec) {
+        int full = 0;
+        for (Row r : sec.rows) full += r.height();
+        return Math.round(full * sec.anim);
+    }
+
     /** 列の中身の高さ（一番長い列に合わせる）。 */
     private int columnBodyH() {
         int h = 0;
         for (int c = 0; c < COLS; c++) {
-            h = Math.max(h, sectionsIn(c).size() * (MOD_H + 2));
+            int sum = 0;
+            for (Section sec : sectionsIn(c)) sum += MOD_H + 2 + bodyHeight(sec);
+            h = Math.max(h, sum);
         }
         return h + 8;
     }
@@ -261,8 +271,19 @@ public final class ConfigScreen extends Screen {
     }
 
     private boolean overPanel(double mx, double my) {
-        if (inside(mx, my, panelX, panelY, layoutWidth(), layoutHeight())) return true;
-        return openSec != null && inside(mx, my, detailX, detailY, WIDTH, detailH);
+        return inside(mx, my, panelX, panelY, layoutWidth(), layoutHeight());
+    }
+
+    /** 展開・収納のアニメーションを1フレーム進める（約0.18秒で完了）。 */
+    private void stepAnimations() {
+        long now = System.currentTimeMillis();
+        float dt = lastFrameMs == 0 ? 0 : Math.min(100, now - lastFrameMs) / ANIM_MS;
+        lastFrameMs = now;
+        for (Section sec : sections) {
+            float target = sec.expanded ? 1f : 0f;
+            if (sec.anim < target) sec.anim = Math.min(target, sec.anim + dt);
+            else if (sec.anim > target) sec.anim = Math.max(target, sec.anim - dt);
+        }
     }
 
     // ---------------------------------------------------------------- 描画
@@ -276,6 +297,7 @@ public final class ConfigScreen extends Screen {
         lastMx = mx;
         lastMy = my;
         updateDrag(mx, my);
+        stepAnimations();
 
         // HUD（移動用の枠つき）
         if (config.hudEnabled) {
@@ -301,47 +323,35 @@ public final class ConfigScreen extends Screen {
         String status = Component.translatable("bazaarflip.gui.matches", tracker.top(50).size()).getString();
         g.text(font, status, x0 + layoutWidth() - PAD - font.width(status), y0 + 6, ACCENT);
 
-        // 列と、その中の項目（モジュール）
+        // 列。項目（見出し）を右クリックすると、その下に設定が伸びる
         int top = y0 + HEADER_H + 4;
         for (int c = 0; c < COLS; c++) {
             int cx = columnX(c);
             g.fill(cx, top, cx + COL_W, top + bodyH, PANEL_BG);
             int cy = top + 4;
             for (Section sec : sectionsIn(c)) {
-                boolean active = sec == openSec;
                 boolean hover = inside(mx, my, cx, cy, COL_W, MOD_H);
-                int bg = active ? ACCENT_DIM : hover ? TRACK : SECTION_BG;
+                int bg = sec.expanded ? ACCENT_DIM : hover ? TRACK : SECTION_BG;
                 g.fill(cx + 2, cy, cx + COL_W - 2, cy + MOD_H, bg);
-                g.text(font, tr(sec.key) + "  ▸", cx + PAD, cy + 5, active ? TEXT : TEXT_DIM);
+                g.text(font, (sec.expanded ? "▾ " : "▸ ") + tr(sec.key), cx + PAD, cy + 5,
+                        sec.expanded ? TEXT : TEXT_DIM);
                 cy += MOD_H + 2;
+                int bh = bodyHeight(sec);
+                if (bh > 0) {
+                    // 伸びている途中は、全部見えている行だけ描く（はみ出して重ならないように）
+                    int y = cy;
+                    for (Row r : sec.rows) {
+                        if (y + r.height() > cy + bh) break;
+                        boolean rowHover = inside(mx, my, cx, y, COL_W, r.height());
+                        if (rowHover) g.fill(cx, y, cx + COL_W, y + r.height(), ROW_HOVER);
+                        r.draw(g, font, cx + PAD, y, COL_W - PAD * 2, rowHover);
+                        y += r.height();
+                    }
+                    cy += bh;
+                }
             }
         }
         g.text(font, tr("bazaarflip.gui.hint"), x0 + PAD, top + bodyH + 3, TEXT_DIM);
-
-        // 詳細パネル（右クリック・クリックで開いた項目の設定）
-        detailH = 0;
-        if (openSec != null) {
-            int dx = (int) clamp(columnX(openSec.column) + COL_W + COL_GAP, 0, Math.max(0, this.width - WIDTH));
-            int dy = top;
-            int rowsH = 0;
-            for (Row r : openSec.rows) rowsH += r.height();
-            int dh = DETAIL_HDR_H + rowsH + 8;
-            detailX = dx;
-            detailY = dy;
-            detailH = dh;
-            g.fill(dx, dy, dx + WIDTH, dy + dh, PANEL_BG);
-            g.fill(dx, dy, dx + WIDTH, dy + DETAIL_HDR_H, HEADER_BG);
-            g.fill(dx, dy + DETAIL_HDR_H - 1, dx + WIDTH, dy + DETAIL_HDR_H, ACCENT);
-            g.text(font, tr(openSec.key), dx + PAD, dy + 5, TEXT);
-            g.text(font, "×", dx + WIDTH - PAD - font.width("×"), dy + 5, TEXT_DIM);
-            int y = dy + DETAIL_HDR_H;
-            for (Row r : openSec.rows) {
-                boolean hover = inside(mx, my, dx, y, WIDTH, r.height());
-                if (hover) g.fill(dx, y, dx + WIDTH, y + r.height(), ROW_HOVER);
-                r.draw(g, font, dx + PAD, y, WIDTH - PAD * 2, hover);
-                y += r.height();
-            }
-        }
     }
 
     /** ドラッグ中は毎フレームマウス位置を反映する（mouseDragged が来ない環境でも動くように）。 */
@@ -357,7 +367,7 @@ public final class ConfigScreen extends Screen {
                 dirty = true;
             }
             case SLIDER -> {
-                if (activeSlider != null) activeSlider.setFromMouse(mx, detailX + PAD, WIDTH - PAD * 2);
+                if (activeSlider != null) activeSlider.setFromMouse(mx, sliderX, sliderW);
             }
             default -> { }
         }
@@ -380,7 +390,10 @@ public final class ConfigScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    /** 右クリックなら、開いている項目をもう一度押したときに閉じる。左クリックは開くだけ。 */
+    /**
+     * 見出しを右クリックすると、その下に設定が伸びる（もう一度右クリックで縮む）。
+     * 左クリックは、伸びている中の項目（数値・切り替え）の操作にだけ使う。
+     */
     private void handleClick(double mx, double my, boolean right) {
         if (editing != null) commitEdit();
 
@@ -394,43 +407,46 @@ public final class ConfigScreen extends Screen {
             int cy = top + 4;
             for (Section sec : sectionsIn(c)) {
                 if (inside(mx, my, cx, cy, COL_W, MOD_H)) {
-                    openSec = (right && sec == openSec) ? null : sec;
+                    if (right) sec.expanded = !sec.expanded;
                     return;
                 }
                 cy += MOD_H + 2;
-            }
-        }
-
-        if (openSec != null && inside(mx, my, detailX, detailY, WIDTH, detailH)) {
-            // ヘッダーの「×」で閉じる
-            if (my < detailY + DETAIL_HDR_H) {
-                if (mx >= detailX + WIDTH - 24) openSec = null;
-                return;
-            }
-            int y = detailY + DETAIL_HDR_H;
-            for (Row r : openSec.rows) {
-                if (inside(mx, my, detailX, y, WIDTH, r.height())) {
-                    if (r instanceof Slider sl) {
-                        if (sl.valueHit(mx, my, detailX + PAD, y, WIDTH - PAD * 2)) {
-                            startEdit(sl);
-                        } else {
-                            sl.setFromMouse(mx, detailX + PAD, WIDTH - PAD * 2);
-                            activeSlider = sl;
-                            startDrag(Drag.SLIDER, 0, 0);
+                int bh = bodyHeight(sec);
+                if (bh > 0 && inside(mx, my, cx, cy, COL_W, bh)) {
+                    int y = cy;
+                    for (Row r : sec.rows) {
+                        if (y + r.height() > cy + bh) break;
+                        if (inside(mx, my, cx, y, COL_W, r.height())) {
+                            clickRow(r, cx + PAD, y, COL_W - PAD * 2, mx, my);
+                            return;
                         }
-                    } else {
-                        r.click();
+                        y += r.height();
                     }
                     return;
                 }
-                y += r.height();
+                cy += bh;
             }
-            return;
         }
         if (overPanel(mx, my)) return;
 
         if (config.hudEnabled && inside(mx, my, config.hudX, config.hudY, FlipHud.WIDTH, hud.height())) {
             startDrag(Drag.HUD, mx - config.hudX, my - config.hudY);
+        }
+    }
+
+    private void clickRow(Row r, int x, int y, int w, double mx, double my) {
+        if (r instanceof Slider sl) {
+            if (sl.valueHit(mx, my, x, y, w)) {
+                startEdit(sl);
+            } else {
+                sliderX = x;
+                sliderW = w;
+                sl.setFromMouse(mx, x, w);
+                activeSlider = sl;
+                startDrag(Drag.SLIDER, 0, 0);
+            }
+        } else {
+            r.click();
         }
     }
 
@@ -463,14 +479,25 @@ public final class ConfigScreen extends Screen {
     @Override
     public boolean mouseScrolled(double rawX, double rawY, double scrollX, double scrollY) {
         double mx = lastMx >= 0 ? lastMx : rawX, my = lastMy >= 0 ? lastMy : rawY;
-        if (openSec != null) {
-            int y = detailY + DETAIL_HDR_H;
-            for (Row r : openSec.rows) {
-                if (r instanceof Slider sl && inside(mx, my, detailX, y, WIDTH, r.height())) {
-                    sl.nudge(scrollY > 0 ? 1 : -1);
-                    return true;
+        int top = panelY + HEADER_H + 4;
+        for (int c = 0; c < COLS; c++) {
+            int cx = columnX(c);
+            int cy = top + 4;
+            for (Section sec : sectionsIn(c)) {
+                cy += MOD_H + 2;
+                int bh = bodyHeight(sec);
+                if (bh > 0) {
+                    int y = cy;
+                    for (Row r : sec.rows) {
+                        if (y + r.height() > cy + bh) break;
+                        if (r instanceof Slider sl && inside(mx, my, cx, y, COL_W, r.height())) {
+                            sl.nudge(scrollY > 0 ? 1 : -1);
+                            return true;
+                        }
+                        y += r.height();
+                    }
                 }
-                y += r.height();
+                cy += bh;
             }
         }
         return super.mouseScrolled(rawX, rawY, scrollX, scrollY);
@@ -559,11 +586,14 @@ public final class ConfigScreen extends Screen {
 
     // ---------------------------------------------------------------- 部品
 
-    /** 列に並ぶ項目（モジュール）。クリックすると、中の設定（rows）が詳細パネルに出る。 */
+    /** 列に並ぶ項目（モジュール）。右クリックすると、その下に中の設定（rows）が伸びる。 */
     private static final class Section {
         final String key;
         final int column;
         final List<Row> rows = new ArrayList<>();
+        boolean expanded;
+        /** 伸びている割合（0 = 閉じ、1 = 全部伸びた）。 */
+        float anim;
 
         Section(String key, int column) {
             this.key = key;
