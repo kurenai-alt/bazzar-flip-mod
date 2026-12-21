@@ -56,5 +56,6 @@
 	"bazaarflip.fill.npc": "instant (NPC)",
 	"bazaarflip.fill.rate": "Fill pace: insta-sell %s/h (buy orders fill) / insta-buy %s/h (sell offers sell)",
 	"bazaarflip.gui.preset.short": "Preset: quick flips",
-	"bazaarflip.gui.preset.long": "Preset: long-term"
+	"bazaarflip.gui.preset.long": "Preset: long-term",
+	"bazaarflip.sort.cycle_time": "Fastest full cycle"
 }

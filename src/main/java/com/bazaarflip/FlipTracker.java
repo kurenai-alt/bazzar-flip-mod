@@ -100,6 +100,12 @@ public final class FlipTracker {
         return calculator.find(products, id);
     }
 
+    /** フィルタを無視した今の見積もり（お気に入り表示用）。 */
+    public FlipResult quote(String id) {
+        Product p = product(id);
+        return p == null ? null : calculator.quote(p);
+    }
+
     public Product product(String id) {
         for (Product p : products) if (p.id().equalsIgnoreCase(id)) return p;
         return null;

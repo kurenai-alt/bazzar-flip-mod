@@ -1,6 +1,8 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
+import com.bazaarflip.core.MyOrder;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -8,6 +10,10 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /** config/bazaarflip.json に保存される設定。 */
 public final class FlipConfig {
@@ -22,6 +28,12 @@ public final class FlipConfig {
     /** HUDの左上位置（GUI座標）。設定画面でドラッグして変更できる。 */
     public int hudX = 4;
     public int hudY = 4;
+    /** 自分の注文（1位かどうかをHUDに出す）。 */
+    public List<MyOrder> myOrders = new ArrayList<>();
+    /** お気に入りの品目ID。 */
+    public List<String> favorites = new ArrayList<>();
+    /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */
+    public Map<String, FilterSet> templates = new LinkedHashMap<>();
 
     public static FlipConfig load() {
         try {
@@ -29,6 +41,9 @@ public final class FlipConfig {
                 FlipConfig c = GSON.fromJson(Files.readString(PATH), FlipConfig.class);
                 if (c != null) {
                     if (c.calc == null) c.calc = new FlipCalculator.Settings();
+                    if (c.myOrders == null) c.myOrders = new ArrayList<>();
+                    if (c.favorites == null) c.favorites = new ArrayList<>();
+                    if (c.templates == null) c.templates = new LinkedHashMap<>();
                     return c;
                 }
             }

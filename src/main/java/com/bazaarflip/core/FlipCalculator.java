@@ -63,7 +63,7 @@ public final class FlipCalculator {
 
     /** 並べ替えの基準。 */
     public enum SortMode {
-        PROFIT_PER_HOUR, TOTAL_PROFIT, PROFIT_PER_ITEM, BACKLOG, BUY_FILL;
+        PROFIT_PER_HOUR, TOTAL_PROFIT, PROFIT_PER_ITEM, BACKLOG, BUY_FILL, CYCLE_TIME;
 
         public SortMode next() {
             return values()[(ordinal() + 1) % values().length];
@@ -93,9 +93,18 @@ public final class FlipCalculator {
     }
 
     public FlipResult evaluate(Product p) {
-        if (!settings.includeEnchantments && p.id().startsWith("ENCHANTMENT_")) return null;
+        return build(p, false);
+    }
+
+    /** フィルタを無視して、今の価格での見積もりを返す（お気に入りの表示用）。利益が出なくても返す。 */
+    public FlipResult quote(Product p) {
+        return build(p, true);
+    }
+
+    private FlipResult build(Product p, boolean quote) {
+        if (!quote && !settings.includeEnchantments && p.id().startsWith("ENCHANTMENT_")) return null;
         double buy = p.topBuyOrder() + 0.1;
-        if (p.topBuyOrder() <= 0 || buy < settings.minPrice) return null;
+        if (p.topBuyOrder() <= 0 || (!quote && buy < settings.minPrice)) return null;
 
         boolean useNpc = settings.mode == FlipMode.NPC;
         double sell, net;
@@ -110,25 +119,25 @@ public final class FlipCalculator {
             net = sell * (1 - settings.taxRate);
         }
         double profitPerItem = net - buy;
-        if (profitPerItem <= 0) return null;
+        if (!quote && profitPerItem <= 0) return null;
         double marginPercent = profitPerItem / buy * 100;
 
         double hourlyVolume = (useNpc ? p.instaSellWeek() : Math.min(p.instaSellWeek(), p.instaBuyWeek())) / 168.0;
-        if (hourlyVolume < settings.minHourlyVolume || marginPercent < settings.minMarginPercent) return null;
+        if (!quote && (hourlyVolume < settings.minHourlyVolume || marginPercent < settings.minMarginPercent)) return null;
 
         double backlog = useNpc ? Double.NaN : p.backlogDays();
-        if (!useNpc && settings.maxBacklogDays > 0 && !(backlog <= settings.maxBacklogDays)) return null;
+        if (!quote && !useNpc && settings.maxBacklogDays > 0 && !(backlog <= settings.maxBacklogDays)) return null;
 
         long cap = Long.MAX_VALUE;
         if (settings.maxOffers > 0) cap = Math.min(cap, settings.maxOffers * MAX_ORDER_SIZE);
         if (settings.maxItems > 0) cap = Math.min(cap, settings.maxItems);
         long affordable = Math.min(cap, (long) Math.floor(settings.budget / buy));
         long hourlyItems = Math.min(affordable, (long) Math.floor(hourlyVolume * settings.volumeShare));
-        if (affordable <= 0 || hourlyItems <= 0) return null;
+        if (affordable <= 0 || (!quote && hourlyItems <= 0)) return null;
 
         double buyFill = fillDays(affordable, p.instaSellWeek());
         double sellFill = useNpc ? 0 : fillDays(affordable, p.instaBuyWeek());
-        if (settings.maxBuyFillDays > 0 && !(buyFill <= settings.maxBuyFillDays)) return null;
+        if (!quote && settings.maxBuyFillDays > 0 && !(buyFill <= settings.maxBuyFillDays)) return null;
 
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
                 hourlyItems, profitPerItem * hourlyItems, backlog,
@@ -147,6 +156,9 @@ public final class FlipCalculator {
             case PROFIT_PER_ITEM -> Comparator.comparingDouble(FlipResult::profitPerItem).reversed();
             // 売れ残りが短い順。NPC売り（N/A）は最後
             case BACKLOG -> Comparator.comparingDouble((FlipResult r) -> Double.isNaN(r.backlogDays()) ? Double.MAX_VALUE : r.backlogDays())
+                    .thenComparing(Comparator.comparingDouble(FlipResult::profitPerHour).reversed());
+            // 買って売り切るまでが短い順
+            case CYCLE_TIME -> Comparator.comparingDouble(FlipResult::cycleDays)
                     .thenComparing(Comparator.comparingDouble(FlipResult::profitPerHour).reversed());
             // 買い注文が早く埋まる順
             case BUY_FILL -> Comparator.comparingDouble(FlipResult::buyFillDays)

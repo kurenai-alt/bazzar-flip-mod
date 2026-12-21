@@ -1,8 +1,11 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.Allocator;
+import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
+import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -23,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
 import java.util.List;
 import java.util.Locale;
 
@@ -168,6 +172,38 @@ public final class BazaarFlipClient implements ClientModInitializer {
                         .then(literal("preset")
                                 .then(literal("short").executes(ctx -> applyPreset(ctx, Preset.SHORT)))
                                 .then(literal("long").executes(ctx -> applyPreset(ctx, Preset.LONG))))
+                        // /bzflip fav add|remove|list <ID>  お気に入り（フィルタを無視して今の価格を表示）
+                        .then(literal("fav")
+                                .then(literal("add").then(argument("id", StringArgumentType.word())
+                                        .executes(ctx -> favAdd(ctx, StringArgumentType.getString(ctx, "id")))))
+                                .then(literal("remove").then(argument("id", StringArgumentType.word())
+                                        .executes(ctx -> favRemove(ctx, StringArgumentType.getString(ctx, "id")))))
+                                .then(literal("list").executes(ctx -> favList(ctx))))
+                        // /bzflip split [N]  予算を上位N件（既定3）に等分して何個ずつ買うか
+                        .then(literal("split")
+                                .executes(ctx -> split(ctx, 3))
+                                .then(argument("n", IntegerArgumentType.integer(1, 20))
+                                        .executes(ctx -> split(ctx, IntegerArgumentType.getInteger(ctx, "n")))))
+                        // /bzflip template save|use|delete <名前> / list  自分の設定テンプレート（フィルタと並べ替え）
+                        .then(literal("template")
+                                .then(literal("save").then(argument("name", StringArgumentType.word())
+                                        .executes(ctx -> templateSave(ctx, StringArgumentType.getString(ctx, "name")))))
+                                .then(literal("use").then(argument("name", StringArgumentType.word())
+                                        .suggests((ctx, builder) -> {
+                                            config.templates.keySet().forEach(builder::suggest);
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(ctx -> templateUse(ctx, StringArgumentType.getString(ctx, "name")))))
+                                .then(literal("delete").then(argument("name", StringArgumentType.word())
+                                        .executes(ctx -> templateDelete(ctx, StringArgumentType.getString(ctx, "name")))))
+                                .then(literal("list").executes(ctx -> templateList(ctx))))
+                        // /bzflip myorder buy|sell <ID> <価格> [個数]  /  remove <ID>  /  list
+                        .then(literal("myorder")
+                                .then(literal("buy").then(myOrderArgs(false)))
+                                .then(literal("sell").then(myOrderArgs(true)))
+                                .then(literal("remove").then(argument("id", StringArgumentType.word())
+                                        .executes(ctx -> myOrderRemove(ctx, StringArgumentType.getString(ctx, "id")))))
+                                .then(literal("list").executes(ctx -> myOrderList(ctx))))
                         .then(literal("gui").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("config").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("sort")
@@ -175,7 +211,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                 .then(literal("total").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.TOTAL_PROFIT)))
                                 .then(literal("item").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.PROFIT_PER_ITEM)))
                                 .then(literal("backlog").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BACKLOG)))
-                                .then(literal("fill").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BUY_FILL))))
+                                .then(literal("fill").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.BUY_FILL)))
+                                .then(literal("cycle").executes(ctx -> setSort(ctx, FlipCalculator.SortMode.CYCLE_TIME))))
                         .then(literal("enchants").executes(ctx -> {
                             config.calc.includeEnchantments = !config.calc.includeEnchantments;
                             applySettings(ctx, "エンチャント本: " + (config.calc.includeEnchantments ? "含める" : "除外"));
@@ -220,6 +257,177 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 ? Component.translatable("bazaarflip.backlog.set", FlipResult.backlog(days))
                 : Component.translatable("bazaarflip.backlog.disabled"))
                 .withStyle(ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    private com.mojang.brigadier.builder.RequiredArgumentBuilder<FabricClientCommandSource, String> myOrderArgs(boolean sell) {
+        return argument("id", StringArgumentType.word())
+                .then(argument("price", StringArgumentType.word())
+                        .executes(ctx -> myOrderSet(ctx, sell, StringArgumentType.getString(ctx, "id"),
+                                StringArgumentType.getString(ctx, "price"), "1"))
+                        .then(argument("qty", StringArgumentType.word())
+                                .executes(ctx -> myOrderSet(ctx, sell, StringArgumentType.getString(ctx, "id"),
+                                        StringArgumentType.getString(ctx, "price"), StringArgumentType.getString(ctx, "qty")))));
+    }
+
+    private int myOrderSet(CommandContext<FabricClientCommandSource> ctx, boolean sell, String rawId, String rawPrice, String rawQty) {
+        String id = rawId.toUpperCase(Locale.ROOT);
+        Double price = InputParse.coins(rawPrice);
+        Double qty = InputParse.coins(rawQty);
+        if (price == null || price <= 0 || qty == null || qty < 1) {
+            ctx.getSource().sendError(Component.literal("価格か個数が読めません（例: 12.5, 1.2m, 500k）"));
+            return 0;
+        }
+        if (tracker.product(id) == null && tracker.hasData()) {
+            ctx.getSource().sendError(Component.literal("商品IDが見つかりません: " + id));
+            return 0;
+        }
+        config.myOrders.removeIf(o -> o.id.equals(id) && o.sell == sell);
+        config.myOrders.add(new MyOrder(id, sell, price, (long) Math.floor(qty)));
+        config.save();
+        info(ctx, (sell ? "売り" : "買い") + "注文を登録: " + id + " @" + FlipResult.coins(price));
+        return 1;
+    }
+
+    private int myOrderRemove(CommandContext<FabricClientCommandSource> ctx, String rawId) {
+        String id = rawId.toUpperCase(Locale.ROOT);
+        if (config.myOrders.removeIf(o -> o.id.equals(id))) {
+            config.save();
+            info(ctx, "注文を削除: " + id);
+            return 1;
+        }
+        ctx.getSource().sendError(Component.literal("登録されていません: " + id));
+        return 0;
+    }
+
+    private int myOrderList(CommandContext<FabricClientCommandSource> ctx) {
+        if (config.myOrders.isEmpty()) {
+            info(ctx, "自分の注文は未登録です。/bzflip myorder buy <ID> <価格> [個数] で登録");
+            return 1;
+        }
+        for (MyOrder o : config.myOrders) {
+            Product p = tracker.product(o.id);
+            String text = (o.sell ? "売" : "買") + " " + (p == null ? o.id : p.displayName()) + " @" + FlipResult.coins(o.price)
+                    + " ×" + String.format("%,d", o.qty) + " → " + o.statusText(p);
+            ctx.getSource().sendFeedback(Component.literal(text).withStyle(switch (o.status(p)) {
+                case FIRST -> ChatFormatting.GREEN;
+                case TIED -> ChatFormatting.YELLOW;
+                case BEHIND -> ChatFormatting.RED;
+                case NONE -> ChatFormatting.GRAY;
+            }));
+        }
+        return 1;
+    }
+
+    private int favAdd(CommandContext<FabricClientCommandSource> ctx, String rawId) {
+        String id = rawId.toUpperCase(Locale.ROOT);
+        if (tracker.product(id) == null) {
+            ctx.getSource().sendError(Component.literal("商品IDが見つかりません: " + id));
+            return 0;
+        }
+        if (!config.favorites.contains(id)) config.favorites.add(id);
+        config.save();
+        info(ctx, "お気に入りに追加: " + id);
+        return 1;
+    }
+
+    private int favRemove(CommandContext<FabricClientCommandSource> ctx, String rawId) {
+        String id = rawId.toUpperCase(Locale.ROOT);
+        if (!config.favorites.remove(id)) {
+            ctx.getSource().sendError(Component.literal("お気に入りにありません: " + id));
+            return 0;
+        }
+        config.save();
+        info(ctx, "お気に入りから削除: " + id);
+        return 1;
+    }
+
+    private int favList(CommandContext<FabricClientCommandSource> ctx) {
+        if (config.favorites.isEmpty()) {
+            info(ctx, "お気に入りは未登録です。/bzflip fav add <ID> で追加");
+            return 1;
+        }
+        for (String id : config.favorites) {
+            FlipResult r = tracker.quote(id);
+            if (r == null) {
+                info(ctx, id + ": データなし");
+                continue;
+            }
+            ctx.getSource().sendFeedback(Component.literal("★ " + r.product().displayName())
+                    .withStyle(ChatFormatting.WHITE)
+                    .append(Component.literal("  買 " + FlipResult.coins(r.buyPrice()) + " → 売 " + r.sellLabel())
+                            .withStyle(ChatFormatting.AQUA))
+                    .append(Component.literal(String.format("  +%s/個 (%.1f%%)", FlipResult.coins(r.profitPerItem()), r.marginPercent()))
+                            .withStyle(r.profitPerItem() > 0 ? ChatFormatting.YELLOW : ChatFormatting.RED))
+                    .append(Component.literal("  売り切るまで " + FlipResult.backlog(r.cycleDays()))
+                            .withStyle(ChatFormatting.GRAY)));
+        }
+        return 1;
+    }
+
+    private int split(CommandContext<FabricClientCommandSource> ctx, int n) {
+        if (!checkData(ctx)) return 0;
+        List<FlipResult> ranked = tracker.top(50);
+        List<Allocator.Allocation> allocs = Allocator.split(ranked, config.calc.budget, n);
+        if (allocs.isEmpty()) {
+            info(ctx, "条件に合う品目がないので割り振れません");
+            return 1;
+        }
+        double budget = config.calc.budget;
+        double spent = 0, profit = 0;
+        info(ctx, "── 予算 " + FlipResult.coins(budget) + " を上位" + allocs.size() + "件に等分 ──");
+        int i = 1;
+        for (Allocator.Allocation a : allocs) {
+            spent += a.cost();
+            profit += a.profit();
+            ctx.getSource().sendFeedback(Component.literal(i++ + ". " + a.result().product().displayName())
+                    .withStyle(ChatFormatting.WHITE)
+                    .append(Component.literal("  " + String.format("%,d", a.qty()) + "個 × " + FlipResult.coins(a.result().buyPrice())
+                                    + " = " + FlipResult.coins(a.cost()))
+                            .withStyle(ChatFormatting.AQUA))
+                    .append(Component.literal("  → 利益 +" + FlipResult.coins(a.profit()))
+                            .withStyle(ChatFormatting.GOLD)));
+        }
+        info(ctx, "合計: 使う " + FlipResult.coins(spent) + " / 売り切ると +" + FlipResult.coins(profit)
+                + "（残り " + FlipResult.coins(budget - spent) + "）");
+        return 1;
+    }
+
+    private int templateSave(CommandContext<FabricClientCommandSource> ctx, String name) {
+        config.templates.put(name, FilterSet.from(config.calc));
+        config.save();
+        info(ctx, "テンプレート「" + name + "」を保存しました（フィルタと並べ替え。予算は含みません）");
+        return 1;
+    }
+
+    private int templateUse(CommandContext<FabricClientCommandSource> ctx, String name) {
+        FilterSet f = config.templates.get(name);
+        if (f == null) {
+            ctx.getSource().sendError(Component.literal("テンプレートがありません: " + name + "（/bzflip template list）"));
+            return 0;
+        }
+        f.applyTo(config.calc);
+        applySettings(ctx, "テンプレート「" + name + "」を適用");
+        return 1;
+    }
+
+    private int templateDelete(CommandContext<FabricClientCommandSource> ctx, String name) {
+        if (config.templates.remove(name) == null) {
+            ctx.getSource().sendError(Component.literal("テンプレートがありません: " + name));
+            return 0;
+        }
+        config.save();
+        info(ctx, "テンプレート「" + name + "」を削除しました");
+        return 1;
+    }
+
+    private int templateList(CommandContext<FabricClientCommandSource> ctx) {
+        info(ctx, "組み込み: short（短時間） / long（長時間） → /bzflip preset short|long");
+        if (config.templates.isEmpty()) {
+            info(ctx, "自分のテンプレートは未保存です。/bzflip template save <名前> で今の設定を保存");
+            return 1;
+        }
+        info(ctx, "自分のテンプレート: " + String.join(" / ", config.templates.keySet()));
         return 1;
     }
 
@@ -359,7 +567,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip mode <bazaar|npc> / preset <short|long> (テンプレート) / sort <hour|total|item|backlog|fill> / enchants / maxoffers <件> / maxitems <個>");
+        info(ctx, "/bzflip mode <bazaar|npc> / preset <short|long> / template <save|use|delete|list> <名前> / fav <add|remove|list> / split [件数] / myorder <buy|sell|remove|list> / sort <hour|total|item|backlog|fill|cycle> / enchants / maxoffers <件> / maxitems <個>");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / fill <30m|6h|1d> (買い注文が埋まる目安の上限) / settings");
         return 1;
     }
