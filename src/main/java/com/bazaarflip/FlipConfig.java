@@ -30,6 +30,8 @@ public final class FlipConfig {
     public int hudY = 4;
     /** 自分の注文（1位かどうかをHUDに出す）。 */
     public List<MyOrder> myOrders = new ArrayList<>();
+    /** 自分の注文が抜かれた（1位でなくなった）ときにチャットでお知らせする。 */
+    public boolean notifyOutbid = true;
     /** お気に入りの品目ID。 */
     public List<String> favorites = new ArrayList<>();
     /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */

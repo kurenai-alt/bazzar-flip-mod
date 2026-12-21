@@ -65,6 +65,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
 
         // [Bazaar] の注文メッセージ（登録・キャンセル）から自分の注文を自動で登録・削除する
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> onChatLine(message.getString()));
+        tracker.setNotifier(BazaarFlipClient::notifyChat);
         ManageOrdersSync manageOrdersSync = new ManageOrdersSync(config, tracker);
         ClientTickEvents.END_CLIENT_TICK.register(manageOrdersSync::tick);
 

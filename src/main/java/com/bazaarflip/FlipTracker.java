@@ -4,7 +4,13 @@ import com.bazaarflip.core.BazaarClient;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.NpcPriceClient;
+import com.bazaarflip.core.OrderWatch;
 import com.bazaarflip.core.Product;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.Consumer;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -22,6 +28,10 @@ public final class FlipTracker {
     private volatile List<Product> products = List.of();
     private volatile List<FlipResult> top = List.of();
     private volatile long lastUpdateMillis = 0;
+    private final OrderWatch orderWatch = new OrderWatch();
+    /** 取得スレッドから届いた通知。tick（メインスレッド）で流す。 */
+    private final ConcurrentLinkedQueue<String> notices = new ConcurrentLinkedQueue<>();
+    private volatile Consumer<String> notifier;
     private volatile String lastError = null;
     private int ticksUntilRefresh = 0;
 
@@ -32,6 +42,9 @@ public final class FlipTracker {
 
     /** 毎tick呼ばれる。refreshSeconds ごとに取得する。 */
     public void tick() {
+        Consumer<String> n = notifier;
+        String msg;
+        while (n != null && (msg = notices.poll()) != null) n.accept(msg);
         if (--ticksUntilRefresh <= 0) {
             ticksUntilRefresh = Math.max(10, config.refreshSeconds) * 20;
             refresh();
@@ -54,6 +67,7 @@ public final class FlipTracker {
                         products = snap.products();
                         lastUpdateMillis = snap.lastUpdated();
                         recompute();
+                        checkMyOrders();
                     }
                 }
             } finally {
@@ -84,6 +98,18 @@ public final class FlipTracker {
 
     public Double npcPrice(String id) {
         return calculator.npcPrice(id);
+    }
+
+    /** 自分の注文が抜かれていないか調べ、通知を積む（設定で切れる）。 */
+    private void checkMyOrders() {
+        if (!config.notifyOutbid || config.myOrders.isEmpty()) return;
+        Map<String, Product> byId = new HashMap<>();
+        for (Product p : products) byId.put(p.id(), p);
+        notices.addAll(orderWatch.check(config.myOrders, byId));
+    }
+
+    public void setNotifier(Consumer<String> notifier) {
+        this.notifier = notifier;
     }
 
     /** 設定変更後に、取得済みデータで計算し直す。 */

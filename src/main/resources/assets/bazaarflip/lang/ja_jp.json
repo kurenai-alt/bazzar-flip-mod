@@ -27,7 +27,7 @@
 	"bazaarflip.gui.hudlines": "HUDの行数",
 	"bazaarflip.gui.refresh": "更新間隔",
 	"bazaarflip.gui.refresh_now": "今すぐ更新",
-	"bazaarflip.gui.hint": "タイトル/HUDはドラッグで移動・スライダーはドラッグかホイール・数値クリックで入力",
+	"bazaarflip.gui.hint": "項目をクリックで詳細・右クリックでも開く／数値クリックで入力／ホイールで調整",
 	"bazaarflip.gui.hud_drag": "ドラッグでHUDを移動",
 	"bazaarflip.sort.profit_per_hour": "1時間あたり利益",
 	"bazaarflip.sort.total_profit": "総利益",
@@ -57,5 +57,11 @@
 	"bazaarflip.fill.rate": "約定ペース: 即売り %s/時（買い注文が埋まる速さ） / 即買い %s/時（売り注文が売れる速さ）",
 	"bazaarflip.gui.preset.short": "テンプレ: 短時間で金策",
 	"bazaarflip.gui.preset.long": "テンプレ: 長時間で儲ける",
-	"bazaarflip.sort.cycle_time": "売り切るまでが短い"
+	"bazaarflip.sort.cycle_time": "売り切るまでが短い",
+	"bazaarflip.gui.section.presets": "テンプレート",
+	"bazaarflip.gui.section.orders": "自分の注文",
+	"bazaarflip.gui.notify_outbid": "抜かれたら通知",
+	"bazaarflip.gui.clear_orders": "登録した注文を全部消す",
+	"bazaarflip.gui.save_mine": "今の設定を「マイ設定」に保存",
+	"bazaarflip.gui.apply_mine": "「マイ設定」を適用"
 }
