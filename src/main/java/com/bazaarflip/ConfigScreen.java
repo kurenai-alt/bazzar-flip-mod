@@ -260,7 +260,7 @@ public final class ConfigScreen extends Screen {
         int h = 0;
         for (int c = 0; c < COLS; c++) {
             int sum = 0;
-            for (Section sec : sectionsIn(c)) sum += MOD_H + 2 + bodyHeight(sec);
+            for (Section sec : sectionsIn(c)) sum += MOD_H + 6 + bodyHeight(sec);
             h = Math.max(h, sum);
         }
         return h + 8;
@@ -335,7 +335,7 @@ public final class ConfigScreen extends Screen {
                 g.fill(cx + 2, cy, cx + COL_W - 2, cy + MOD_H, bg);
                 g.text(font, (sec.expanded ? "▾ " : "▸ ") + tr(sec.key), cx + PAD, cy + 5,
                         sec.expanded ? TEXT : TEXT_DIM);
-                cy += MOD_H + 2;
+                cy += MOD_H + 6;
                 int bh = bodyHeight(sec);
                 if (bh > 0) {
                     // 伸びている途中は、全部見えている行だけ描く（はみ出して重ならないように）
@@ -345,6 +345,7 @@ public final class ConfigScreen extends Screen {
                         boolean rowHover = inside(mx, my, cx, y, COL_W, r.height());
                         if (rowHover) g.fill(cx, y, cx + COL_W, y + r.height(), ROW_HOVER);
                         r.draw(g, font, cx + PAD, y, COL_W - PAD * 2, rowHover);
+                        g.fill(cx + PAD, y + r.height() - 1, cx + COL_W - PAD, y + r.height(), TRACK);
                         y += r.height();
                     }
                     cy += bh;
@@ -410,7 +411,7 @@ public final class ConfigScreen extends Screen {
                     if (right) sec.expanded = !sec.expanded;
                     return;
                 }
-                cy += MOD_H + 2;
+                cy += MOD_H + 6;
                 int bh = bodyHeight(sec);
                 if (bh > 0 && inside(mx, my, cx, cy, COL_W, bh)) {
                     int y = cy;
@@ -484,7 +485,7 @@ public final class ConfigScreen extends Screen {
             int cx = columnX(c);
             int cy = top + 4;
             for (Section sec : sectionsIn(c)) {
-                cy += MOD_H + 2;
+                cy += MOD_H + 6;
                 int bh = bodyHeight(sec);
                 if (bh > 0) {
                     int y = cy;
@@ -609,7 +610,7 @@ public final class ConfigScreen extends Screen {
         }
 
         int height() {
-            return 16;
+            return 18;
         }
 
         abstract void draw(GuiGraphicsExtractor g, Font font, int x, int y, int w, boolean hover);
@@ -717,7 +718,7 @@ public final class ConfigScreen extends Screen {
 
         @Override
         int height() {
-            return 22;
+            return 26;
         }
 
         double toFraction(double v) {
