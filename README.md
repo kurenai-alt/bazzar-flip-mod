@@ -27,7 +27,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip fav add <ID>` / `remove <ID>` / `list` | お気に入り品目。フィルタを無視して今の価格・利益・売り切るまでの時間を表示 |
 | `/bzflip split [件数]` | 予算を上位N件（既定3）に等分して、それぞれ何個買うか・利益を表示。端数のコインは使わない |
 | `/bzflip template save <名前>` / `use <名前>` / `delete <名前>` / `list` | 今のフィルタと並べ替えを名前つきで保存・呼び出し（予算・税率・モードは含まない） |
-| `/bzflip myorder buy <ID> <価格> [個数]` / `sell ...` / `remove <ID>` / `list` | 自分の注文を手で登録し、1位かどうかを表示・HUDに表示。同じ価格は「同値(先着順)」。Hypixelのデータからは注文を取れないため、登録は手入力 |
+| `/bzflip myorder buy <ID> <価格> [個数]` / `sell ...` / `remove <ID>` / `list` | 自分の注文を手で登録し、1位かどうかを表示・HUDに表示。同じ価格は「同値(先着順)」。Hypixelのデータからは注文を取れないため、登録は手入力。`/bz` の「Manage Orders」画面を開くと、そこに無い注文を登録から自動で外す（読み取るだけで、画面の操作はしない）。画面の文字の形式は未検証 |
 | `/bzflip sort hour` / `total` / `item` / `backlog` / `fill` / `cycle` | 並べ替え（1時間あたり利益／総利益／1個あたり利益／売れ残りが短い順／買い注文が早く埋まる順／売り切るまでが短い順） |
 | `/bzflip enchants` | エンチャント本を含めるかの切り替え（既定は除外） |
 | `/bzflip mode bazaar` / `/bzflip mode npc` | モード切り替え。Bazaar Flip（買い注文→売り注文）と NPC Flip（買い注文→NPCに売る）を分けて表示 |

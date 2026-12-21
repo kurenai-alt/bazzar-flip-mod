@@ -60,6 +60,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
         openGuiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.bazaarflip.open_gui", InputConstants.KEY_K, category));
 
+        ManageOrdersSync manageOrdersSync = new ManageOrdersSync(config, tracker);
+        ClientTickEvents.END_CLIENT_TICK.register(manageOrdersSync::tick);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHudKey.consumeClick()) {
                 config.hudEnabled = !config.hudEnabled;
