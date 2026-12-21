@@ -206,6 +206,9 @@ public final class ConfigScreen extends Screen {
 
         // HUD（移動用の枠つき）
         if (config.hudEnabled) {
+            // 保存された位置が画面の外（解像度やGUIスケールが違う環境）にあると見えないので、画面内に戻す
+            config.hudX = (int) clamp(config.hudX, 0, Math.max(0, this.width - FlipHud.WIDTH));
+            config.hudY = (int) clamp(config.hudY, 0, Math.max(0, this.height - hud.height()));
             int hx = config.hudX, hy = config.hudY, hh = hud.height();
             hud.draw(g, hx, hy);
             boolean hover = inside(mx, my, hx, hy, FlipHud.WIDTH, hh) && !overPanel(mx, my);
