@@ -72,6 +72,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         ManageOrdersSync manageOrdersSync = new ManageOrdersSync(config, tracker);
         ClientTickEvents.END_CLIENT_TICK.register(manageOrdersSync::tick);
         OrderSlotHighlight.register(config, tracker);
+        QuickInput.register(config, tracker);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHudKey.consumeClick()) {

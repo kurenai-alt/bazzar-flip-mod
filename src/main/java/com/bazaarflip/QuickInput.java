@@ -1,0 +1,180 @@
+package com.bazaarflip;
+
+import com.bazaarflip.core.FlipCalculator;
+import com.bazaarflip.core.Product;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Bazaar で注文の数量・価格を入れる看板の画面に、補助ボタンを付ける。
+ * ボタンは入力欄に数字を入れるだけで、注文は出さない（確定は看板の Done を押す）。
+ * 品目は、看板の直前に開いていた /bz の品目画面から判断する。
+ * 品目が分からないとき、看板が数量・価格の入力でないときは、何も付けない。
+ */
+public final class QuickInput {
+    private static final long RECENT_MILLIS = 5 * 60_000L;
+    private static final int BUTTON_W = 104;
+    private static final int BUTTON_H = 20;
+    private static final int GAP = 4;
+    private static final int COLOR_HEADER = 0xFFFFFFFF;
+    private static final int COLOR_NOTE = 0xFFAAAAAA;
+
+    // 直前に開いた画面（/bz の品目画面を含む）と、開いた時刻
+    private static WeakReference<Screen> lastContainer = new WeakReference<>(null);
+    private static long lastContainerAt;
+    // ボタンを付けた看板（同じ画面に二重に付けないため）
+    private static final Set<Screen> ATTACHED = Collections.newSetFromMap(new WeakHashMap<>());
+
+    private QuickInput() {
+    }
+
+    public static void register(FlipConfig config, FlipTracker tracker) {
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof AbstractContainerScreen<?> cs) {
+                if (!ManageOrdersSync.isManageOrders(cs)) {
+                    lastContainer = new WeakReference<>(screen);
+                    lastContainerAt = System.currentTimeMillis();
+                }
+            } else if (screen instanceof AbstractSignEditScreen) {
+                attach(screen, width, height, config, tracker);
+            }
+        });
+    }
+
+    private static void attach(Screen screen, int width, int height, FlipConfig config, FlipTracker tracker) {
+        if (!ATTACHED.add(screen)) return;
+        String mode = prompt(screen);
+        if (mode == null) return;
+        if (System.currentTimeMillis() - lastContainerAt > RECENT_MILLIS) return;
+        if (!(lastContainer.get() instanceof AbstractContainerScreen<?> cs)) return;
+        Product p = productOf(cs, tracker);
+        if (p == null) return;
+
+        boolean amount = mode.equals("amount");
+        List<String[]> items = amount ? amountItems(p, config) : priceItems(p);
+        if (items.isEmpty()) return;
+
+        int x = width - BUTTON_W - 8;
+        int top = height / 2 - 40;
+        for (int i = 0; i < items.size(); i++) {
+            String label = items.get(i)[0];
+            String value = items.get(i)[1];
+            Button button = Button.builder(Component.literal(label), btn -> fill(screen, value))
+                    .bounds(x, top + i * (BUTTON_H + GAP), BUTTON_W, BUTTON_H)
+                    .build();
+            Screens.getWidgets(screen).add(button);
+        }
+
+        Font font = screen.getFont();
+        String head = (amount ? "数量: " : "価格: ") + p.displayName();
+        ScreenEvents.afterExtract(screen).register((s, g) -> {
+            g.text(font, head, x, top - 24, COLOR_HEADER);
+            g.text(font, "入力欄に入るだけです。確定は Done", x, top - 12, COLOR_NOTE);
+        });
+    }
+
+    /** 看板の行に「数量」「価格」の案内があるかを見る。なければ null。 */
+    private static String prompt(Screen screen) {
+        for (GuiEventListener child : screen.children()) {
+            if (!(child instanceof EditBox box)) continue;
+            String v = box.getValue();
+            if (v.contains("Enter amount")) return "amount";
+            if (v.toLowerCase(Locale.ROOT).contains("enter price")) return "price";
+        }
+        return null;
+    }
+
+    /** 画面のアイテムから品目を探す。品目が一つに決まらないときは null。 */
+    private static Product productOf(AbstractContainerScreen<?> cs, FlipTracker tracker) {
+        Product found = null;
+        for (Slot slot : cs.getMenu().slots) {
+            ItemStack st = slot.getItem();
+            if (st.isEmpty()) continue;
+            String name = st.getHoverName().getString().trim();
+            if (name.startsWith("BUY ") || name.startsWith("SELL ")) continue;
+            Product p = byName(tracker, name);
+            if (p == null) continue;
+            if (found != null && !found.id().equals(p.id())) return null;
+            found = p;
+        }
+        return found;
+    }
+
+    private static Product byName(FlipTracker tracker, String name) {
+        for (Product p : tracker.products()) {
+            if (p.displayName().equalsIgnoreCase(name)) return p;
+        }
+        return null;
+    }
+
+    private static List<String[]> amountItems(Product p, FlipConfig config) {
+        List<String[]> out = new ArrayList<>();
+        if (p.topBuyOrder() > 0) {
+            long qty = Math.min(FlipCalculator.MAX_ORDER_SIZE,
+                    (long) Math.floor(config.calc.budget / p.topBuyOrder()));
+            if (qty >= 1) out.add(new String[]{"予算で買う数 " + qty, Long.toString(qty)});
+        }
+        out.add(new String[]{"1", "1"});
+        out.add(new String[]{"64", "64"});
+        return out;
+    }
+
+    private static List<String[]> priceItems(Product p) {
+        List<String[]> out = new ArrayList<>();
+        if (p.topBuyOrder() > 0) {
+            String outbid = price(p.topBuyOrder() + 0.1);
+            String same = price(p.topBuyOrder());
+            out.add(new String[]{"買 1位 " + outbid, outbid});
+            out.add(new String[]{"買 同値 " + same, same});
+        }
+        if (p.lowestSellOffer() > 0.1) {
+            String under = price(p.lowestSellOffer() - 0.1);
+            String same = price(p.lowestSellOffer());
+            out.add(new String[]{"売 最安 " + under, under});
+            out.add(new String[]{"売 同値 " + same, same});
+        }
+        return out;
+    }
+
+    /** 価格の表示（10未満は小数2桁、それ以外は小数1桁。末尾の0は消す）。 */
+    static String price(double v) {
+        String s = String.format(Locale.US, v >= 10 ? "%.1f" : "%.2f", v);
+        if (s.contains(".")) {
+            s = s.replaceAll("0+$", "");
+            if (s.endsWith(".")) s = s.substring(0, s.length() - 1);
+        }
+        return s;
+    }
+
+    /** 看板の入力欄に値を入れる。フォーカス中の行、なければ空の最初の行。 */
+    private static void fill(Screen screen, String value) {
+        EditBox target = null;
+        for (GuiEventListener child : screen.children()) {
+            if (!(child instanceof EditBox box)) continue;
+            if (box.isFocused()) {
+                target = box;
+                break;
+            }
+            if (target == null && box.getValue().isEmpty()) target = box;
+        }
+        if (target != null) target.setValue(value);
+    }
+}
