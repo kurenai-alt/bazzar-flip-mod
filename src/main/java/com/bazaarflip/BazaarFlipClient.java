@@ -283,7 +283,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     }
 
     private int myOrderSet(CommandContext<FabricClientCommandSource> ctx, boolean sell, String rawId, String rawPrice, String rawQty) {
-        String id = rawId.toUpperCase(Locale.ROOT);
+        String id = com.bazaarflip.core.Aliases.resolve(rawId);
         Double price = InputParse.coins(rawPrice);
         Double qty = InputParse.coins(rawQty);
         if (price == null || price <= 0 || qty == null || qty < 1) {
@@ -474,7 +474,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         for (Product p : tracker.products()) {
             if (norm(p.displayName()).equals(want) || norm(p.id()).equals(want)) return p.id();
         }
-        return product.toUpperCase(Locale.ROOT).replace(' ', '_');
+        return com.bazaarflip.core.Aliases.resolve(product.replace(' ', '_'));
     }
 
     /** 商品IDと表示名を部分一致で探す（/bzflip find）。 */

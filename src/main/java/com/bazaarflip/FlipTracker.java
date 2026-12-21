@@ -133,7 +133,8 @@ public final class FlipTracker {
     }
 
     public Product product(String id) {
-        for (Product p : products) if (p.id().equalsIgnoreCase(id)) return p;
+        String want = com.bazaarflip.core.Aliases.resolve(id);
+        for (Product p : products) if (p.id().equalsIgnoreCase(want)) return p;
         return null;
     }
 

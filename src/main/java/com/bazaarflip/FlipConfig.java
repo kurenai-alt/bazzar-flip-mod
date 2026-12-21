@@ -44,6 +44,8 @@ public final class FlipConfig {
                 if (c != null) {
                     if (c.calc == null) c.calc = new FlipCalculator.Settings();
                     if (c.myOrders == null) c.myOrders = new ArrayList<>();
+                    // 名前の読み替え（別名）を既存の注文にも反映する
+                    for (MyOrder o : c.myOrders) o.id = com.bazaarflip.core.Aliases.resolve(o.id);
                     if (c.favorites == null) c.favorites = new ArrayList<>();
                     if (c.templates == null) c.templates = new LinkedHashMap<>();
                     return c;
