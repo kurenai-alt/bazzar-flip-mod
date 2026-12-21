@@ -54,5 +54,7 @@
 	"bazaarflip.fill.list": "  買い埋まり%s",
 	"bazaarflip.fill.item": "%s個の目安: 買い注文が埋まる %s → 売り切れる %s（合計 %s、推定・最短）",
 	"bazaarflip.fill.npc": "即時(NPC)",
-	"bazaarflip.fill.rate": "約定ペース: 即売り %s/時（買い注文が埋まる速さ） / 即買い %s/時（売り注文が売れる速さ）"
+	"bazaarflip.fill.rate": "約定ペース: 即売り %s/時（買い注文が埋まる速さ） / 即買い %s/時（売り注文が売れる速さ）",
+	"bazaarflip.gui.preset.short": "テンプレ: 短時間で金策",
+	"bazaarflip.gui.preset.long": "テンプレ: 長時間で儲ける"
 }

@@ -54,5 +54,7 @@
 	"bazaarflip.fill.list": "  buy fill %s",
 	"bazaarflip.fill.item": "For %s items: buy orders fill in %s → sell out in %s (total %s, estimated best case)",
 	"bazaarflip.fill.npc": "instant (NPC)",
-	"bazaarflip.fill.rate": "Fill pace: insta-sell %s/h (buy orders fill) / insta-buy %s/h (sell offers sell)"
+	"bazaarflip.fill.rate": "Fill pace: insta-sell %s/h (buy orders fill) / insta-buy %s/h (sell offers sell)",
+	"bazaarflip.gui.preset.short": "Preset: quick flips",
+	"bazaarflip.gui.preset.long": "Preset: long-term"
 }

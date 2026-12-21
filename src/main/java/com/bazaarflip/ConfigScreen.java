@@ -2,6 +2,7 @@ package com.bazaarflip;
 
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.InputParse;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
@@ -92,6 +93,14 @@ public final class ConfigScreen extends Screen {
         modeSec.rows.add(new Cycle("bazaarflip.gui.mode",
                 () -> tr(BazaarFlipClient.modeKey(s.mode)),
                 () -> s.mode = (s.mode == null ? FlipCalculator.FlipMode.BAZAAR : s.mode).next()));
+        // テンプレート: 予算などは変えず、フィルタと並べ替えだけを上書きする
+        for (Preset preset : Preset.values()) {
+            modeSec.rows.add(new Button("bazaarflip.gui.preset." + preset.name().toLowerCase(java.util.Locale.ROOT), () -> {
+                preset.applyTo(s);
+                dirty = true;
+                tracker.recompute();
+            }));
+        }
         sections.add(modeSec);
 
         Section filter = new Section("bazaarflip.gui.section.filter");

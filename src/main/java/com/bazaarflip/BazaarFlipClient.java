@@ -3,6 +3,7 @@ package com.bazaarflip;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
+import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -163,6 +164,10 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                                     days > 0 ? FlipResult.backlog(days) : Component.translatable("bazaarflip.backlog.off").getString()).getString());
                                             return 1;
                                         })))
+                        // /bzflip preset short|long  テンプレートを適用（予算などは変えない）
+                        .then(literal("preset")
+                                .then(literal("short").executes(ctx -> applyPreset(ctx, Preset.SHORT)))
+                                .then(literal("long").executes(ctx -> applyPreset(ctx, Preset.LONG))))
                         .then(literal("gui").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("config").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("sort")
@@ -215,6 +220,12 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 ? Component.translatable("bazaarflip.backlog.set", FlipResult.backlog(days))
                 : Component.translatable("bazaarflip.backlog.disabled"))
                 .withStyle(ChatFormatting.YELLOW));
+        return 1;
+    }
+
+    private int applyPreset(CommandContext<FabricClientCommandSource> ctx, Preset preset) {
+        preset.applyTo(config.calc);
+        applySettings(ctx, "テンプレート「" + preset.label() + "」: " + preset.description());
         return 1;
     }
 
@@ -348,7 +359,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private int showHelp(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
-        info(ctx, "/bzflip mode <bazaar|npc> / sort <hour|total|item|backlog|fill> / enchants / maxoffers <件> / maxitems <個>");
+        info(ctx, "/bzflip mode <bazaar|npc> / preset <short|long> (テンプレート) / sort <hour|total|item|backlog|fill> / enchants / maxoffers <件> / maxitems <個>");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / fill <30m|6h|1d> (買い注文が埋まる目安の上限) / settings");
         return 1;
     }
