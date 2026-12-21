@@ -1,6 +1,9 @@
 package com.bazaarflip;
 
 import com.bazaarflip.core.Allocator;
+import com.bazaarflip.core.ChatOrders;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.Minecraft;
 import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
@@ -60,6 +63,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
         openGuiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.bazaarflip.open_gui", InputConstants.KEY_K, category));
 
+        // [Bazaar] の注文メッセージ（登録・キャンセル）から自分の注文を自動で登録・削除する
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> onChatLine(message.getString()));
         ManageOrdersSync manageOrdersSync = new ManageOrdersSync(config, tracker);
         ClientTickEvents.END_CLIENT_TICK.register(manageOrdersSync::tick);
 
@@ -432,6 +437,36 @@ public final class BazaarFlipClient implements ClientModInitializer {
         }
         info(ctx, "自分のテンプレート: " + String.join(" / ", config.templates.keySet()));
         return 1;
+    }
+
+    private void onChatLine(String line) {
+        ChatOrders.Setup s = ChatOrders.parseSetup(line);
+        if (s != null) {
+            String id = resolveId(s.product());
+            ChatOrders.applySetup(config.myOrders, id, s);
+            config.save();
+            notifyChat((s.sell() ? "売り" : "買い") + "注文を自動登録: " + id + " ×" + String.format("%,d", s.qty())
+                    + " @" + FlipResult.coins(s.total() / s.qty()));
+            return;
+        }
+        ChatOrders.Cancel c = ChatOrders.parseCancel(line);
+        if (c != null && ChatOrders.applyCancel(config.myOrders, c)) {
+            config.save();
+            notifyChat((c.sell() ? "売り" : "買い") + "注文のキャンセルを反映しました（残り " + config.myOrders.size() + "件）");
+        }
+    }
+
+    /** チャットの商品名（例: Enchanted Pufferfish）を商品IDに変換する。見つからなければ名前から作る。 */
+    private String resolveId(String product) {
+        for (Product p : tracker.products()) {
+            if (p.displayName().equalsIgnoreCase(product)) return p.id();
+        }
+        return product.toUpperCase(Locale.ROOT).replace(' ', '_');
+    }
+
+    private static void notifyChat(String msg) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.sendSystemMessage(Component.literal("[Bazaar Flip] " + msg));
     }
 
     private int applyPreset(CommandContext<FabricClientCommandSource> ctx, Preset preset) {
