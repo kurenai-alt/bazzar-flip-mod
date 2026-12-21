@@ -213,6 +213,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                 .then(literal("remove").then(argument("id", StringArgumentType.word())
                                         .executes(ctx -> myOrderRemove(ctx, StringArgumentType.getString(ctx, "id")))))
                                 .then(literal("list").executes(ctx -> myOrderList(ctx))))
+                        // /bzflip find <文字>  商品IDと表示名を探す（名前がずれているときの確認用）
+                        .then(literal("find").then(argument("text", StringArgumentType.word())
+                                .executes(ctx -> findProducts(ctx, StringArgumentType.getString(ctx, "text")))))
                         .then(literal("gui").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("config").executes(ctx -> { openGuiNextTick = true; return 1; }))
                         .then(literal("sort")
@@ -440,6 +443,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    /** 比較用の正規化: 英字と数字だけを大文字にする（空白・_・記号の違いを無視）。 */
+    static String norm(String s) {
+        return s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
+    }
+
     private void onChatLine(String line) {
         ChatOrders.Setup s = ChatOrders.parseSetup(line);
         if (s != null) {
@@ -459,10 +467,28 @@ public final class BazaarFlipClient implements ClientModInitializer {
 
     /** チャットの商品名（例: Enchanted Pufferfish）を商品IDに変換する。見つからなければ名前から作る。 */
     private String resolveId(String product) {
+        String want = norm(product);
         for (Product p : tracker.products()) {
             if (p.displayName().equalsIgnoreCase(product)) return p.id();
         }
+        for (Product p : tracker.products()) {
+            if (norm(p.displayName()).equals(want) || norm(p.id()).equals(want)) return p.id();
+        }
         return product.toUpperCase(Locale.ROOT).replace(' ', '_');
+    }
+
+    /** 商品IDと表示名を部分一致で探す（/bzflip find）。 */
+    private int findProducts(CommandContext<FabricClientCommandSource> ctx, String text) {
+        if (!checkData(ctx)) return 0;
+        String want = norm(text);
+        int shown = 0;
+        for (Product p : tracker.products()) {
+            if (!norm(p.id()).contains(want) && !norm(p.displayName()).contains(want)) continue;
+            info(ctx, p.id() + "  （表示名: " + p.displayName() + "）");
+            if (++shown >= 15) break;
+        }
+        if (shown == 0) info(ctx, "一致する商品がありません: " + text);
+        return 1;
     }
 
     private static void notifyChat(String msg) {
