@@ -544,7 +544,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         }
     }
 
-    /** 表示用に、ASCII以外の文字を \uXXXX の形にする（原因の確認用）。 */
+    /** 表示用に、ASCII以外の文字を 16進の表記にする（原因の確認用）。 */
     static String escapeNonAscii(String s) {
         StringBuilder sb = new StringBuilder();
         for (char c : s.toCharArray()) {
