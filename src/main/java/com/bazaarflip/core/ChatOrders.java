@@ -38,10 +38,23 @@ public final class ChatOrders {
     public record Filled(boolean sell, long qty, String product) {
     }
 
+    /**
+     * チャットの商品名から、Hypixel が名前の前に付ける記号（私用領域のアイコン文字）と特殊な空白を取り除く。
+     * 例: "\uE051 Flawed Peridot Gemstone" → "Flawed Peridot Gemstone"
+     */
+    static String cleanName(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c >= 0xE000 && c <= 0xF8FF) continue; // 私用領域（アイコン）
+            sb.append(c == '\u00A0' ? ' ' : c);
+        }
+        return sb.toString().trim();
+    }
+
     public static Setup parseSetup(String line) {
         Matcher m = SETUP.matcher(line);
         if (!m.find()) return null;
-        return new Setup(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), m.group(3).trim(), parseNum(m.group(4)));
+        return new Setup(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), cleanName(m.group(3)), parseNum(m.group(4)));
     }
 
     public static Cancel parseCancel(String line) {
@@ -53,7 +66,7 @@ public final class ChatOrders {
     public static Filled parseFilled(String line) {
         Matcher m = FILLED.matcher(line);
         if (!m.find()) return null;
-        return new Filled(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), m.group(3).trim());
+        return new Filled(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), cleanName(m.group(3)));
     }
 
     /**

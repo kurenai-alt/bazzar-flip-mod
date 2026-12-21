@@ -300,6 +300,8 @@ public final class CoreTests {
         ChatOrders.Filled nb = ChatOrders.parseFilled("[Bazaar]\u00A0Your Buy Order for 1x Agatha's Coupon\u00A0was filled!");
         check("chat: filled with non-breaking spaces", nb != null && nb.product().equals("Agatha's Coupon") && nb.qty() == 1);
         check("alias: Agatha's Coupon -> AGATHA_COUPON", Aliases.resolve("AGATHA'S_COUPON").equals("AGATHA_COUPON"));
+        ChatOrders.Setup icon = ChatOrders.parseSetup("[Bazaar] Buy Order Setup! 35,800x \uE051 Flawed Peridot Gemstone for 15,590,900 coins.");
+        check("chat: icon character removed from product name", icon != null && icon.product().equals("Flawed Peridot Gemstone"));
         check("chat: other message is not filled", ChatOrders.parseFilled("[Bazaar] Claimed 10x Enchanted Clay worth 1 coins bought for 1 each!") == null);
 
         ChatOrders.Setup s = ChatOrders.parseSetup("[Bazaar] Buy Order Setup! 900x Enchanted Pufferfish for 6,903,900 coins.");

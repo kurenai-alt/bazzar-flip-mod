@@ -560,8 +560,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
         for (Product p : tracker.products()) {
             if (p.displayName().equalsIgnoreCase(product)) return p.id();
         }
+        // 名前が「…Gemstone」でも、ID が「…_GEM」のものがある（例: FLAWED_PERIDOT_GEM）
+        String gemForm = want.endsWith("GEMSTONE") ? want.substring(0, want.length() - "STONE".length()) : null;
         for (Product p : tracker.products()) {
-            if (norm(p.displayName()).equals(want) || norm(p.id()).equals(want)) return p.id();
+            if (norm(p.displayName()).equals(want) || norm(p.id()).equals(want)
+                    || (gemForm != null && norm(p.id()).equals(gemForm))) return p.id();
         }
         // 所有格の 's や記号は API の ID に入らないことが多いので取り除く（例: Agatha's → AGATHAS）
         return com.bazaarflip.core.Aliases.resolve(product.replace("'", "").replace("\u2019", "").replace(' ', '_'));
