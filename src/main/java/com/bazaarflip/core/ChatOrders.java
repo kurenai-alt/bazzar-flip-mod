@@ -21,7 +21,7 @@ public final class ChatOrders {
     private static final Pattern CANCEL = Pattern.compile(
             "\\[Bazaar\\] Cancelled! Refunded ([\\d,]+(?:\\.\\d+)?) coins from cancelling (Buy Order|Sell Offer)");
     private static final Pattern FILLED = Pattern.compile(
-            "\\[Bazaar\\] Your (Buy Order|Sell Offer) for ([\\d,]+)x (.+?) was filled!");
+            "\\[Bazaar\\][\\s\\u00A0]*Your (Buy Order|Sell Offer) for ([\\d,]+)x (.+?)[\\s\\u00A0]+was[\\s\\u00A0]+filled");
 
     private ChatOrders() {
     }

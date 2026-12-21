@@ -297,6 +297,9 @@ public final class CoreTests {
         check("chat: filled parsed", f != null && !f.sell() && f.qty() == 10 && f.product().equals("Enchanted Clay"));
         check("chat: filled sell offer parsed",
                 ChatOrders.parseFilled("[Bazaar] Your Sell Offer for 1,200x Enchanted Coal was filled!").sell());
+        ChatOrders.Filled nb = ChatOrders.parseFilled("[Bazaar]\u00A0Your Buy Order for 1x Agatha's Coupon\u00A0was filled!");
+        check("chat: filled with non-breaking spaces", nb != null && nb.product().equals("Agatha's Coupon") && nb.qty() == 1);
+        check("alias: Agatha's Coupon -> AGATHA_COUPON", Aliases.resolve("AGATHA'S_COUPON").equals("AGATHA_COUPON"));
         check("chat: other message is not filled", ChatOrders.parseFilled("[Bazaar] Claimed 10x Enchanted Clay worth 1 coins bought for 1 each!") == null);
 
         ChatOrders.Setup s = ChatOrders.parseSetup("[Bazaar] Buy Order Setup! 900x Enchanted Pufferfish for 6,903,900 coins.");

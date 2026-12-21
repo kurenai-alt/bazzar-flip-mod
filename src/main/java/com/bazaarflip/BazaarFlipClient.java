@@ -525,7 +525,16 @@ public final class BazaarFlipClient implements ClientModInitializer {
         }
         ChatOrders.Filled f = ChatOrders.parseFilled(line);
         if (f != null) {
-            onFilled(f);
+            try {
+                onFilled(f);
+            } catch (RuntimeException e) {
+                LOGGER.warn("約定の処理に失敗しました", e);
+                notifyChat("約定の処理でエラー: " + e);
+            }
+            return;
+        }
+        if (line.contains("was filled")) {
+            notifyChat("約定の文を読めませんでした: " + escapeNonAscii(line));
             return;
         }
         ChatOrders.Cancel c = ChatOrders.parseCancel(line);
@@ -533,6 +542,16 @@ public final class BazaarFlipClient implements ClientModInitializer {
             config.save();
             notifyChat((c.sell() ? "売り" : "買い") + "注文のキャンセルを反映しました（残り " + config.myOrders.size() + "件）");
         }
+    }
+
+    /** 表示用に、ASCII以外の文字を \uXXXX の形にする（原因の確認用）。 */
+    static String escapeNonAscii(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c >= 0x20 && c < 0x7f) sb.append(c);
+            else sb.append(String.format("\\u%04X", (int) c));
+        }
+        return sb.toString();
     }
 
     /** チャットの商品名（例: Enchanted Pufferfish）を商品IDに変換する。見つからなければ名前から作る。 */
@@ -544,7 +563,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
         for (Product p : tracker.products()) {
             if (norm(p.displayName()).equals(want) || norm(p.id()).equals(want)) return p.id();
         }
-        return com.bazaarflip.core.Aliases.resolve(product.replace(' ', '_'));
+        // 所有格の 's や記号は API の ID に入らないことが多いので取り除く（例: Agatha's → AGATHAS）
+        return com.bazaarflip.core.Aliases.resolve(product.replace("'", "").replace("\u2019", "").replace(' ', '_'));
     }
 
     /** 商品IDと表示名を部分一致で探す（/bzflip find）。 */

@@ -10,7 +10,10 @@ import java.util.Map;
  */
 public final class Aliases {
     private static final Map<String, String> ALIAS = Map.of(
-            "ENCHANTED_CLAY", "ENCHANTED_CLAY_BLOCK"
+            "ENCHANTED_CLAY", "ENCHANTED_CLAY_BLOCK",
+            // ゲーム内の「Agatha's Coupon」は API では AGATHA_COUPON（所有格の s は付かない）
+            "AGATHA'S_COUPON", "AGATHA_COUPON",
+            "AGATHAS_COUPON", "AGATHA_COUPON"
     );
 
     private Aliases() {
