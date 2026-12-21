@@ -71,6 +71,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         tracker.setNotifier(BazaarFlipClient::notifyChat);
         ManageOrdersSync manageOrdersSync = new ManageOrdersSync(config, tracker);
         ClientTickEvents.END_CLIENT_TICK.register(manageOrdersSync::tick);
+        OrderSlotHighlight.register(config, tracker);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHudKey.consumeClick()) {

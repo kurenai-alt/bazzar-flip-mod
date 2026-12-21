@@ -8,6 +8,7 @@
 	"license": "MIT",
 	"icon": "assets/bazaarflip/icon.png",
 	"environment": "client",
+	"accessWidener": "bazaarflip.accesswidener",
 	"entrypoints": {
 		"client": ["com.bazaarflip.BazaarFlipClient"]
 	},

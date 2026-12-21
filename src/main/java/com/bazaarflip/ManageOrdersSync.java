@@ -54,7 +54,7 @@ public final class ManageOrdersSync {
     }
 
     /** 注文の一覧画面。実際の表示は「Co-op Bazaar Orders」だったので、「Bazaar Orders」を含むものを対象にする。 */
-    private static boolean isManageOrders(AbstractContainerScreen<?> cs) {
+    static boolean isManageOrders(AbstractContainerScreen<?> cs) {
         String title = cs.getTitle().getString();
         return title.contains("Bazaar Orders") || title.contains("Manage Orders");
     }
