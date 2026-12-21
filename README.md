@@ -37,6 +37,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip maxoffers 3` | 出す注文の数の上限（1注文は最大71,680個）。`0` で無制限 |
 | `/bzflip maxitems 500k` | 扱う個数の上限。`0` で無制限 |
 | `/bzflip warn` | 警告のしきい値を表示。`margin <倍率>`（既定3）/ `median <時間>`（既定24）/ `gap <%>`（既定10）/ `streak <分>`（既定5）/ `crowded <時間>`（既定6）。`0` で無効。設定画面の「警告のしきい値」でも変えられる |
+| `/bzflip limit` / `limit set 15b` / `limit reset` | 1日の注文上限（既定150億コイン）の使用量を推定して表示。登録した注文の金額（単価×個数）を24時間ぶん足した値です。キャンセルでは減らしません（ゲーム内の表示と比べて確認してください）。HUDの2行目にも出ます |
 | `/bzflip settings` | 今の設定 |
 
 設定は `.minecraft/config/bazaarflip.json` に保存されます（`refreshSeconds` = 更新間隔、`warn` = 警告のしきい値、`fills` = 約定の記録、`calc.fillCorrection` = 約定から学習した補正係数 なども確認できます）。価格の履歴は `.minecraft/config/bazaarflip-history.csv` に保存されます。

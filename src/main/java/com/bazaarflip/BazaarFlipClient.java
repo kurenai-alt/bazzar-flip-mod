@@ -10,6 +10,7 @@ import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
 import com.bazaarflip.core.MyOrder;
+import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
 import com.bazaarflip.core.Warnings;
@@ -272,6 +273,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                             applySettings(ctx, "個数の上限: " + (config.calc.maxItems > 0 ? String.format("%,d個", config.calc.maxItems) : "無制限"));
                                             return 1;
                                         })))
+                        .then(literal("limit")
+                                .executes(ctx -> showLimit(ctx))
+                                .then(literal("set").then(argument("value", StringArgumentType.word())
+                                        .executes(ctx -> setLimit(ctx, StringArgumentType.getString(ctx, "value")))))
+                                .then(literal("reset").executes(ctx -> resetLimit(ctx))))
                         .then(literal("settings").executes(this::showSettings))
                         .then(literal("help").executes(this::showHelp))
         ));
@@ -319,6 +325,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         mine.placedAt = System.currentTimeMillis(); // 手で登録した時刻（実際に出した時刻と違うことがある）
         mine.expectedPerHour = tracker.expectedRate(id, sell, mine.qty);
         config.myOrders.add(mine);
+        OrderLimit.add(config.orderLog, System.currentTimeMillis(), price * mine.qty);
         config.save();
         info(ctx, (sell ? "売り" : "買い") + "注文を登録: " + id + " @" + FlipResult.coins(price));
         return 1;
@@ -518,6 +525,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
             String id = resolveId(s.product());
             ChatOrders.applySetup(config.myOrders, id, s, System.currentTimeMillis(),
                     tracker.expectedRate(id, s.sell(), s.qty()));
+            OrderLimit.add(config.orderLog, System.currentTimeMillis(), s.total());
             config.save();
             notifyChat((s.sell() ? "売り" : "買い") + "注文を自動登録: " + id + " ×" + String.format("%,d", s.qty())
                     + " @" + FlipResult.coins(s.total() / s.qty()));
@@ -716,6 +724,32 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    private int showLimit(CommandContext<FabricClientCommandSource> ctx) {
+        double used = OrderLimit.usage(config.orderLog, System.currentTimeMillis());
+        info(ctx, String.format("注文上限（推定・24時間）: %s / %s（%.0f%%）。登録した注文の金額の合計で、キャンセルでは減らしません",
+                FlipResult.coins(used), FlipResult.coins(config.orderLimit), OrderLimit.percent(used, config.orderLimit)));
+        return 1;
+    }
+
+    private int setLimit(CommandContext<FabricClientCommandSource> ctx, String raw) {
+        Double v = InputParse.coins(raw);
+        if (v == null || v <= 0) {
+            ctx.getSource().sendError(Component.literal("金額が読めません（例: 15b, 500m）"));
+            return 0;
+        }
+        config.orderLimit = v;
+        config.save();
+        info(ctx, "注文上限を " + FlipResult.coins(v) + " に設定しました");
+        return 1;
+    }
+
+    private int resetLimit(CommandContext<FabricClientCommandSource> ctx) {
+        config.orderLog.clear();
+        config.save();
+        info(ctx, "注文上限の記録を消しました");
+        return 1;
+    }
+
     private int showWarn(CommandContext<FabricClientCommandSource> ctx) {
         info(ctx, "警告のしきい値: " + warnSummary());
         return 1;
@@ -767,6 +801,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
         info(ctx, "/bzflip mode <bazaar|npc> / preset <short|long> / template <save|use|delete|list> <名前> / fav <add|remove|list> / split [件数] / myorder <buy|sell|filled buy|sell|remove|list> / sort <hour|total|item|backlog|fill|cycle> / enchants / maxoffers <件> / maxitems <個>");
         info(ctx, "/bzflip warn [margin <倍率>|median <時間>|gap <%>|streak <分>|crowded <時間>] 警告のしきい値（0で無効）。約定の補正は自動で学習");
+        info(ctx, "/bzflip limit [set <金額>|reset] 1日の注文上限の推定（既定15b）");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / fill <30m|6h|1d> (買い注文が埋まる目安の上限) / settings");
         return 1;
     }

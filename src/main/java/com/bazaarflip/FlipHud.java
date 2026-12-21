@@ -2,6 +2,7 @@ package com.bazaarflip;
 
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.MyOrder;
+import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Product;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
@@ -64,7 +65,7 @@ public final class FlipHud implements HudElement {
 
     /** HUDの外枠の高さ（背景を含む）。 */
     public int height() {
-        int lines = 2 + Math.max(1, tracker.top(config.hudLines).size()) + orderBlockLines();
+        int lines = 2 + (config.showOrderLimit ? 1 : 0) + Math.max(1, tracker.top(config.hudLines).size()) + orderBlockLines();
         return lines * LINE_H + PAD * 2;
     }
 
@@ -128,6 +129,15 @@ public final class FlipHud implements HudElement {
                 + (age >= 0 ? "  (" + age + "s)" : "");
         graphics.text(font, title, left + PAD, y, TITLE);
         y += LINE_H;
+
+        if (config.showOrderLimit) {
+            double used = OrderLimit.usage(config.orderLog, System.currentTimeMillis());
+            double pct = OrderLimit.percent(used, config.orderLimit);
+            int color = pct >= 100 ? ERROR : pct >= 80 ? MID : DIM;
+            graphics.text(font, "注文上限(推定) " + FlipResult.coins(used) + " / " + FlipResult.coins(config.orderLimit)
+                    + " (" + String.format("%.0f%%", pct) + ")", left + PAD, y, color);
+            y += LINE_H;
+        }
 
         // 見出し行
         graphics.fill(left + 1, y - 1, left + width - 1, y + LINE_H - 2, HEADER_BG);

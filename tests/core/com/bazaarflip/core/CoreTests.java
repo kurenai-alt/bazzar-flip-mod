@@ -57,6 +57,7 @@ public final class CoreTests {
         testHistoryFile();
         testChatOrders();
         testMyOrder();
+        testOrderLimit();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
@@ -328,6 +329,21 @@ public final class CoreTests {
         check("order: buy below top is BEHIND", new MyOrder("POTATO", false, 9.9, 1).status(p) == MyOrder.Status.BEHIND);
         check("order: sell below lowest is FIRST", new MyOrder("POTATO", true, 19.9, 1).status(p) == MyOrder.Status.FIRST);
         check("order: sell above lowest is BEHIND", new MyOrder("POTATO", true, 25, 1).status(p) == MyOrder.Status.BEHIND);
+    }
+
+    static void testOrderLimit() {
+        long day = OrderLimit.WINDOW_MS;
+        List<OrderLimit.Entry> log = new ArrayList<>();
+        OrderLimit.add(log, 0, 100);
+        OrderLimit.add(log, day / 2, 50);
+        check("order limit: sums entries in the window", near(OrderLimit.usage(log, day / 2), 150, 1e-9));
+        check("order limit: old entry leaves the window", near(OrderLimit.usage(log, day + 1), 50, 1e-9));
+        OrderLimit.add(log, day + 10, 0);
+        check("order limit: zero value not recorded", log.size() == 2);
+        OrderLimit.add(log, 2 * day, 5);
+        check("order limit: add prunes entries older than 24 h", log.size() == 1 && near(log.get(0).value, 5, 1e-9));
+        check("order limit: percent of limit", near(OrderLimit.percent(150, 300), 50, 1e-9));
+        check("order limit: percent with no limit is 0", OrderLimit.percent(150, 0) == 0);
     }
 
     private static List<Warnings.Kind> kinds(List<Warnings.Warning> ws) {

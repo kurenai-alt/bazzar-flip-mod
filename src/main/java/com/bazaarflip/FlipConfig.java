@@ -4,6 +4,7 @@ import com.bazaarflip.core.FillModel;
 import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.MyOrder;
+import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Warnings;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -38,7 +39,13 @@ public final class FlipConfig {
     public List<String> favorites = new ArrayList<>();
     /** 警告のしきい値（設定画面または /bzflip warn で変える）。 */
     public Warnings.Thresholds warn = new Warnings.Thresholds();
-    /** 約定の記録（取り分モデルの補正係数を学習する）。 */
+    /** 1日の注文上限の推定に使う、登録した注文の記録（24時間ぶん）。 */
+    public List<OrderLimit.Entry> orderLog = new ArrayList<>();
+    /** 1日の注文上限（コイン）。既定は 150 億。 */
+    public double orderLimit = OrderLimit.DEFAULT_LIMIT;
+    /** HUD に注文上限の使用量を出すか。 */
+    public boolean showOrderLimit = true;
+    /** 約定の記録（取り分モデルの補正係数を学習する）。
     public List<FillModel.Fill> fills = new ArrayList<>();
     /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */
     public Map<String, FilterSet> templates = new LinkedHashMap<>();
@@ -56,6 +63,7 @@ public final class FlipConfig {
                     if (c.templates == null) c.templates = new LinkedHashMap<>();
                     if (c.warn == null) c.warn = new Warnings.Thresholds();
                     if (c.fills == null) c.fills = new ArrayList<>();
+                    if (c.orderLog == null) c.orderLog = new ArrayList<>();
                     c.calc.fillCorrection = FillModel.factor(c.fills);
                     return c;
                 }
