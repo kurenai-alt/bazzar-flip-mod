@@ -18,6 +18,7 @@ package com.bazaarflip.core;
  * @param buyFillDays   予算の個数ぶんの買い注文が埋まるまでの目安（日）。
  *                      = 個数 ÷ (即売り量/週 ÷ 7)。市場の即売りがすべて自分の注文に来た場合の最短の目安（推定）
  * @param sellFillDays  同じ個数の売り注文が売り切れるまでの目安（日）。= 個数 ÷ (即買い量/週 ÷ 7)。NPC売りなら 0
+ * @param queueAhead    一番高い買い注文の価格帯に既にある数量 D（取り分 Q/(D+Q) の D）
  */
 public record FlipResult(
         Product product,
@@ -34,8 +35,14 @@ public record FlipResult(
         double budgetProfit,
         boolean npcSell,
         double buyFillDays,
-        double sellFillDays
+        double sellFillDays,
+        double queueAhead
 ) {
+    /** 自分の取り分 Q/(D+Q)（買い側）。 */
+    public double buyShare() {
+        return FlipCalculator.share(queueAhead, budgetQty);
+    }
+
     /** 買って売り切るまでの合計の目安（日）。 */
     public double cycleDays() {
         return buyFillDays + sellFillDays;
@@ -57,9 +64,15 @@ public record FlipResult(
         return coins(sellPrice) + (npcSell ? "(NPC)" : "");
     }
 
-    /** 売れ残り期間の表示。NPC売りなら "NPC"。 */
+    /**
+     * 売れ残り期間の表示。NPC売りなら "NPC"。
+     * sellVolume から出した値は「約」、一覧の合計（下限）から出した値は「最低」を付ける。
+     */
     public String backlogLabel() {
-        return npcSell ? "NPC" : backlog(backlogDays);
+        if (npcSell) return "NPC";
+        String d = backlog(backlogDays);
+        if (Double.isInfinite(backlogDays) || Double.isNaN(backlogDays)) return d;
+        return (product.backlogFromVolume() ? "約" : "最低") + d;
     }
 
     /** 売れ残り期間の表示。1時間未満は分（45m）、1日未満は時間（18.5h）、それ以上は日（2.3d）。無限大は ∞。 */

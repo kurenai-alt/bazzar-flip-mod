@@ -1,11 +1,21 @@
 package com.bazaarflip;
 
 import com.bazaarflip.core.BazaarClient;
+import com.bazaarflip.core.FillModel;
+import com.bazaarflip.core.MyOrder;
+import com.bazaarflip.core.PriceHistory;
+import com.bazaarflip.core.Warnings;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.NpcPriceClient;
 import com.bazaarflip.core.OrderWatch;
 import com.bazaarflip.core.Product;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +39,10 @@ public final class FlipTracker {
     private volatile List<FlipResult> top = List.of();
     private volatile long lastUpdateMillis = 0;
     private final OrderWatch orderWatch = new OrderWatch();
+    /** 価格の履歴（直近60分は約20秒ごと、7日間は5分ごと）。保存先は config/bazaarflip-history.csv。 */
+    private final PriceHistory history = new PriceHistory(FabricLoader.getInstance().getConfigDir().resolve("bazaarflip-history.csv"));
+    /** 品目ID → 警告（上位の品目だけ。recompute で更新する）。 */
+    private volatile Map<String, List<Warnings.Warning>> warnings = Map.of();
     /** 取得スレッドから届いた通知。tick（メインスレッド）で流す。 */
     private final ConcurrentLinkedQueue<String> notices = new ConcurrentLinkedQueue<>();
     private volatile Consumer<String> notifier;
@@ -38,6 +52,11 @@ public final class FlipTracker {
     public FlipTracker(FlipConfig config) {
         this.config = config;
         this.calculator = new FlipCalculator(config.calc);
+        try {
+            history.load(System.currentTimeMillis());
+        } catch (IOException e) {
+            BazaarFlipClient.LOGGER.warn("価格の履歴を読めませんでした", e);
+        }
     }
 
     /** 毎tick呼ばれる。refreshSeconds ごとに取得する。 */
@@ -66,6 +85,7 @@ public final class FlipTracker {
                     if (snap.lastUpdated() != lastUpdateMillis) {
                         products = snap.products();
                         lastUpdateMillis = snap.lastUpdated();
+                        recordHistory();
                         recompute();
                         checkMyOrders();
                     }
@@ -112,9 +132,63 @@ public final class FlipTracker {
         this.notifier = notifier;
     }
 
-    /** 設定変更後に、取得済みデータで計算し直す。 */
+    /** 上位の品目・お気に入り・自分の注文の価格を履歴に記録する。 */
+    private void recordHistory() {
+        try {
+            Map<String, Product> byId = new HashMap<>();
+            for (Product p : products) byId.put(p.id(), p);
+            Set<String> ids = new LinkedHashSet<>();
+            for (FlipResult r : top) ids.add(r.product().id());
+            ids.addAll(config.favorites);
+            for (MyOrder o : config.myOrders) ids.add(o.id);
+            List<Product> tracked = new ArrayList<>();
+            for (String id : ids) {
+                Product p = byId.get(id);
+                if (p != null) tracked.add(p);
+            }
+            history.record(System.currentTimeMillis(), tracked);
+        } catch (IOException | RuntimeException e) {
+            BazaarFlipClient.LOGGER.warn("価格の履歴を保存できませんでした", e);
+        }
+    }
+
+    /** 設定変更後に、取得済みデータで計算し直す。警告も計算し直す。 */
     public void recompute() {
-        top = calculator.topFlips(products, 50);
+        List<FlipResult> rows = calculator.topFlips(products, 50);
+        top = rows;
+        long now = System.currentTimeMillis();
+        Map<String, List<Warnings.Warning>> w = new HashMap<>();
+        for (FlipResult r : rows) {
+            List<Warnings.Warning> ws = warningsOf(r, now);
+            if (!ws.isEmpty()) w.put(r.product().id(), ws);
+        }
+        warnings = w;
+    }
+
+    /** 上位の品目の警告（HUD・一覧用）。無ければ空。 */
+    public List<Warnings.Warning> warningsFor(String id) {
+        return warnings.getOrDefault(id, List.of());
+    }
+
+    /** 任意の品目の警告を今計算する（品目詳細用）。 */
+    public List<Warnings.Warning> warningsOf(FlipResult r) {
+        return warningsOf(r, System.currentTimeMillis());
+    }
+
+    private List<Warnings.Warning> warningsOf(FlipResult r, long now) {
+        if (r == null) return List.of();
+        return Warnings.evaluate(r, config.warn, history, now, config.calc.taxRate, config.calc.minMarginPercent);
+    }
+
+    /** 注文を出したときに見込む1時間あたりの約定数（補正前）。品目が無ければ 0。 */
+    public double expectedRate(String id, boolean sell, long qty) {
+        Product p = product(id);
+        return p == null ? 0 : FlipCalculator.sideRate(p, sell, qty);
+    }
+
+    /** 約定の記録から補正係数を計算し直して、計算に反映する。 */
+    public void applyFillCorrection() {
+        config.calc.fillCorrection = FillModel.factor(config.fills);
     }
 
     public List<FlipResult> top(int n) {

@@ -10,7 +10,6 @@ public final class FilterSet {
     public double minHourlyVolume;
     public double minMarginPercent;
     public double minPrice;
-    public double volumeShare;
     public FlipCalculator.SortMode sortMode = FlipCalculator.SortMode.PROFIT_PER_HOUR;
 
     public static FilterSet from(FlipCalculator.Settings s) {
@@ -20,7 +19,6 @@ public final class FilterSet {
         f.minHourlyVolume = s.minHourlyVolume;
         f.minMarginPercent = s.minMarginPercent;
         f.minPrice = s.minPrice;
-        f.volumeShare = s.volumeShare;
         f.sortMode = s.sortMode;
         return f;
     }
@@ -31,7 +29,6 @@ public final class FilterSet {
         s.minHourlyVolume = minHourlyVolume;
         s.minMarginPercent = minMarginPercent;
         s.minPrice = minPrice;
-        s.volumeShare = volumeShare;
         s.sortMode = sortMode == null ? FlipCalculator.SortMode.PROFIT_PER_HOUR : sortMode;
     }
 }

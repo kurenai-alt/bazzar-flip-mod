@@ -8,18 +8,28 @@ import java.util.Map;
  * 買い注文 → 売り注文 のフリップ候補を計算して並べる。
  *
  * 1個あたり利益 = (売り注文価格 - 0.1) × (1 - 税率) - (買い注文価格 + 0.1)
- * 1時間に回せる個数 ≒ min(即売り量, 即買い量) / 168 × 取り分
- * 1時間あたり利益 = 1個あたり利益 × 回せる個数（予算で上限）
- * 予算で買える個数 = min(floor(予算 ÷ 買い注文価格), 注文数の上限 × 71,680, 個数の上限)
- * その利益（総利益） = 1個あたり利益 × 予算で買える個数
- * 買い注文が埋まる目安（日） = 予算で買える個数 ÷ (即売り量/週 ÷ 7)
- * 売り注文が売り切れる目安（日） = 予算で買える個数 ÷ (即買い量/週 ÷ 7)（NPC売りは 0）
+ * 予算で買える個数 Q = min(floor(予算 ÷ 買い注文価格), 注文数の上限 × 71,680, 個数の上限)
+ *
+ * 1時間あたりに埋まる個数（Q/(D+Q) モデル。側ごとに計算する）:
+ *   買い注文側: 即売りの流れ Fb = 即売り量(週) ÷ 168 のうち、自分の取り分 Q ÷ (Db + Q)
+ *               Db = 一番高い買い注文の価格帯に既にある数量（同じ価格で先に並んでいる相手）
+ *   売り注文側: 即買いの流れ Fs = 即買い量(週) ÷ 168 のうち、自分の取り分 Q ÷ (Ds + Q)
+ *               Ds = 一番安い売り注文の価格帯に既にある数量
+ *   1時間の見込み = min(Fb × Q/(Db+Q), Fs × Q/(Ds+Q)) × 補正係数（実際の約定から学習、初期値 1.0）
+ *   ※ 買い注文を top+0.1 に出すと Db は 0 になり取り分が 100% に見えてしまうため、
+ *      同じ価格に並ぶ場合の数量 Db を使う（保守的な見積もり。推定）。
+ *   1時間に回せる個数 = min(Q, floor(1時間の見込み))
+ *   NPCモードは売り注文側の制限は無い（NPCは常に買ってくれる、推定）。
+ *
+ * 1時間あたり利益 = 1個あたり利益 × 1時間に回せる個数
+ * 総利益 = 1個あたり利益 × Q
+ * 買い注文が埋まる目安（日） = Q ÷ (即売り量/週 ÷ 7)
+ * 売り注文が売り切れる目安（日） = Q ÷ (即買い量/週 ÷ 7)（NPC売りは 0）
  *   ※ 市場の即売り/即買いがすべて自分の注文に来た場合の最短の目安。実際は他の注文と取り合うので遅くなる（推定）
  *
  * モード:
  *   BAZAAR … 買い注文 → Bazaar の売り注文（従来どおり）
- *   NPC    … 買い注文 → NPC に売る。NPC売りに税金はかからず、取引量は買い注文側（即売り量）だけで決まり、
- *            売れ残り期間は対象外（N/A）。
+ *   NPC    … 買い注文 → NPC に売る。NPC売りに税金はかからず、売れ残り期間は対象外（N/A）。
  */
 public final class FlipCalculator {
 
@@ -28,8 +38,11 @@ public final class FlipCalculator {
         public double taxRate = 0.0125;
         /** 1回のフリップに使う最大コイン。 */
         public double budget = 10_000_000;
-        /** 1週間の約定量のうち自分が取れると見込む割合（競争相手がいるので控えめに）。 */
-        public double volumeShare = 0.05;
+        /**
+         * 実際の約定から学習した補正係数（予測に掛ける）。初期値 1.0。
+         * 約定履歴が足りないときは 1.0 のまま（FillModel.factor を参照）。
+         */
+        public double fillCorrection = 1.0;
         /** これより1時間あたりの取引量が少ない品目は除外。 */
         public double minHourlyVolume = 100;
         /** これより利益率が低い品目は除外。 */
@@ -92,6 +105,30 @@ public final class FlipCalculator {
         return npcPrices.get(id);
     }
 
+    /** 取り分 Q/(D+Q)。queueAhead は同じ価格に既にある数量 D、qty は自分の数量 Q。 */
+    public static double share(double queueAhead, double qty) {
+        if (qty <= 0) return 0;
+        return qty / (Math.max(0, queueAhead) + qty);
+    }
+
+    /**
+     * 1つの注文の、1時間あたりの約定見込み（補正前）。
+     * sell=false は買い注文（市場の即売りで埋まる）、sell=true は売り注文（即買いで売れる）。
+     * 実際の約定との比較（FillModel）に使うため、補正係数は掛けない。
+     */
+    public static double sideRate(Product p, boolean sell, double qty) {
+        if (!sell) return p.instaSellWeek() / 168.0 * share(p.topBuyQty(), qty);
+        return p.instaBuyWeek() / 168.0 * share(p.lowestSellQty(), qty);
+    }
+
+    /** 売買の利益率（%）。税引き後の売り値で計算する。無効な価格なら NaN。 */
+    public static double marginPercent(double topBuy, double lowestSell, double taxRate) {
+        if (topBuy <= 0 || lowestSell <= 0) return Double.NaN;
+        double buy = topBuy + 0.1;
+        double net = (lowestSell - 0.1) * (1 - taxRate);
+        return (net - buy) / buy * 100;
+    }
+
     public FlipResult evaluate(Product p) {
         return build(p, false);
     }
@@ -132,8 +169,14 @@ public final class FlipCalculator {
         if (settings.maxOffers > 0) cap = Math.min(cap, settings.maxOffers * MAX_ORDER_SIZE);
         if (settings.maxItems > 0) cap = Math.min(cap, settings.maxItems);
         long affordable = Math.min(cap, (long) Math.floor(settings.budget / buy));
-        long hourlyItems = Math.min(affordable, (long) Math.floor(hourlyVolume * settings.volumeShare));
-        if (affordable <= 0 || (!quote && hourlyItems <= 0)) return null;
+        if (affordable <= 0) return null;
+
+        // 1時間に埋まる見込み（Q/(D+Q)。買い側と売り側の遅い方で決まる）
+        double rate = sideRate(p, false, affordable);
+        if (!useNpc) rate = Math.min(rate, sideRate(p, true, affordable));
+        rate *= settings.fillCorrection;
+        long hourlyItems = Math.min(affordable, (long) Math.floor(rate));
+        if (!quote && hourlyItems <= 0) return null;
 
         double buyFill = fillDays(affordable, p.instaSellWeek());
         double sellFill = useNpc ? 0 : fillDays(affordable, p.instaBuyWeek());
@@ -141,7 +184,8 @@ public final class FlipCalculator {
 
         return new FlipResult(p, buy, sell, profitPerItem, marginPercent, hourlyVolume,
                 hourlyItems, profitPerItem * hourlyItems, backlog,
-                affordable, buy * affordable, profitPerItem * affordable, useNpc, buyFill, sellFill);
+                affordable, buy * affordable, profitPerItem * affordable, useNpc, buyFill, sellFill,
+                p.topBuyQty());
     }
 
     /** qty 個が、週 weekVolume 個のペースで約定したときにかかる日数。取引がなければ無限大。 */

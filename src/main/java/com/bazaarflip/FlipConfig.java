@@ -1,8 +1,10 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.FillModel;
 import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.MyOrder;
+import com.bazaarflip.core.Warnings;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,6 +36,10 @@ public final class FlipConfig {
     public boolean notifyOutbid = true;
     /** お気に入りの品目ID。 */
     public List<String> favorites = new ArrayList<>();
+    /** 警告のしきい値（設定画面または /bzflip warn で変える）。 */
+    public Warnings.Thresholds warn = new Warnings.Thresholds();
+    /** 約定の記録（取り分モデルの補正係数を学習する）。 */
+    public List<FillModel.Fill> fills = new ArrayList<>();
     /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */
     public Map<String, FilterSet> templates = new LinkedHashMap<>();
 
@@ -48,6 +54,9 @@ public final class FlipConfig {
                     for (MyOrder o : c.myOrders) o.id = com.bazaarflip.core.Aliases.resolve(o.id);
                     if (c.favorites == null) c.favorites = new ArrayList<>();
                     if (c.templates == null) c.templates = new LinkedHashMap<>();
+                    if (c.warn == null) c.warn = new Warnings.Thresholds();
+                    if (c.fills == null) c.fills = new ArrayList<>();
+                    c.calc.fillCorrection = FillModel.factor(c.fills);
                     return c;
                 }
             }

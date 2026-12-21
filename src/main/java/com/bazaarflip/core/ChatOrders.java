@@ -1,5 +1,6 @@
 package com.bazaarflip.core;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -10,13 +11,17 @@ import java.util.regex.Pattern;
  *   [Bazaar] Buy Order Setup! 900x Enchanted Pufferfish for 6,903,900 coins.
  *   [Bazaar] Sell Offer Setup! 198x Enchanted Pufferfish for 1,838,891 coins.
  *   [Bazaar] Cancelled! Refunded 6,903,000 coins from cancelling Buy Order!
+ *   [Bazaar] Your Buy Order for 10x Enchanted Clay was filled!
  * キャンセルの文面には商品名が無いので、返金額と登録の数量×価格を照合して対象を決める。
+ * 約定（was filled）は、その注文が全部埋まったときに出ると考えている（部分約定は出ないと推定）。
  */
 public final class ChatOrders {
     private static final Pattern SETUP = Pattern.compile(
             "\\[Bazaar\\] (Buy Order|Sell Offer) Setup! ([\\d,]+)x (.+?) for ([\\d,]+(?:\\.\\d+)?) coins");
     private static final Pattern CANCEL = Pattern.compile(
             "\\[Bazaar\\] Cancelled! Refunded ([\\d,]+(?:\\.\\d+)?) coins from cancelling (Buy Order|Sell Offer)");
+    private static final Pattern FILLED = Pattern.compile(
+            "\\[Bazaar\\] Your (Buy Order|Sell Offer) for ([\\d,]+)x (.+?) was filled!");
 
     private ChatOrders() {
     }
@@ -27,6 +32,10 @@ public final class ChatOrders {
 
     /** キャンセルのメッセージ。refund は返金されたコイン。 */
     public record Cancel(boolean sell, double refund) {
+    }
+
+    /** 約定のメッセージ。product は表示名。 */
+    public record Filled(boolean sell, long qty, String product) {
     }
 
     public static Setup parseSetup(String line) {
@@ -41,11 +50,25 @@ public final class ChatOrders {
         return new Cancel(m.group(2).equals("Sell Offer"), parseNum(m.group(1)));
     }
 
-    /** 登録メッセージを注文一覧に反映する。同じ商品・同じ側の注文は置き換える。 */
-    public static void applySetup(List<MyOrder> orders, String id, Setup s) {
+    public static Filled parseFilled(String line) {
+        Matcher m = FILLED.matcher(line);
+        if (!m.find()) return null;
+        return new Filled(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), m.group(3).trim());
+    }
+
+    /**
+     * 登録メッセージを注文一覧に反映する。同じ商品・同じ側の注文は置き換える。
+     *
+     * @param now              登録した時刻（ミリ秒）
+     * @param expectedPerHour  登録時点で見込んだ1時間あたりの約定数（不明なら 0）
+     */
+    public static void applySetup(List<MyOrder> orders, String id, Setup s, long now, double expectedPerHour) {
         if (s.qty() <= 0) return;
         orders.removeIf(o -> o.id.equals(id) && o.sell == s.sell());
-        orders.add(new MyOrder(id, s.sell(), s.total() / s.qty(), s.qty()));
+        MyOrder o = new MyOrder(id, s.sell(), s.total() / s.qty(), s.qty());
+        o.placedAt = now;
+        o.expectedPerHour = expectedPerHour;
+        orders.add(o);
     }
 
     /**
@@ -66,6 +89,22 @@ public final class ChatOrders {
         }
         if (best == null) return false;
         return orders.remove(best);
+    }
+
+    /**
+     * 約定メッセージを反映する。同じ商品・同じ側の注文のうち最初に見つかったものを一覧から外し、その注文を返す。
+     * 見つからなければ null。外した注文は約定の記録（FillModel）に使う。
+     */
+    public static MyOrder applyFilled(List<MyOrder> orders, String id, boolean sell) {
+        Iterator<MyOrder> it = orders.iterator();
+        while (it.hasNext()) {
+            MyOrder o = it.next();
+            if (o.id.equals(id) && o.sell == sell) {
+                it.remove();
+                return o;
+            }
+        }
+        return null;
     }
 
     private static double parseNum(String s) {

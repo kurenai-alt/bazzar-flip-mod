@@ -5,6 +5,7 @@ import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
 import com.bazaarflip.core.Preset;
+import com.bazaarflip.core.Warnings;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -146,8 +147,6 @@ public final class ConfigScreen extends Screen {
                 () -> s.minMarginPercent, v -> s.minMarginPercent = v, v -> String.format("%.1f%%", v), InputParse::plain));
         filter.rows.add(new Slider("bazaarflip.gui.minvolume", 0, 10_000, Scale.LINEAR, step(50),
                 () -> s.minHourlyVolume, v -> s.minHourlyVolume = v, v -> FlipResult.coins(v) + "/h", InputParse::coins));
-        filter.rows.add(new Slider("bazaarflip.gui.share", 1, 50, Scale.LINEAR, step(1),
-                () -> s.volumeShare * 100, v -> s.volumeShare = v / 100.0, v -> String.format("%.0f%%", v), InputParse::plain));
         filter.rows.add(new Slider("bazaarflip.gui.tax", 1.0, 1.25, Scale.LINEAR, step(0.125),
                 () -> s.taxRate * 100, v -> s.taxRate = v / 100.0, v -> String.format("%.3f%%", v), InputParse::plain));
         filter.rows.add(new Slider("bazaarflip.gui.minprice", 0, 1000, Scale.SQUARE, v -> v < 10 ? Math.round(v * 10) / 10.0 : Math.round(v),
@@ -179,6 +178,18 @@ public final class ConfigScreen extends Screen {
             dirty = true;
         }));
         sections.add(orders);
+
+        Warnings.Thresholds w = config.warn;
+        Section warnSec = new Section("bazaarflip.gui.section.warn", 1);
+        warnSec.rows.add(new Slider("bazaarflip.gui.warn.margin", 0, 10, Scale.LINEAR, step(0.5),
+                () -> w.marginMultiple, v -> w.marginMultiple = v, v -> v <= 0 ? off() : String.format("%.1f倍", v), InputParse::plain));
+        warnSec.rows.add(new Slider("bazaarflip.gui.warn.median", 0, 168, Scale.LINEAR, step(1),
+                () -> w.medianHours, v -> w.medianHours = v, v -> v <= 0 ? off() : String.format("%.0f時間", v), InputParse::plain));
+        warnSec.rows.add(new Slider("bazaarflip.gui.warn.gap", 0, 100, Scale.LINEAR, step(1),
+                () -> w.thinGapPercent, v -> w.thinGapPercent = v, v -> v <= 0 ? off() : String.format("%.0f%%", v), InputParse::plain));
+        warnSec.rows.add(new Slider("bazaarflip.gui.warn.streak", 0, 60, Scale.LINEAR, step(1),
+                () -> w.streakMinutes, v -> w.streakMinutes = v, v -> v <= 0 ? off() : String.format("%.0f分", v), InputParse::plain));
+        sections.add(warnSec);
 
         // ---- 列2: テンプレートとデータ
         Section presets = new Section("bazaarflip.gui.section.presets", 2);

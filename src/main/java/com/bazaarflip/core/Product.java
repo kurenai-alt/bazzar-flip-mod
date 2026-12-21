@@ -3,15 +3,19 @@ package com.bazaarflip.core;
 /**
  * Bazaar の1商品の価格スナップショット。
  *
- * @param id             商品ID（例: ENCHANTED_DIAMOND）
- * @param topBuyOrder    一番高い買い注文の単価（ここ+0.1で買い注文を出す）
+ * @param id              商品ID（例: ENCHANTED_DIAMOND）
+ * @param topBuyOrder     一番高い買い注文の単価（ここ+0.1で買い注文を出す）
  * @param lowestSellOffer 一番安い売り注文の単価（ここ-0.1で売り注文を出す）
- * @param instaSellWeek  直近7日で即売りされた個数（= 買い注文が約定した量）
- * @param instaBuyWeek   直近7日で即買いされた個数（= 売り注文が約定した量）
- * @param buyOrderCount  買い注文の件数（競争相手の多さ）
- * @param sellOfferCount 売り注文の件数
- * @param sellSummaryAmount API の sell_summary にある各注文の amount 合計（一覧が無ければ -1）
- * @param sellVolume     quick_status.sellVolume（sellSummaryAmount が取れないときの代用）
+ * @param instaSellWeek   直近7日で即売りされた個数（= 買い注文が約定した量）
+ * @param instaBuyWeek    直近7日で即買いされた個数（= 売り注文が約定した量）
+ * @param buyOrderCount   買い注文の件数（競争相手の多さ）
+ * @param sellOfferCount  売り注文の件数
+ * @param sellSummaryAmount API の sell_summary（買い注文の価格帯ごとの一覧）の amount 合計。一覧が無ければ -1。
+ *                        一覧は上位の価格帯だけに切り詰められることがあるため、総量より小さくなることがある。
+ * @param sellVolume      quick_status.sellVolume（買い注文の総数量）。項目が無ければ -1。
+ * @param topBuyQty       一番高い買い注文の価格帯にある数量（その価格で先に並んでいる数量 D）。無ければ 0。
+ * @param lowestSellQty   一番安い売り注文の価格帯にある数量。無ければ 0。
+ * @param secondSellOffer 2番目に安い売り注文の単価。無ければ 0。
  */
 public record Product(
         String id,
@@ -22,25 +26,46 @@ public record Product(
         int buyOrderCount,
         int sellOfferCount,
         double sellSummaryAmount,
-        double sellVolume
+        double sellVolume,
+        double topBuyQty,
+        double lowestSellQty,
+        double secondSellOffer
 ) {
+    /** 深さの情報を持たない旧形式の呼び出し用（テストや簡易な利用）。 */
+    public Product(String id, double topBuyOrder, double lowestSellOffer, double instaSellWeek, double instaBuyWeek,
+                   int buyOrderCount, int sellOfferCount, double sellSummaryAmount, double sellVolume) {
+        this(id, topBuyOrder, lowestSellOffer, instaSellWeek, instaBuyWeek, buyOrderCount, sellOfferCount,
+                sellSummaryAmount, sellVolume, 0, 0, 0);
+    }
+
+    /**
+     * sales backlog（売れ残り）の総数量。
+     *   1. quick_status.sellVolume があれば、それを使う（実データで一覧の合計と一致することを確認済み）。
+     *   2. 無ければ sell_summary の amount 合計（切り詰められているので下限）。
+     *   3. どちらも無ければ NaN。
+     */
+    public double backlogAmount() {
+        if (sellVolume >= 0) return sellVolume;
+        if (sellSummaryAmount >= 0) return sellSummaryAmount;
+        return Double.NaN;
+    }
+
+    /** 総数量に sellVolume を使ったか。false なら sell_summary の合計（下限）。 */
+    public boolean backlogFromVolume() {
+        return sellVolume >= 0;
+    }
+
     /**
      * sales backlog（売れ残り日数）。
      *
-     *   backlog日数 = 売り注文の総数量 ÷ (sellMovingWeek ÷ 7)
+     *   backlog日数 = backlogAmount() ÷ (sellMovingWeek ÷ 7)
      *
-     * 注意: この式は参考サイトの式を確認できていないため推測で決めたもの。
-     *   - 「売り注文の総数量」は sell_summary の amount 合計を使い、一覧が無ければ quick_status.sellVolume で代用する。
-     *   - API の名前は直感と逆で、sell_summary と sellMovingWeek はどちらも「即売り側」
-     *     （＝買い注文の板と、それが約定した量）を表す。つまりこの値は
-     *     「今ある買い注文の板が、即売りで何日分か」になる。自分の売り注文が売れるまでの日数を
-     *     見たい場合は buy_summary ÷ (buyMovingWeek ÷ 7) の方が近い可能性がある。
-     *   - sell_summary は API 側で上位の注文だけに切り詰められているため、合計は実際より小さく出ることがある。
-     *   - sellMovingWeek が 0 の品目は売れないものとして無限大を返す（フィルタ有効時は除外される）。
+     * sellMovingWeek が 0 の品目は売れないものとして無限大を返す。
      */
     public double backlogDays() {
+        double amount = backlogAmount();
+        if (Double.isNaN(amount)) return Double.NaN;
         if (sellMovingWeek() <= 0) return Double.POSITIVE_INFINITY;
-        double amount = sellSummaryAmount >= 0 ? sellSummaryAmount : sellVolume;
         return amount / (sellMovingWeek() / 7.0);
     }
 

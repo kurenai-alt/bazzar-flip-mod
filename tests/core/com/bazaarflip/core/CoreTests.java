@@ -1,0 +1,334 @@
+package com.bazaarflip.core;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * core（Minecraft に依存しない計算部分）の単体テスト。JUnit は使わず、失敗があれば終了コード 1 を返す。
+ * 実行: tests/run-core-tests.sh（gson.jar が必要）
+ */
+public final class CoreTests {
+    private static int passed = 0;
+    private static final List<String> failed = new ArrayList<>();
+
+    private static void check(String name, boolean ok) {
+        if (ok) {
+            passed++;
+        } else {
+            failed.add(name);
+            System.out.println("FAIL: " + name);
+        }
+    }
+
+    private static boolean near(double a, double b, double eps) {
+        return Math.abs(a - b) <= eps;
+    }
+
+    // 実際の API の形に合わせたサンプル（2商品）
+    private static final String JSON = """
+            {"success": true, "lastUpdated": 1000, "products": {
+              "ENCHANTED_CLAY_BLOCK": {
+                "quick_status": {"sellPrice": 73599.3, "buyPrice": 76439.1, "sellVolume": 334879,
+                  "buyVolume": 52521, "sellOrders": 79, "buyOrders": 136,
+                  "sellMovingWeek": 1824999, "buyMovingWeek": 307014},
+                "sell_summary": [{"amount": 5000, "pricePerUnit": 73599.3, "orders": 3},
+                                 {"amount": 100, "pricePerUnit": 73000, "orders": 1}],
+                "buy_summary": [{"amount": 50, "pricePerUnit": 76439.1, "orders": 1},
+                                {"amount": 900, "pricePerUnit": 76500, "orders": 2}]
+              },
+              "NO_VOLUME": {
+                "quick_status": {"sellMovingWeek": 1000, "buyMovingWeek": 1000, "sellOrders": 1, "buyOrders": 1},
+                "sell_summary": [{"amount": 40, "pricePerUnit": 10, "orders": 1}],
+                "buy_summary": [{"amount": 30, "pricePerUnit": 12, "orders": 1}]
+              }
+            }}
+            """;
+
+    public static void main(String[] args) throws Exception {
+        testShare();
+        testParse();
+        testBacklog();
+        testCalculator();
+        testFillModel();
+        testWarnings();
+        testHistory();
+        testHistoryFile();
+        testChatOrders();
+        testMyOrder();
+
+        System.out.println(passed + " passed, " + failed.size() + " failed");
+        if (!failed.isEmpty()) System.exit(1);
+    }
+
+    static void testShare() {
+        check("share: no queue -> 100%", near(FlipCalculator.share(0, 100), 1.0, 1e-12));
+        check("share: 900 ahead, 100 mine -> 10%", near(FlipCalculator.share(900, 100), 0.1, 1e-12));
+        check("share: zero qty -> 0", FlipCalculator.share(10, 0) == 0);
+        check("share: negative queue treated as 0", near(FlipCalculator.share(-5, 10), 1.0, 1e-12));
+    }
+
+    static void testParse() {
+        BazaarClient.Snapshot snap = BazaarClient.parse(JSON);
+        Product clay = snap.products().stream().filter(p -> p.id().equals("ENCHANTED_CLAY_BLOCK")).findFirst().orElseThrow();
+        check("parse: top buy price", near(clay.topBuyOrder(), 73599.3, 1e-9));
+        check("parse: lowest sell price", near(clay.lowestSellOffer(), 76439.1, 1e-9));
+        check("parse: queue ahead at top buy (D)", near(clay.topBuyQty(), 5000, 1e-9));
+        check("parse: quantity at lowest sell", near(clay.lowestSellQty(), 50, 1e-9));
+        check("parse: second lowest sell", near(clay.secondSellOffer(), 76500, 1e-9));
+        check("parse: sellVolume kept", near(clay.sellVolume(), 334879, 1e-9));
+        check("parse: summary total 5100", near(clay.sellSummaryAmount(), 5100, 1e-9));
+
+        Product none = snap.products().stream().filter(p -> p.id().equals("NO_VOLUME")).findFirst().orElseThrow();
+        check("parse: missing sellVolume -> -1", none.sellVolume() == -1);
+        check("parse: missing sellVolume falls back to summary", near(none.backlogAmount(), 40, 1e-9));
+        check("parse: missing sellVolume -> backlog not from volume", !none.backlogFromVolume());
+    }
+
+    static void testBacklog() {
+        Product clay = BazaarClient.parse(JSON).products().stream()
+                .filter(p -> p.id().equals("ENCHANTED_CLAY_BLOCK")).findFirst().orElseThrow();
+        // sellVolume を優先: 334879 ÷ (1824999 ÷ 7)
+        check("backlog uses sellVolume", near(clay.backlogDays(), 334879 / (1824999 / 7.0), 1e-9));
+        check("backlog from volume flag", clay.backlogFromVolume());
+
+        Product none = BazaarClient.parse(JSON).products().stream()
+                .filter(p -> p.id().equals("NO_VOLUME")).findFirst().orElseThrow();
+        // 一覧の合計 40 ÷ (1000 ÷ 7)
+        check("backlog falls back to summary when sellVolume missing", near(none.backlogDays(), 40 / (1000 / 7.0), 1e-9));
+
+        Product noData = new Product("X", 1, 2, 0, 0, 0, 0, -1, -1);
+        check("backlog NaN when no volume data", Double.isNaN(noData.backlogDays()));
+        Product stalled = new Product("X", 1, 2, 0, 0, 0, 0, 5, 5);
+        check("backlog infinite when nothing sells", Double.isInfinite(stalled.backlogDays()));
+
+        FlipResult r = new FlipCalculator(new FlipCalculator.Settings()).evaluate(clay);
+        check("backlog label says 約 for sellVolume", r != null && r.backlogLabel().startsWith("約"));
+        FlipResult r2 = new FlipCalculator(new FlipCalculator.Settings()).evaluate(none);
+        check("backlog label says 最低 for summary fallback",
+                r2 == null || r2.backlogLabel().startsWith("最低") || r2.backlogLabel().startsWith("∞"));
+    }
+
+    static void testCalculator() {
+        Product clay = BazaarClient.parse(JSON).products().stream()
+                .filter(p -> p.id().equals("ENCHANTED_CLAY_BLOCK")).findFirst().orElseThrow();
+
+        FlipCalculator.Settings s = new FlipCalculator.Settings();
+        FlipResult r = new FlipCalculator(s).evaluate(clay);
+        check("calc: evaluates", r != null);
+        check("calc: budget quantity 135", r != null && r.budgetQty() == 135);
+        check("calc: queue ahead recorded", r != null && near(r.queueAhead(), 5000, 1e-9));
+        check("calc: profit per item formula",
+                r != null && near(r.profitPerItem(), (76439.1 - 0.1) * (1 - 0.0125) - (73599.3 + 0.1), 1e-6));
+        check("calc: margin matches marginPercent()",
+                r != null && near(r.marginPercent(), FlipCalculator.marginPercent(73599.3, 76439.1, 0.0125), 1e-9));
+        // Q/(D+Q): 買い側 = 10,863.1 × 135/5135 ≈ 285.5 個/時、Q=135 で頭打ち
+        check("calc: hourly items capped at quantity", r != null && r.hourlyItems() == 135);
+
+        // 同じ価格に大量の先行注文があると取り分が小さくなる
+        String big = JSON.replace("\"amount\": 5000", "\"amount\": 1000000");
+        Product crowded = BazaarClient.parse(big).products().stream()
+                .filter(p -> p.id().equals("ENCHANTED_CLAY_BLOCK")).findFirst().orElseThrow();
+        FlipResult rc = new FlipCalculator(s).evaluate(crowded);
+        // 10,863.1 × 135/1,000,135 ≈ 1.47 → 1 個/時
+        check("calc: crowded queue gives small hourly items", rc != null && rc.hourlyItems() == 1);
+
+        // 補正係数 2.0 で 2 個/時になる
+        FlipCalculator.Settings s2 = new FlipCalculator.Settings();
+        s2.fillCorrection = 2.0;
+        FlipResult rf = new FlipCalculator(s2).evaluate(crowded);
+        check("calc: fill correction applies", rf != null && rf.hourlyItems() == 2);
+
+        // 売り側（即買い）が遅ければ、そちらで決まる
+        Product slowSell = new Product("SLOW", 100, 110, 1_000_000, 168, 1, 1, -1, -1, 0, 0, 0);
+        FlipCalculator.Settings noFilter = new FlipCalculator.Settings();
+        noFilter.minHourlyVolume = 0;   // 売り側の流れが小さいので、出来高フィルタは外す
+        noFilter.maxBacklogDays = 0;    // 売れ残りの情報が無いので、売れ残りフィルタも外す
+        FlipResult rs = new FlipCalculator(noFilter).evaluate(slowSell);
+        check("calc: slow sell side limits rate", rs != null && rs.hourlyItems() <= 1);
+        check("calc: side rate buy formula",
+                near(FlipCalculator.sideRate(clay, false, 135), 1824999 / 168.0 * 135 / 5135, 1e-6));
+
+        // 配分の確認: 買い注文の数量 0 件 → 取り分 100%
+        check("calc: sideRate with no queue uses full flow",
+                near(FlipCalculator.sideRate(new Product("E", 1, 2, 168, 168, 0, 0, -1, -1, 0, 0, 0), false, 10), 1.0, 1e-9));
+    }
+
+    static void testFillModel() {
+        List<FillModel.Fill> fills = new ArrayList<>();
+        check("fill: no samples -> 1.0", FillModel.factor(fills) == 1.0);
+        for (int i = 0; i < 2; i++) FillModel.add(fills, new FillModel.Fill("A", false, 100, 1, 100));
+        check("fill: 2 samples still 1.0", FillModel.factor(fills) == 1.0);
+        FillModel.add(fills, new FillModel.Fill("A", false, 50, 1, 100));   // 比率 0.5
+        // 比率: 1, 1, 0.5 → 中央値 1.0
+        check("fill: 3 samples median", near(FillModel.factor(fills), 1.0, 1e-9));
+
+        List<FillModel.Fill> slow = new ArrayList<>();
+        for (int i = 0; i < 3; i++) FillModel.add(slow, new FillModel.Fill("B", false, 10, 1, 100)); // 比率 0.1
+        check("fill: clamped at 0.25", near(FillModel.factor(slow), FillModel.MIN_FACTOR, 1e-9));
+        List<FillModel.Fill> fast = new ArrayList<>();
+        for (int i = 0; i < 3; i++) FillModel.add(fast, new FillModel.Fill("C", false, 900, 1, 100)); // 比率 9
+        check("fill: clamped at 2.0", near(FillModel.factor(fast), FillModel.MAX_FACTOR, 1e-9));
+
+        List<FillModel.Fill> cap = new ArrayList<>();
+        for (int i = 0; i < FillModel.MAX_KEEP + 5; i++) FillModel.add(cap, new FillModel.Fill("D", false, 1, 1, 1));
+        check("fill: history capped", cap.size() == FillModel.MAX_KEEP);
+
+        MyOrder o = new MyOrder("E", false, 10, 100);
+        check("fill: unknown placement -> no record", FillModel.fromOrder(o, 100, 5_000_000) == null);
+        o.placedAt = 0;
+        o.placedAt = 1_000_000;
+        o.expectedPerHour = 50;
+        FillModel.Fill f = FillModel.fromOrder(o, 100, 1_000_000 + 2 * 3_600_000L);
+        check("fill: 2 hours after placing", f != null && near(f.hours, 2.0, 1e-9));
+        check("fill: realized rate 50/h", f != null && near(f.realizedPerHour(), 50, 1e-9));
+        check("fill: too short ignored", FillModel.fromOrder(o, 100, 1_000_000 + 1000) == null);
+    }
+
+    static void testWarnings() {
+        Product clay = BazaarClient.parse(JSON).products().stream()
+                .filter(p -> p.id().equals("ENCHANTED_CLAY_BLOCK")).findFirst().orElseThrow();
+        FlipResult r = new FlipCalculator(new FlipCalculator.Settings()).evaluate(clay);
+        Warnings.Thresholds t = new Warnings.Thresholds();
+
+        check("warn: spike when margin > 3x median",
+                kinds(Warnings.check(r, t, r.marginPercent() / 4, -1)).contains(Warnings.Kind.MARGIN_SPIKE));
+        check("warn: no spike when margin within 3x median",
+                !kinds(Warnings.check(r, t, r.marginPercent() / 2, -1)).contains(Warnings.Kind.MARGIN_SPIKE));
+        check("warn: no spike when median unknown",
+                !kinds(Warnings.check(r, t, Double.NaN, -1)).contains(Warnings.Kind.MARGIN_SPIKE));
+        check("warn: spike disabled with multiple 0",
+                !kinds(Warnings.check(r, withMultiple(t, 0), r.marginPercent() / 4, -1)).contains(Warnings.Kind.MARGIN_SPIKE));
+
+        check("warn: short streak under 5 min", kinds(Warnings.check(r, t, Double.NaN, 2)).contains(Warnings.Kind.SHORT_STREAK));
+        check("warn: no short streak at 10 min", !kinds(Warnings.check(r, t, Double.NaN, 10)).contains(Warnings.Kind.SHORT_STREAK));
+        check("warn: no streak warning when start unknown", !kinds(Warnings.check(r, t, Double.NaN, -1)).contains(Warnings.Kind.SHORT_STREAK));
+
+        // 売り注文が薄い: 最安 50 個 < 購入 135 個、2番目は 20% 上
+        Product thin = new Product("THIN", 73599.3, 76439.1, 1824999, 307014, 136, 79, 5100, 334879,
+                5000, 50, 91727);
+        FlipResult rt = new FlipCalculator(new FlipCalculator.Settings()).evaluate(thin);
+        check("warn: thin book flagged", rt != null && kinds(Warnings.check(rt, t, Double.NaN, -1)).contains(Warnings.Kind.THIN_BOOK));
+
+        Product deep = new Product("DEEP", 73599.3, 76439.1, 1824999, 307014, 136, 79, 5100, 334879,
+                5000, 500, 91727);
+        FlipResult rd = new FlipCalculator(new FlipCalculator.Settings()).evaluate(deep);
+        check("warn: deep lowest level not flagged", rd != null && !kinds(Warnings.check(rd, t, Double.NaN, -1)).contains(Warnings.Kind.THIN_BOOK));
+
+        Product gapSmall = new Product("GAP", 73599.3, 76439.1, 1824999, 307014, 136, 79, 5100, 334879,
+                5000, 50, 77000);
+        FlipResult rg = new FlipCalculator(new FlipCalculator.Settings()).evaluate(gapSmall);
+        check("warn: small gap not flagged", rg != null && !kinds(Warnings.check(rg, t, Double.NaN, -1)).contains(Warnings.Kind.THIN_BOOK));
+
+        check("warn: NPC results are never warned",
+                Warnings.check(null, t, 0.1, 1).isEmpty());
+    }
+
+    static void testHistory() throws Exception {
+        long t0 = 10_000_000L;
+        PriceHistory h = new PriceHistory(null);
+        // 利益が出ている商品（利益率 約1.7%）
+        Product profit = new Product("P", 10, 10.5, 1000, 1000, 1, 1, -1, -1, 0, 0, 0);
+        // 利益が出ていない商品（売り値を下げた）
+        Product loss = new Product("P", 10, 10.0, 1000, 1000, 1, 1, -1, -1, 0, 0, 0);
+
+        h.record(t0, List.of(loss));                 // 20秒前に利益なし
+        for (int i = 1; i <= 10; i++) h.record(t0 + i * 20_000L, List.of(profit));
+        double streak = h.streakMinutes("P", t0 + 200_000L, 1.0, 0.0125);
+        check("history: streak 200 s since profit began (3.33 min)", near(streak, 200.0 / 60 - 20.0 / 60, 1e-6));
+
+        PriceHistory h2 = new PriceHistory(null);
+        for (int i = 0; i <= 10; i++) h2.record(t0 + i * 20_000L, List.of(profit));
+        check("history: streak unknown when profit since first sample", h2.streakMinutes("P", t0 + 200_000L, 1.0, 0.0125) == -1);
+
+        PriceHistory h3 = new PriceHistory(null);
+        h3.record(t0, List.of(loss));
+        h3.record(t0 + 200_000L, List.of(profit));    // 間が 200 秒空いた → 途切れた
+        check("history: gap means unknown start", h3.streakMinutes("P", t0 + 200_000L, 1.0, 0.0125) == -1);
+
+        // 中央値: 5分ごとに12件、ほとんど同じ利益率。1件だけ大きく跳ねる
+        PriceHistory h4 = new PriceHistory(null);
+        double base = 1.7;
+        for (int i = 0; i < 12; i++) {
+            double low = i < 11 ? 10.5 : 11.5;     // 最後だけ売り値を上げる
+            h4.record(t0 + i * 300_000L, List.of(new Product("Q", 10, low, 1, 1, 1, 1, -1, -1, 0, 0, 0)));
+        }
+        long now = t0 + 11 * 300_000L;
+        double med = h4.medianMarginPercent("Q", now, 24, 0.0125, 12);
+        check("history: median of 12 five-minute samples", near(med, FlipCalculator.marginPercent(10, 10.5, 0.0125), 1e-9));
+        check("history: median needs enough samples", Double.isNaN(h4.medianMarginPercent("Q", now, 24, 0.0125, 13)));
+        check("history: 5-min sampling keeps 12 long samples", h4.longTermCount("Q") == 12);
+        check("history: unknown id -> NaN", Double.isNaN(h4.medianMarginPercent("NOPE", now, 24, 0.0125, 1)));
+        check("history: base margin sanity", base > 0);
+    }
+
+    static void testHistoryFile() throws Exception {
+        Path dir = Files.createTempDirectory("bzhist");
+        Path file = dir.resolve("history.csv");
+        long t0 = 50_000_000L;
+        Product p = new Product("F", 10, 10.5, 1000, 900, 1, 1, -1, -1, 0, 0, 0);
+
+        PriceHistory a = new PriceHistory(file);
+        a.record(t0, List.of(p));
+        a.record(t0 + 300_000L, List.of(p));
+        PriceHistory b = new PriceHistory(file);
+        b.load(t0 + 300_000L);
+        check("history file: two rows reloaded", b.longTermCount("F") == 2);
+
+        // 7日より古い行は読み込み時に捨てられる
+        PriceHistory c = new PriceHistory(file);
+        c.load(t0 + 300_000L + PriceHistory.KEEP_MS + 1);
+        check("history file: rows older than 7 days dropped", c.longTermCount("F") == 0);
+        check("history file: rewritten without old rows", Files.readString(file).isBlank());
+    }
+
+    static void testChatOrders() {
+        ChatOrders.Filled f = ChatOrders.parseFilled("[Bazaar] Your Buy Order for 10x Enchanted Clay was filled!");
+        check("chat: filled parsed", f != null && !f.sell() && f.qty() == 10 && f.product().equals("Enchanted Clay"));
+        check("chat: filled sell offer parsed",
+                ChatOrders.parseFilled("[Bazaar] Your Sell Offer for 1,200x Enchanted Coal was filled!").sell());
+        check("chat: other message is not filled", ChatOrders.parseFilled("[Bazaar] Claimed 10x Enchanted Clay worth 1 coins bought for 1 each!") == null);
+
+        ChatOrders.Setup s = ChatOrders.parseSetup("[Bazaar] Buy Order Setup! 900x Enchanted Pufferfish for 6,903,900 coins.");
+        check("chat: setup parsed", s != null && s.qty() == 900 && near(s.total(), 6903900, 1e-9));
+        List<MyOrder> orders = new ArrayList<>();
+        ChatOrders.applySetup(orders, "ENCHANTED_PUFFERFISH", s, 1_000_000L, 12.5);
+        check("chat: setup records time and expected rate",
+                orders.size() == 1 && orders.get(0).placedAt == 1_000_000L && near(orders.get(0).expectedPerHour, 12.5, 1e-9));
+        check("chat: setup price per item", near(orders.get(0).price, 6903900.0 / 900, 1e-6));
+
+        MyOrder done = ChatOrders.applyFilled(orders, "ENCHANTED_PUFFERFISH", false);
+        check("chat: filled removes the registered order", done != null && orders.isEmpty());
+        check("chat: filled with no registered order -> null", ChatOrders.applyFilled(orders, "ENCHANTED_PUFFERFISH", false) == null);
+
+        List<MyOrder> cancel = new ArrayList<>();
+        cancel.add(new MyOrder("ENCHANTED_CLAY_BLOCK", false, 73599.3, 10));
+        check("chat: cancel refund matches", ChatOrders.applyCancel(cancel, new ChatOrders.Cancel(false, 735993)));
+    }
+
+    static void testMyOrder() {
+        Product p = new Product("POTATO", 10.0, 20.0, 1, 1, 1, 1, 1, 1, 0, 0, 0);
+        check("order: buy at top is TIED", new MyOrder("POTATO", false, 10.0, 1).status(p) == MyOrder.Status.TIED);
+        check("order: buy above top is FIRST", new MyOrder("POTATO", false, 10.1, 1).status(p) == MyOrder.Status.FIRST);
+        check("order: buy below top is BEHIND", new MyOrder("POTATO", false, 9.9, 1).status(p) == MyOrder.Status.BEHIND);
+        check("order: sell below lowest is FIRST", new MyOrder("POTATO", true, 19.9, 1).status(p) == MyOrder.Status.FIRST);
+        check("order: sell above lowest is BEHIND", new MyOrder("POTATO", true, 25, 1).status(p) == MyOrder.Status.BEHIND);
+    }
+
+    private static List<Warnings.Kind> kinds(List<Warnings.Warning> ws) {
+        List<Warnings.Kind> out = new ArrayList<>();
+        for (Warnings.Warning w : ws) out.add(w.kind());
+        return out;
+    }
+
+    private static Warnings.Thresholds withMultiple(Warnings.Thresholds t, double m) {
+        Warnings.Thresholds c = new Warnings.Thresholds();
+        c.marginMultiple = m;
+        c.medianHours = t.medianHours;
+        c.minMedianSamples = t.minMedianSamples;
+        c.thinGapPercent = t.thinGapPercent;
+        c.streakMinutes = t.streakMinutes;
+        return c;
+    }
+}

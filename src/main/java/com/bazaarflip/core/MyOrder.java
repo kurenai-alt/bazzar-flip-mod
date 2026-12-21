@@ -11,6 +11,10 @@ public final class MyOrder {
     public boolean sell;
     public double price;
     public long qty;
+    /** 登録した時刻（エポック ミリ秒）。0 なら不明（手動登録の古いデータなど）。約定時間の計算に使う。 */
+    public long placedAt;
+    /** 登録時点で見込んでいた1時間あたりの約定数（FlipCalculator.sideRate、補正前）。0 なら不明。 */
+    public double expectedPerHour;
 
     public MyOrder() {
     }

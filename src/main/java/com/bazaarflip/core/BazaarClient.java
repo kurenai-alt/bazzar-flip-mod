@@ -68,16 +68,21 @@ public final class BazaarClient {
         for (Map.Entry<String, JsonElement> e : products.entrySet()) {
             JsonObject p = e.getValue().getAsJsonObject();
             JsonObject qs = p.getAsJsonObject("quick_status");
+            JsonArray buyOrdersList = p.getAsJsonArray("sell_summary");  // 買い注文（高い順）
+            JsonArray sellOffersList = p.getAsJsonArray("buy_summary");  // 売り注文（安い順）
             out.add(new Product(
                     e.getKey(),
-                    topPrice(p.getAsJsonArray("sell_summary")), // 一番高い買い注文
-                    topPrice(p.getAsJsonArray("buy_summary")),  // 一番安い売り注文
+                    topPrice(buyOrdersList),
+                    topPrice(sellOffersList),
                     num(qs, "sellMovingWeek"),
                     num(qs, "buyMovingWeek"),
                     (int) num(qs, "buyOrders"),
                     (int) num(qs, "sellOrders"),
-                    totalAmount(p.getAsJsonArray("sell_summary")),
-                    num(qs, "sellVolume")
+                    totalAmount(buyOrdersList),
+                    qs != null && qs.has("sellVolume") ? num(qs, "sellVolume") : -1,
+                    topAmount(buyOrdersList),
+                    topAmount(sellOffersList),
+                    secondPrice(sellOffersList)
             ));
         }
         long lastUpdated = root.has("lastUpdated") ? root.get("lastUpdated").getAsLong() : System.currentTimeMillis();
@@ -87,6 +92,19 @@ public final class BazaarClient {
     private static double topPrice(JsonArray arr) {
         if (arr == null || arr.isEmpty()) return 0;
         return arr.get(0).getAsJsonObject().get("pricePerUnit").getAsDouble();
+    }
+
+    /** 2番目の価格帯の単価。無ければ 0。 */
+    private static double secondPrice(JsonArray arr) {
+        if (arr == null || arr.size() < 2) return 0;
+        return arr.get(1).getAsJsonObject().get("pricePerUnit").getAsDouble();
+    }
+
+    /** 一番上の価格帯にある数量。無ければ 0。 */
+    private static double topAmount(JsonArray arr) {
+        if (arr == null || arr.isEmpty()) return 0;
+        JsonObject o = arr.get(0).getAsJsonObject();
+        return o.has("amount") ? o.get("amount").getAsDouble() : 0;
     }
 
     /** 注文一覧の amount 合計。一覧そのものが無いときは -1（呼び出し側で sellVolume を使う）。 */

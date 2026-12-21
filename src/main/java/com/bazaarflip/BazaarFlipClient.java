@@ -4,6 +4,7 @@ import com.bazaarflip.core.Allocator;
 import com.bazaarflip.core.ChatOrders;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
+import com.bazaarflip.core.FillModel;
 import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
@@ -11,6 +12,7 @@ import com.bazaarflip.core.InputParse;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
+import com.bazaarflip.core.Warnings;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -177,6 +179,17 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                                     days > 0 ? FlipResult.backlog(days) : Component.translatable("bazaarflip.backlog.off").getString()).getString());
                                             return 1;
                                         })))
+                        // /bzflip warn  警告のしきい値。margin <倍率> / median <時間> / gap <%> / streak <分>（0以下で無効）
+                        .then(literal("warn")
+                                .executes(ctx -> showWarn(ctx))
+                                .then(literal("margin").then(argument("value", DoubleArgumentType.doubleArg(0))
+                                        .executes(ctx -> setWarn(ctx, "margin", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("median").then(argument("value", DoubleArgumentType.doubleArg(0, 168))
+                                        .executes(ctx -> setWarn(ctx, "median", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("gap").then(argument("value", DoubleArgumentType.doubleArg(0, 100))
+                                        .executes(ctx -> setWarn(ctx, "gap", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("streak").then(argument("value", DoubleArgumentType.doubleArg(0, 60))
+                                        .executes(ctx -> setWarn(ctx, "streak", DoubleArgumentType.getDouble(ctx, "value"))))))
                         // /bzflip preset short|long  テンプレートを適用（予算などは変えない）
                         .then(literal("preset")
                                 .then(literal("short").executes(ctx -> applyPreset(ctx, Preset.SHORT)))
@@ -295,7 +308,10 @@ public final class BazaarFlipClient implements ClientModInitializer {
             return 0;
         }
         config.myOrders.removeIf(o -> o.id.equals(id) && o.sell == sell);
-        config.myOrders.add(new MyOrder(id, sell, price, (long) Math.floor(qty)));
+        MyOrder mine = new MyOrder(id, sell, price, (long) Math.floor(qty));
+        mine.placedAt = System.currentTimeMillis(); // 手で登録した時刻（実際に出した時刻と違うことがある）
+        mine.expectedPerHour = tracker.expectedRate(id, sell, mine.qty);
+        config.myOrders.add(mine);
         config.save();
         info(ctx, (sell ? "売り" : "買い") + "注文を登録: " + id + " @" + FlipResult.coins(price));
         return 1;
@@ -448,14 +464,41 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return s.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
     }
 
+    /** 注文が全部埋まった。登録から埋まるまでの時間を記録して、取り分の補正係数を学習し直す。 */
+    private void onFilled(ChatOrders.Filled f) {
+        String id = resolveId(f.product());
+        String side = f.sell() ? "売り" : "買い";
+        MyOrder o = ChatOrders.applyFilled(config.myOrders, id, f.sell());
+        if (o == null) {
+            notifyChat(side + "注文が埋まりました: " + id + " ×" + String.format("%,d", f.qty()) + "（登録されていないので記録なし）");
+            return;
+        }
+        FillModel.Fill fill = FillModel.fromOrder(o, f.qty(), System.currentTimeMillis());
+        if (fill != null) {
+            FillModel.add(config.fills, fill);
+            tracker.applyFillCorrection();
+        }
+        config.save();
+        tracker.recompute();
+        notifyChat(side + "注文が埋まりました: " + id + " ×" + String.format("%,d", f.qty())
+                + (fill == null ? "" : String.format("（%.1f時間で埋まる。補正 ×%.2f、記録 %d件）",
+                        fill.hours, config.calc.fillCorrection, config.fills.size())));
+    }
+
     private void onChatLine(String line) {
         ChatOrders.Setup s = ChatOrders.parseSetup(line);
         if (s != null) {
             String id = resolveId(s.product());
-            ChatOrders.applySetup(config.myOrders, id, s);
+            ChatOrders.applySetup(config.myOrders, id, s, System.currentTimeMillis(),
+                    tracker.expectedRate(id, s.sell(), s.qty()));
             config.save();
             notifyChat((s.sell() ? "売り" : "買い") + "注文を自動登録: " + id + " ×" + String.format("%,d", s.qty())
                     + " @" + FlipResult.coins(s.total() / s.qty()));
+            return;
+        }
+        ChatOrders.Filled f = ChatOrders.parseFilled(line);
+        if (f != null) {
+            onFilled(f);
             return;
         }
         ChatOrders.Cancel c = ChatOrders.parseCancel(line);
@@ -558,6 +601,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                             .withStyle(ChatFormatting.GOLD))
                     .append(Component.translatable("bazaarflip.fill.list", FlipResult.backlog(r.buyFillDays()))
                             .withStyle(fillColor(r.buyFillDays()))));
+            for (Warnings.Warning w : tracker.warningsFor(r.product().id())) {
+                ctx.getSource().sendFeedback(Component.literal("    ⚠ " + w.text()).withStyle(ChatFormatting.YELLOW));
+            }
         }
         return 1;
     }
@@ -604,21 +650,56 @@ public final class BazaarFlipClient implements ClientModInitializer {
                             r.npcSell() ? Component.translatable("bazaarflip.fill.npc").getString() : FlipResult.backlog(r.sellFillDays()),
                             FlipResult.backlog(r.cycleDays()))
                     .withStyle(fillColor(r.buyFillDays())));
+            src.sendFeedback(Component.literal(String.format("同値の先行 %s 個 → 自分の取り分 %.1f%%（補正 ×%.2f）",
+                            FlipResult.coins(r.queueAhead()), r.buyShare() * 100, config.calc.fillCorrection))
+                    .withStyle(ChatFormatting.GRAY));
             src.sendFeedback(Component.translatable("bazaarflip.fill.rate",
                             FlipResult.coins(p.instaSellWeek() / 168.0), FlipResult.coins(p.instaBuyWeek() / 168.0))
                     .withStyle(ChatFormatting.GRAY));
             src.sendFeedback(Component.translatable("bazaarflip.orders.item", r.orderCount(),
                             String.format("%,d", FlipCalculator.MAX_ORDER_SIZE), String.format("%,d", r.lastOrderSize()))
                     .withStyle(ChatFormatting.GOLD));
+            for (Warnings.Warning w : tracker.warningsOf(r)) {
+                src.sendFeedback(Component.literal("⚠ " + w.text()).withStyle(ChatFormatting.YELLOW));
+            }
         }
         return 1;
     }
 
+    private int showWarn(CommandContext<FabricClientCommandSource> ctx) {
+        info(ctx, "警告のしきい値: " + warnSummary());
+        return 1;
+    }
+
+    private int setWarn(CommandContext<FabricClientCommandSource> ctx, String key, double value) {
+        Warnings.Thresholds w = config.warn;
+        switch (key) {
+            case "margin" -> w.marginMultiple = value;
+            case "median" -> w.medianHours = value;
+            case "gap" -> w.thinGapPercent = value;
+            case "streak" -> w.streakMinutes = value;
+            default -> {
+                return 0;
+            }
+        }
+        applySettings(ctx, "警告のしきい値: " + warnSummary());
+        return 1;
+    }
+
+    private String warnSummary() {
+        Warnings.Thresholds w = config.warn;
+        return String.format("利益率 ×%s / 中央値 %s / 売り薄さ %s / 継続 %s",
+                w.marginMultiple > 0 ? String.format("%.1f", w.marginMultiple) : "off",
+                w.medianHours > 0 ? String.format("%.0f時間", w.medianHours) : "off",
+                w.thinGapPercent > 0 ? String.format("%.0f%%", w.thinGapPercent) : "off",
+                w.streakMinutes > 0 ? String.format("%.0f分未満", w.streakMinutes) : "off");
+    }
+
     private int showSettings(CommandContext<FabricClientCommandSource> ctx) {
         var s = config.calc;
-        info(ctx, String.format("予算 %s / 税率 %.3f%% / 最低取引量 %s/時 / 最低利益率 %.1f%% / 取り分 %.0f%% / 更新間隔 %d秒 / 売れ残り上限 %s",
+        info(ctx, String.format("予算 %s / 税率 %.3f%% / 最低取引量 %s/時 / 最低利益率 %.1f%% / 補正 ×%.2f / 更新間隔 %d秒 / 売れ残り上限 %s",
                 FlipResult.coins(s.budget), s.taxRate * 100, FlipResult.coins(s.minHourlyVolume),
-                s.minMarginPercent, s.volumeShare * 100, config.refreshSeconds,
+                s.minMarginPercent, s.fillCorrection, config.refreshSeconds,
                 s.maxBacklogDays > 0 ? FlipResult.backlog(s.maxBacklogDays) : "なし"));
         info(ctx, String.format("モード %s / 並べ替え %s / エンチャント本 %s / 注文数上限 %s / 個数上限 %s / 買い埋まり上限 %s",
                 Component.translatable(modeKey(s.mode)).getString(),
@@ -633,6 +714,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         info(ctx, "/bzflip gui または Kキー: 設定画面を開く");
         info(ctx, "/bzflip [top N] 上位表示 / item <ID> 品目詳細 / refresh 更新 / hud 表示切替(Jキー)");
         info(ctx, "/bzflip mode <bazaar|npc> / preset <short|long> / template <save|use|delete|list> <名前> / fav <add|remove|list> / split [件数] / myorder <buy|sell|remove|list> / sort <hour|total|item|backlog|fill|cycle> / enchants / maxoffers <件> / maxitems <個>");
+        info(ctx, "/bzflip warn [margin <倍率>|median <時間>|gap <%>|streak <分>] 警告のしきい値（0で無効）。約定の補正は自動で学習");
         info(ctx, "/bzflip budget <コイン> / tax <%> / minvolume <個/時> / minmargin <%> / backlog <30m|12h|3d> (単位なしは日, 0以下で無効) / fill <30m|6h|1d> (買い注文が埋まる目安の上限) / settings");
         return 1;
     }

@@ -95,8 +95,11 @@ public final class FlipHud implements HudElement {
         int[] widths = new int[cols];
         for (int i = 0; i < cols; i++) widths[i] = font.width(HEADERS[i]);
         String[][] cellText = new String[rows.size()][];
+        boolean[] warned = new boolean[rows.size()];
         for (int r = 0; r < rows.size(); r++) {
             cellText[r] = cells(rows.get(r));
+            warned[r] = !tracker.warningsFor(rows.get(r).product().id()).isEmpty();
+            if (warned[r]) cellText[r][0] = "⚠" + cellText[r][0];
             for (int i = 0; i < cols; i++) widths[i] = Math.max(widths[i], font.width(cellText[r][i]));
         }
         int[] xs = new int[cols];
@@ -132,7 +135,7 @@ public final class FlipHud implements HudElement {
         int[] colors = {NAME, DIM, PROFIT, BACKLOG, NAME, BUDGET, 0};
         for (int r = 0; r < rows.size(); r++) {
             for (int i = 0; i < cols; i++) {
-                int color = i == 6 ? fillColor(rows.get(r).buyFillDays()) : colors[i];
+                int color = i == 6 ? fillColor(rows.get(r).buyFillDays()) : (i == 0 && warned[r] ? MID : colors[i]);
                 graphics.text(font, cellText[r][i], left + xs[i], y, color);
             }
             graphics.fill(left + PAD, y + LINE_H - 1, left + width - PAD, y + LINE_H, ROW_LINE);
