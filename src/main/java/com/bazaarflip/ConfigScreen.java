@@ -302,13 +302,13 @@ public final class ConfigScreen extends Screen {
         // HUD（移動用の枠つき）
         if (config.hudEnabled) {
             // 保存された位置が画面の外（解像度やGUIスケールが違う環境）にあると見えないので、画面内に戻す
-            config.hudX = (int) clamp(config.hudX, 0, Math.max(0, this.width - FlipHud.WIDTH));
+            config.hudX = (int) clamp(config.hudX, 0, Math.max(0, this.width - hud.width()));
             config.hudY = (int) clamp(config.hudY, 0, Math.max(0, this.height - hud.height()));
             int hx = config.hudX, hy = config.hudY, hh = hud.height();
             hud.draw(g, hx, hy);
-            boolean hover = inside(mx, my, hx, hy, FlipHud.WIDTH, hh) && !overPanel(mx, my);
+            boolean hover = inside(mx, my, hx, hy, hud.width(), hh) && !overPanel(mx, my);
             int border = drag == Drag.HUD || hover ? ACCENT : 0x80FFFFFF;
-            outline(g, hx - 1, hy - 1, FlipHud.WIDTH + 2, hh + 2, border);
+            outline(g, hx - 1, hy - 1, hud.width() + 2, hh + 2, border);
             if (hover || drag == Drag.HUD) {
                 g.text(font, tr("bazaarflip.gui.hud_drag"), hx, hy + hh + 3, ACCENT);
             }
@@ -363,7 +363,7 @@ public final class ConfigScreen extends Screen {
                 panelY = (int) clamp(my - dragOffY, 0, Math.max(0, this.height - HEADER_H));
             }
             case HUD -> {
-                config.hudX = (int) clamp(mx - dragOffX, 0, Math.max(0, this.width - FlipHud.WIDTH));
+                config.hudX = (int) clamp(mx - dragOffX, 0, Math.max(0, this.width - hud.width()));
                 config.hudY = (int) clamp(my - dragOffY, 0, Math.max(0, this.height - hud.height()));
                 dirty = true;
             }
@@ -430,7 +430,7 @@ public final class ConfigScreen extends Screen {
         }
         if (overPanel(mx, my)) return;
 
-        if (config.hudEnabled && inside(mx, my, config.hudX, config.hudY, FlipHud.WIDTH, hud.height())) {
+        if (config.hudEnabled && inside(mx, my, config.hudX, config.hudY, hud.width(), hud.height())) {
             startDrag(Drag.HUD, mx - config.hudX, my - config.hudY);
         }
     }
