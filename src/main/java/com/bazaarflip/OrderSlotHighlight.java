@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
+import java.lang.reflect.Field;
 import java.util.Locale;
 
 /**
@@ -21,18 +22,42 @@ public final class OrderSlotHighlight {
     private static final int YELLOW = 0xFFFFFF55;
     private static final int RED = 0xFFFF5555;
 
+    // 画面の左上の座標は protected なので、読み取り用に一度だけ取り出す（書き換えはしない）。
+    // 取り出せなければ枠を描かないだけで、他の機能には影響しない。
+    private static final Field LEFT_POS = field("leftPos");
+    private static final Field TOP_POS = field("topPos");
+
     private OrderSlotHighlight() {
     }
 
     public static void register(FlipConfig config, FlipTracker tracker) {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) ->
-                ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, tickDelta) ->
+                ScreenEvents.afterExtract(screen).register((s, graphics) ->
                         draw(s, graphics, config, tracker)));
+    }
+
+    private static Field field(String name) {
+        try {
+            Field f = AbstractContainerScreen.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null;
+        }
     }
 
     private static void draw(Screen s, GuiGraphicsExtractor g, FlipConfig config, FlipTracker tracker) {
         if (!(s instanceof AbstractContainerScreen<?> cs) || !ManageOrdersSync.isManageOrders(cs)) return;
         if (config.myOrders.isEmpty()) return;
+        if (LEFT_POS == null || TOP_POS == null) return;
+        int left;
+        int top;
+        try {
+            left = LEFT_POS.getInt(cs);
+            top = TOP_POS.getInt(cs);
+        } catch (IllegalAccessException e) {
+            return;
+        }
         for (Slot slot : cs.getMenu().slots) {
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
@@ -65,8 +90,8 @@ public final class OrderSlotHighlight {
                 case NONE -> 0;
             };
             if (color == 0) continue;
-            int x = cs.leftPos + slot.x - 1;
-            int y = cs.topPos + slot.y - 1;
+            int x = left + slot.x - 1;
+            int y = top + slot.y - 1;
             // 枠線（厚さ1px）
             g.fill(x, y, x + 18, y + 1, color);
             g.fill(x, y + 17, x + 18, y + 18, color);

@@ -1,5 +1,0 @@
-accessWidener v2 named
-
-# 注文一覧の枠を描くため、画面の左上の位置を読めるようにする（描くだけで、操作はしない）
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen leftPos I
-accessible field net/minecraft/client/gui/screens/inventory/AbstractContainerScreen topPos I
