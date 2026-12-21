@@ -45,7 +45,7 @@ public final class FlipConfig {
     public double orderLimit = OrderLimit.DEFAULT_LIMIT;
     /** HUD に注文上限の使用量を出すか。 */
     public boolean showOrderLimit = true;
-    /** 約定の記録（取り分モデルの補正係数を学習する）。
+    /** 約定の記録（取り分モデルの補正係数を学習する）。 */
     public List<FillModel.Fill> fills = new ArrayList<>();
     /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */
     public Map<String, FilterSet> templates = new LinkedHashMap<>();
