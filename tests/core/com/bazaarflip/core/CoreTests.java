@@ -60,6 +60,7 @@ public final class CoreTests {
         testMyOrder();
         testOrderLimit();
         testPlainText();
+        testLedger();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
@@ -419,5 +420,30 @@ public final class CoreTests {
         c.thinGapPercent = t.thinGapPercent;
         c.streakMinutes = t.streakMinutes;
         return c;
+    }
+
+    static void testLedger() {
+        ChatOrders.Claim buy = ChatOrders.parseClaim("[Bazaar] Claimed 1x Enchanted Wheat worth 396.1 coins bought for 396.1 each!");
+        check("claim: buy line", buy != null && !buy.sell() && buy.qty() == 1 && buy.product().equals("Enchanted Wheat") && near(buy.amount(), 396.1, 1e-9));
+        ChatOrders.Claim sell = ChatOrders.parseClaim("[Bazaar] Claimed 457.8 coins from selling 1x Enchanted Wheat at 463.0 each!");
+        check("claim: sell line uses coins received", sell != null && sell.sell() && sell.qty() == 1 && near(sell.amount(), 457.8, 1e-9));
+        ChatOrders.Claim big = ChatOrders.parseClaim("[Bazaar] Claimed 53,030x Enchanted Wheat worth 21,005,183.0 coins bought for 396.1 each!");
+        check("claim: comma quantity", big != null && big.qty() == 53030 && near(big.amount(), 53030 * 396.1, 1e-6));
+        check("claim: other line is null", ChatOrders.parseClaim("[Bazaar] Claiming order...") == null);
+
+        List<Ledger.Entry> log = new ArrayList<>();
+        Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 2, 100);
+        Ledger.add(log, 500, false, "ENCHANTED_WHEAT", 2, 80);
+        Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 0, 50);
+        Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 1, 0);
+        check("ledger: zero qty or amount is ignored", log.size() == 2);
+        Ledger.Summary s = Ledger.summary(log, 0, 2000);
+        check("ledger: sales and cost", near(s.sales, 100, 1e-9) && near(s.cost, 80, 1e-9) && near(s.net(), 20, 1e-9));
+        check("ledger: quantities", s.soldQty == 2 && s.boughtQty == 2);
+        check("ledger: per product", s.byProduct.get("ENCHANTED_WHEAT")[0] == 100 && s.byProduct.get("ENCHANTED_WHEAT")[1] == 80);
+        check("ledger: range excludes end", Ledger.summary(log, 0, 1000).sales == 0 && Ledger.summary(log, 1000, 2000).sales == 100);
+        Ledger.add(log, 1000 + Ledger.KEEP_MS + 1, false, "X", 1, 5);
+        check("ledger: entries older than 30 days are dropped", log.stream().noneMatch(e -> e.time == 500));
+        check("ledger: day start is at or before now", Ledger.dayStart(1_000_000_000_000L) <= 1_000_000_000_000L);
     }
 }

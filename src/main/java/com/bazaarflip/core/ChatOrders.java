@@ -22,6 +22,11 @@ public final class ChatOrders {
             "\\[Bazaar\\] Cancelled! Refunded ([\\d,]+(?:\\.\\d+)?) coins from cancelling (Buy Order|Sell Offer)");
     private static final Pattern FILLED = Pattern.compile(
             "\\[Bazaar\\][\\s\\u00A0]*Your (Buy Order|Sell Offer) for ([\\d,]+)x (.+?)[\\s\\u00A0]+was[\\s\\u00A0]+filled");
+    // 受け取り: 買いは「1x X worth 396.1 coins bought for 396.1 each!」、売りは「Claimed 457.8 coins from selling 1x X at 463.0 each!」
+    private static final Pattern CLAIM_BUY = Pattern.compile(
+            "\\[Bazaar\\] Claimed ([\\d,]+)x (.+?) worth [\\d,]+(?:\\.\\d+)? coins bought for ([\\d,]+(?:\\.\\d+)?) each");
+    private static final Pattern CLAIM_SELL = Pattern.compile(
+            "\\[Bazaar\\] Claimed ([\\d,]+(?:\\.\\d+)?) coins from selling ([\\d,]+)x (.+?) at [\\d,]+(?:\\.\\d+)? each");
 
     private ChatOrders() {
     }
@@ -36,6 +41,10 @@ public final class ChatOrders {
 
     /** 約定のメッセージ。product は表示名。 */
     public record Filled(boolean sell, long qty, String product) {
+    }
+
+    /** 受け取りのメッセージ。amount は、売りなら受け取ったコイン、買いなら支払ったコイン（数量 × 単価）。 */
+    public record Claim(boolean sell, long qty, String product, double amount) {
     }
 
     /**
@@ -67,6 +76,19 @@ public final class ChatOrders {
         Matcher m = FILLED.matcher(line);
         if (!m.find()) return null;
         return new Filled(m.group(1).equals("Sell Offer"), (long) parseNum(m.group(2)), cleanName(m.group(3)));
+    }
+
+    public static Claim parseClaim(String line) {
+        Matcher b = CLAIM_BUY.matcher(line);
+        if (b.find()) {
+            long qty = (long) parseNum(b.group(1));
+            return new Claim(false, qty, cleanName(b.group(2)), qty * parseNum(b.group(3)));
+        }
+        Matcher s = CLAIM_SELL.matcher(line);
+        if (s.find()) {
+            return new Claim(true, (long) parseNum(s.group(2)), cleanName(s.group(3)), parseNum(s.group(1)));
+        }
+        return null;
     }
 
     /**

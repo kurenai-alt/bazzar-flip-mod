@@ -10,6 +10,7 @@ import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
+import com.bazaarflip.core.Ledger;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Preset;
@@ -36,6 +37,7 @@ import org.slf4j.LoggerFactory;
 import java.util.List;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.argument;
 import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
@@ -202,6 +204,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                         .executes(ctx -> setWarn(ctx, "spread", DoubleArgumentType.getDouble(ctx, "value")))))
                                 .then(literal("streak").then(argument("value", DoubleArgumentType.doubleArg(0, 60))
                                         .executes(ctx -> setWarn(ctx, "streak", DoubleArgumentType.getDouble(ctx, "value"))))))
+                        // /bzflip profit  今日の受け取り（売りの受け取り額 − 買いの支払い額）
+                        .then(literal("profit").executes(ctx -> showProfit(ctx)))
                         // /bzflip traps on|off  罠の品目（投げ売り・買い上げ・板が急に開いた）をフリップ一覧から外す
                         .then(literal("traps")
                                 .then(literal("on").executes(ctx -> setTraps(ctx, true)))
@@ -556,6 +560,15 @@ public final class BazaarFlipClient implements ClientModInitializer {
             }
             return;
         }
+        ChatOrders.Claim cl = ChatOrders.parseClaim(line);
+        if (cl != null) {
+            String id = resolveId(cl.product());
+            Ledger.add(config.ledger, System.currentTimeMillis(), cl.sell(), id, cl.qty(), cl.amount());
+            config.save();
+            notifyChat("受け取りを記録: " + (cl.sell() ? "売り " : "買い ") + id + " ×" + String.format("%,d", cl.qty())
+                    + " " + FlipResult.coins(cl.amount()));
+            return;
+        }
         if (line.contains("was filled")) {
             LOGGER.warn("約定の文を読めませんでした: {}", line);
             notifyChat("約定の文を読めませんでした（ログに記録）: " + shorten(escapeNonAscii(line), 120));
@@ -805,6 +818,40 @@ public final class BazaarFlipClient implements ClientModInitializer {
         }
         applySettings(ctx, "警告のしきい値: " + warnSummary());
         return 1;
+    }
+
+    /** 今日の受け取りから、売上・仕入れ・差引を出す。商品ごとも出す。 */
+    private int showProfit(CommandContext<FabricClientCommandSource> ctx) {
+        long now = System.currentTimeMillis();
+        Ledger.Summary s = Ledger.summary(config.ledger, Ledger.dayStart(now), now + 1);
+        if (s.byProduct.isEmpty()) {
+            info(ctx, "今日の受け取りの記録はありません（受け取りのチャットが出ると記録します）");
+            return 1;
+        }
+        info(ctx, "今日の収支: " + signedCoins(s.net())
+                + "（売りの受け取り " + FlipResult.coins(s.sales) + "、買いの支払い " + FlipResult.coins(s.cost) + "）");
+        info(ctx, "売った " + String.format("%,d", s.soldQty) + " 個、買った " + String.format("%,d", s.boughtQty) + " 個");
+        int shown = 0;
+        for (Map.Entry<String, double[]> e : s.byProduct.entrySet()) {
+            if (shown++ >= 10) break;
+            double[] p = e.getValue();
+            String name = e.getKey();
+            for (Product pr : tracker.products()) {
+                if (pr.id().equals(name)) {
+                    name = pr.displayName();
+                    break;
+                }
+            }
+            info(ctx, "  " + name + ": 売 " + String.format("%,d", (long) p[2]) + "個 " + FlipResult.coins(p[0])
+                    + " / 買 " + String.format("%,d", (long) p[3]) + "個 " + FlipResult.coins(p[1])
+                    + " / 差 " + signedCoins(p[0] - p[1]));
+        }
+        info(ctx, "※ 前の日に買って今日売ったものも入るので、利益ではなく、今日の現金の増減の目安です。");
+        return 1;
+    }
+
+    private static String signedCoins(double v) {
+        return (v >= 0 ? "+" : "-") + FlipResult.coins(Math.abs(v));
     }
 
     private int setTraps(CommandContext<FabricClientCommandSource> ctx, boolean on) {

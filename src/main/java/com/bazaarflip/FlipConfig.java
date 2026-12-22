@@ -3,6 +3,7 @@ package com.bazaarflip;
 import com.bazaarflip.core.FillModel;
 import com.bazaarflip.core.FilterSet;
 import com.bazaarflip.core.FlipCalculator;
+import com.bazaarflip.core.Ledger;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Warnings;
@@ -51,6 +52,8 @@ public final class FlipConfig {
     public List<FillModel.Fill> fills = new ArrayList<>();
     /** 自分で保存した設定テンプレート（名前 → フィルタと並べ替え）。 */
     public Map<String, FilterSet> templates = new LinkedHashMap<>();
+    /** 受け取りの記録（売り・買いの金額。30日ぶん）。/bzflip profit で集計する。 */
+    public List<Ledger.Entry> ledger = new ArrayList<>();
 
     public static FlipConfig load() {
         try {
@@ -66,6 +69,7 @@ public final class FlipConfig {
                     if (c.warn == null) c.warn = new Warnings.Thresholds();
                     if (c.fills == null) c.fills = new ArrayList<>();
                     if (c.orderLog == null) c.orderLog = new ArrayList<>();
+                    if (c.ledger == null) c.ledger = new ArrayList<>();
                     c.calc.fillCorrection = FillModel.factor(c.fills);
                     return c;
                 }
