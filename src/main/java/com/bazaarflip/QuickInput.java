@@ -1,5 +1,6 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.PlainText;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.Product;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -66,7 +67,10 @@ public final class QuickInput {
         if (System.currentTimeMillis() - lastContainerAt > RECENT_MILLIS) return;
         if (!(lastContainer.get() instanceof AbstractContainerScreen<?> cs)) return;
         Product p = productOf(cs, tracker);
-        if (p == null) return;
+        if (p == null) {
+            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前の画面から品目を一つに決められませんでした", mode);
+            return;
+        }
 
         boolean amount = mode.equals("amount");
         List<String[]> items = amount ? amountItems(p, config) : priceItems(p);
@@ -95,7 +99,7 @@ public final class QuickInput {
     private static String prompt(Screen screen) {
         for (GuiEventListener child : screen.children()) {
             if (!(child instanceof EditBox box)) continue;
-            String v = box.getValue();
+            String v = PlainText.strip(box.getValue());
             if (v.contains("Enter amount")) return "amount";
             if (v.toLowerCase(Locale.ROOT).contains("enter price")) return "price";
         }
@@ -108,7 +112,7 @@ public final class QuickInput {
         for (Slot slot : cs.getMenu().slots) {
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
-            String name = st.getHoverName().getString().trim();
+            String name = PlainText.strip(st.getHoverName().getString()).trim();
             if (name.startsWith("BUY ") || name.startsWith("SELL ")) continue;
             Product p = byName(tracker, name);
             if (p == null) continue;

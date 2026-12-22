@@ -1,5 +1,6 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.PlainText;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.Product;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
@@ -61,7 +62,7 @@ public final class OrderSlotHighlight {
         for (Slot slot : cs.getMenu().slots) {
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
-            String name = st.getHoverName().getString().trim();
+            String name = PlainText.strip(st.getHoverName().getString()).trim();
             boolean sell;
             String product;
             if (name.startsWith("BUY ")) {

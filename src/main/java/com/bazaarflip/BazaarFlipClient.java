@@ -1,5 +1,6 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.PlainText;
 import com.bazaarflip.core.Allocator;
 import com.bazaarflip.core.ChatOrders;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -531,7 +532,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                         fill.hours, config.calc.fillCorrection, config.fills.size())));
     }
 
-    private void onChatLine(String line) {
+    private void onChatLine(String raw) {
+        String line = PlainText.strip(raw);
         if (echoing || line.startsWith("[Bazaar Flip]")) return;
         ChatOrders.Setup s = ChatOrders.parseSetup(line);
         if (s != null) {

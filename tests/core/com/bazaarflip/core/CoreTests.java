@@ -59,6 +59,7 @@ public final class CoreTests {
         testChatOrders();
         testMyOrder();
         testOrderLimit();
+        testPlainText();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
@@ -369,6 +370,15 @@ public final class CoreTests {
         List<MyOrder> cancel = new ArrayList<>();
         cancel.add(new MyOrder("ENCHANTED_CLAY_BLOCK", false, 73599.3, 10));
         check("chat: cancel refund matches", ChatOrders.applyCancel(cancel, new ChatOrders.Cancel(false, 735993)));
+    }
+
+    static void testPlainText() {
+        String raw = "\u00A76[Bazaar] \u00A7eYour \u00A7aBuy Order \u00A7efor \u00A7a1\u00A77x \u00A7aEnchanted Wheat \u00A7ewas filled!";
+        check("plain: strips section codes", PlainText.strip(raw).equals("[Bazaar] Your Buy Order for 1x Enchanted Wheat was filled!"));
+        check("plain: no codes -> unchanged", PlainText.strip("abc") == "abc" || PlainText.strip("abc").equals("abc"));
+        ChatOrders.Filled f = ChatOrders.parseFilled(PlainText.strip(raw));
+        check("plain: coloured fill line parses", f != null && !f.sell() && f.qty() == 1 && f.product().equals("Enchanted Wheat"));
+        check("plain: without strip it does not parse", ChatOrders.parseFilled(raw) == null);
     }
 
     static void testMyOrder() {

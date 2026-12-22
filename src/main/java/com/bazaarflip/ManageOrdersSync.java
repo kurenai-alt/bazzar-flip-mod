@@ -1,5 +1,6 @@
 package com.bazaarflip;
 
+import com.bazaarflip.core.PlainText;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.OrderSync;
 import com.bazaarflip.core.Product;
@@ -55,7 +56,7 @@ public final class ManageOrdersSync {
 
     /** 注文の一覧画面。実際の表示は「Co-op Bazaar Orders」だったので、「Bazaar Orders」を含むものを対象にする。 */
     static boolean isManageOrders(AbstractContainerScreen<?> cs) {
-        String title = cs.getTitle().getString();
+        String title = PlainText.strip(cs.getTitle().getString());
         return title.contains("Bazaar Orders") || title.contains("Manage Orders");
     }
 
@@ -70,7 +71,7 @@ public final class ManageOrdersSync {
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
             // 注文の項目名は「BUY 商品名」または「SELL 商品名」（スクリーンショットで確認）
-            String name = st.getHoverName().getString().trim();
+            String name = PlainText.strip(st.getHoverName().getString()).trim();
             boolean sell;
             String product;
             if (name.startsWith("BUY ")) {
