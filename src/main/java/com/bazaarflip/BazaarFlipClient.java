@@ -881,13 +881,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
 
     /** おすすめ度（1〜5）。罠・警告・市場の急変があると減点する。 */
     private int starsOf(FlipResult r) {
-        List<Warnings.Warning> ws = tracker.warningsFor(r.product().id());
-        Market.State ms = tracker.market().state();
-        double pen = Score.penalty(Warnings.hasTrap(ws), !ws.isEmpty(),
-                ms == Market.State.CRASH || ms == Market.State.PUMP);
-        double v = Score.value(r.profitPerHour(), r.marginPercent(), r.buyFillDays(), r.sellFillDays(),
-                Score.Mode.of(config.scoreMode), pen);
-        return Score.stars(v);
+        return tracker.stars(r);
     }
 
     /** 市場全体の判定（急落・急騰など）を出す。 */
@@ -907,7 +901,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     }
 
     /** チャットの一行を短くするため、「Enchanted 」は「E 」にする。 */
-    private static String shortName(String name) {
+    static String shortName(String name) {
         return name.startsWith("Enchanted ") ? "E " + name.substring("Enchanted ".length()) : name;
     }
 

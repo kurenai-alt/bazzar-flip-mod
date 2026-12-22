@@ -11,6 +11,7 @@ import com.bazaarflip.core.Market;
 import com.bazaarflip.core.NpcPriceClient;
 import com.bazaarflip.core.OrderWatch;
 import com.bazaarflip.core.Product;
+import com.bazaarflip.core.Score;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -224,6 +225,17 @@ public final class FlipTracker {
     }
 
     public List<Product> products() { return products; }
+
+    /** おすすめ度（1〜5）。罠・警告・市場の急変があると減点する。 */
+    public int stars(FlipResult r) {
+        List<Warnings.Warning> ws = warningsFor(r.product().id());
+        Market.State ms = market.state();
+        double pen = Score.penalty(Warnings.hasTrap(ws), !ws.isEmpty(),
+                ms == Market.State.CRASH || ms == Market.State.PUMP);
+        double v = Score.value(r.profitPerHour(), r.marginPercent(), r.buyFillDays(), r.sellFillDays(),
+                Score.Mode.of(config.scoreMode), pen);
+        return Score.stars(v);
+    }
 
     /** 市場全体の判定（/bzflip market で表示）。 */
     public Market.Result market() { return market; }

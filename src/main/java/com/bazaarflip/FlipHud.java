@@ -76,14 +76,13 @@ public final class FlipHud implements HudElement {
         return GOOD;
     }
 
-    /** 列ごとの文字（行）。 */
-    private static String[] cells(FlipResult r) {
-        String name = r.product().displayName();
+    /** 列ごとの文字（行）。名前の前に おすすめ度 [n] を付ける。 */
+    private static String[] cells(FlipResult r, int stars) {
+        String name = BazaarFlipClient.shortName(r.product().displayName());
         if (name.length() > 20) name = name.substring(0, 19) + "…";
         return new String[]{
-                name,
+                "[" + stars + "] " + name,
                 FlipResult.coins(r.buyPrice()) + "→" + r.sellLabel(),
-                "+" + FlipResult.coins(r.profitPerHour()),
                 r.backlogLabel(),
                 FlipResult.coins(r.budgetQty()),
                 "+" + FlipResult.coins(r.budgetProfit()),
@@ -92,7 +91,7 @@ public final class FlipHud implements HudElement {
         };
     }
 
-    private static final String[] HEADERS = {"商品", "買→売", "利益/時", "売残", "個数", "予算利益", "買埋", "先行"};
+    private static final String[] HEADERS = {"商品", "買→売", "売残", "個数", "予算利益", "買埋", "先行"};
 
     /** (left, top) を背景の左上として描く。 */
     public void draw(GuiGraphicsExtractor graphics, int left, int top) {
@@ -106,7 +105,7 @@ public final class FlipHud implements HudElement {
         String[][] cellText = new String[rows.size()][];
         boolean[] warned = new boolean[rows.size()];
         for (int r = 0; r < rows.size(); r++) {
-            cellText[r] = cells(rows.get(r));
+            cellText[r] = cells(rows.get(r), tracker.stars(rows.get(r)));
             warned[r] = !tracker.warningsFor(rows.get(r).product().id()).isEmpty();
             if (warned[r]) cellText[r][0] = "⚠" + cellText[r][0];
             for (int i = 0; i < cols; i++) widths[i] = Math.max(widths[i], font.width(cellText[r][i]));
@@ -150,11 +149,11 @@ public final class FlipHud implements HudElement {
             graphics.text(font, msg, left + PAD, y, tracker.lastError() != null ? ERROR : DIM);
             y += LINE_H;
         }
-        int[] colors = {NAME, DIM, PROFIT, BACKLOG, NAME, BUDGET, 0, 0};
+        int[] colors = {NAME, DIM, BACKLOG, NAME, BUDGET, 0, 0};
         for (int r = 0; r < rows.size(); r++) {
             for (int i = 0; i < cols; i++) {
-                int color = i == 6 ? fillColor(rows.get(r).buyFillDays())
-                        : i == 7 ? competitionColor(rows.get(r).queueHours())
+                int color = i == 5 ? fillColor(rows.get(r).buyFillDays())
+                        : i == 6 ? competitionColor(rows.get(r).queueHours())
                         : (i == 0 && warned[r] ? MID : colors[i]);
                 graphics.text(font, cellText[r][i], left + xs[i], y, color);
             }
@@ -171,7 +170,7 @@ public final class FlipHud implements HudElement {
             if (shown++ >= MAX_ORDER_LINES) break;
             Product p = tracker.product(o.id);
             MyOrder.Status st = o.status(p);
-            String name = p == null ? o.id : p.displayName();
+            String name = p == null ? o.id : BazaarFlipClient.shortName(p.displayName());
             if (name.length() > 20) name = name.substring(0, 19) + "…";
             graphics.text(font, name, left + xs[0], y, NAME);
             graphics.text(font, o.sell ? "売" : "買", left + xs[1], y, DIM);
