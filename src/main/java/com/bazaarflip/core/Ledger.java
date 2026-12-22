@@ -17,6 +17,8 @@ import java.util.TreeMap;
 public final class Ledger {
     /** 記録を残す期間（ミリ秒）。これより古いものは捨てる。 */
     public static final long KEEP_MS = 30L * 24 * 60 * 60_000;
+    /** 1日（ミリ秒）。 */
+    public static final long DAY_MS = 24L * 60 * 60_000;
 
     /** 1件の記録。Gson で保存するため public。 */
     public static final class Entry {
@@ -67,6 +69,12 @@ public final class Ledger {
         ZoneId zone = ZoneId.systemDefault();
         LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
         return today.atStartOfDay(zone).toInstant().toEpochMilli();
+    }
+
+    /** 時刻のローカルの日付を「M/d」で返す（表示用）。 */
+    public static String dayLabel(long time) {
+        LocalDate d = Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()).toLocalDate();
+        return d.getMonthValue() + "/" + d.getDayOfMonth();
     }
 
     /** from 以上、to 未満の記録を集計する。 */

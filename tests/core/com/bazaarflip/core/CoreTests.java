@@ -434,6 +434,9 @@ public final class CoreTests {
         check("claim: other line is null", ChatOrders.parseClaim("[Bazaar] Claiming order...") == null);
         ChatOrders.Claim npc = ChatOrders.parseClaim("You sold Enchanted Cactus Green x64 for 15,360 Coins!");
         check("claim: NPC sale line", npc != null && npc.sell() && npc.qty() == 64 && npc.product().equals("Enchanted Cactus Green") && near(npc.amount(), 15360, 1e-9));
+        ChatOrders.Claim auc = ChatOrders.parseClaim("You collected 7,920,000 coins from selling Master Skull - Tier 4 to [MVP++] EvanChalkBoard in an auction!");
+        check("claim: auction sale line", auc != null && auc.sell() && auc.qty() == 1 && auc.product().equals("Master Skull - Tier 4") && near(auc.amount(), 7920000, 1e-9));
+        check("claim: auction buyer-side line is not a sale", ChatOrders.parseClaim("[VIP+] LegitHealerJP collected an auction for 7,920,000 coins!") == null);
 
         List<Ledger.Entry> log = new ArrayList<>();
         Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 2, 100);

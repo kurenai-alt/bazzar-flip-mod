@@ -30,6 +30,10 @@ public final class ChatOrders {
     // NPC への売却: 「You sold Enchanted Cactus Green x64 for 15,360 Coins!」（コインは大文字の Coins）
     private static final Pattern NPC_SOLD = Pattern.compile(
             "You sold (.+?) x([\\d,]+) for ([\\d,]+(?:\\.\\d+)?) Coins!");
+    // オークションの売却（1個ずつ）: 「You collected 7,920,000 coins from selling Master Skull - Tier 4 to [MVP++] X in an auction!」
+    // 「[VIP+] X collected an auction for ...」は自分の売り手側の別の文なので対象にしない
+    private static final Pattern AUCTION_SOLD = Pattern.compile(
+            "You collected ([\\d,]+(?:\\.\\d+)?) coins from selling (.+?) to .+? in an auction!");
 
     private ChatOrders() {
     }
@@ -94,6 +98,10 @@ public final class ChatOrders {
         Matcher n = NPC_SOLD.matcher(line);
         if (n.find()) {
             return new Claim(true, (long) parseNum(n.group(2)), cleanName(n.group(1)), parseNum(n.group(3)));
+        }
+        Matcher a = AUCTION_SOLD.matcher(line);
+        if (a.find()) {
+            return new Claim(true, 1, cleanName(a.group(2)), parseNum(a.group(1)));
         }
         return null;
     }

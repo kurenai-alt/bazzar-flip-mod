@@ -215,7 +215,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                 .then(literal("streak").then(argument("value", DoubleArgumentType.doubleArg(0, 60))
                                         .executes(ctx -> setWarn(ctx, "streak", DoubleArgumentType.getDouble(ctx, "value"))))))
                         // /bzflip profit  今日の受け取り（売りの受け取り額 − 買いの支払い額）
-                        .then(literal("profit").executes(ctx -> showProfit(ctx)))
+                        .then(literal("profit")
+                                .executes(ctx -> showProfit(ctx))
+                                .then(literal("week").executes(ctx -> showProfitWeek(ctx))))
                         // /bzflip market  市場全体が急落・急騰しているかの判定
                         .then(literal("market").executes(ctx -> showMarket(ctx)))
                         // /bzflip score balanced|profit|safe  おすすめ度（★）の考え方を切り替える
@@ -866,6 +868,25 @@ public final class BazaarFlipClient implements ClientModInitializer {
                     + " / " + signedCoins(p[0] - p[1]));
         }
         info(ctx, "※ 利益ではなく、今日の現金の増減の目安です");
+        return 1;
+    }
+
+    /** 直近7日の収支を日ごとに出す（今日から過去へ）。 */
+    private int showProfitWeek(CommandContext<FabricClientCommandSource> ctx) {
+        long now = System.currentTimeMillis();
+        info(ctx, "直近7日の収支（今日から過去へ）");
+        double total = 0;
+        for (int i = 0; i < 7; i++) {
+            long from = Ledger.dayStart(now - i * Ledger.DAY_MS);
+            long to = i == 0 ? now + 1 : Ledger.dayStart(now - (i - 1) * Ledger.DAY_MS);
+            Ledger.Summary s = Ledger.summary(config.ledger, from, to);
+            total += s.net();
+            String label = i == 0 ? "今日" : Ledger.dayLabel(from);
+            info(ctx, label + " " + signedCoins(s.net()) + "（売 " + FlipResult.coins(s.sales)
+                    + " / 買 " + FlipResult.coins(s.cost) + "）");
+        }
+        info(ctx, "7日の合計 " + signedCoins(total));
+        info(ctx, "※ 利益ではなく、現金の増減の目安です");
         return 1;
     }
 
