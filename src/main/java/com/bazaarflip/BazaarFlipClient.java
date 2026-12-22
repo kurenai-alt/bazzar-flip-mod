@@ -193,8 +193,18 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                         .executes(ctx -> setWarn(ctx, "gap", DoubleArgumentType.getDouble(ctx, "value")))))
                                 .then(literal("crowded").then(argument("value", DoubleArgumentType.doubleArg(0, 1000))
                                         .executes(ctx -> setWarn(ctx, "crowded", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("crash").then(argument("value", DoubleArgumentType.doubleArg(0, 100))
+                                        .executes(ctx -> setWarn(ctx, "crash", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("pump").then(argument("value", DoubleArgumentType.doubleArg(0, 1000))
+                                        .executes(ctx -> setWarn(ctx, "pump", DoubleArgumentType.getDouble(ctx, "value")))))
+                                .then(literal("spread").then(argument("value", DoubleArgumentType.doubleArg(0, 1000))
+                                        .executes(ctx -> setWarn(ctx, "spread", DoubleArgumentType.getDouble(ctx, "value")))))
                                 .then(literal("streak").then(argument("value", DoubleArgumentType.doubleArg(0, 60))
                                         .executes(ctx -> setWarn(ctx, "streak", DoubleArgumentType.getDouble(ctx, "value"))))))
+                        // /bzflip traps on|off  罠の品目（投げ売り・買い上げ・板が急に開いた）をフリップ一覧から外す
+                        .then(literal("traps")
+                                .then(literal("on").executes(ctx -> setTraps(ctx, true)))
+                                .then(literal("off").executes(ctx -> setTraps(ctx, false))))
                         // /bzflip preset short|long  テンプレートを適用（予算などは変えない）
                         .then(literal("preset")
                                 .then(literal("short").executes(ctx -> applyPreset(ctx, Preset.SHORT)))
@@ -784,6 +794,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
             case "gap" -> w.thinGapPercent = value;
             case "streak" -> w.streakMinutes = value;
             case "crowded" -> w.crowdedHours = value;
+            case "crash" -> w.crashPercent = value;
+            case "pump" -> w.pumpPercent = value;
+            case "spread" -> w.gapMultiple = value;
             default -> {
                 return 0;
             }
@@ -792,14 +805,24 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return 1;
     }
 
+    private int setTraps(CommandContext<FabricClientCommandSource> ctx, boolean on) {
+        config.hideTraps = on;
+        applySettings(ctx, "罠の品目を" + (on ? "一覧から外す" : "表示する"));
+        return 1;
+    }
+
     private String warnSummary() {
         Warnings.Thresholds w = config.warn;
-        return String.format("利益率 ×%s / 中央値 %s / 売り薄さ %s / 継続 %s / 同値先行 %s",
+        return String.format("利益率 ×%s / 中央値 %s / 売り薄さ %s / 継続 %s / 同値先行 %s / 投げ売り %s / 買い上げ %s / 板の開き ×%s / 罠を%s",
                 w.marginMultiple > 0 ? String.format("%.1f", w.marginMultiple) : "off",
                 w.medianHours > 0 ? String.format("%.0f時間", w.medianHours) : "off",
                 w.thinGapPercent > 0 ? String.format("%.0f%%", w.thinGapPercent) : "off",
                 w.streakMinutes > 0 ? String.format("%.0f分未満", w.streakMinutes) : "off",
-                w.crowdedHours > 0 ? String.format("%.0f時間以上", w.crowdedHours) : "off");
+                w.crowdedHours > 0 ? String.format("%.0f時間以上", w.crowdedHours) : "off",
+                w.crashPercent > 0 ? String.format("%.0f%%安い", w.crashPercent) : "off",
+                w.pumpPercent > 0 ? String.format("%.0f%%高い", w.pumpPercent) : "off",
+                w.gapMultiple > 0 ? String.format("%.1f", w.gapMultiple) : "off",
+                config.hideTraps ? "外す" : "表示のみ");
     }
 
     private int showSettings(CommandContext<FabricClientCommandSource> ctx) {

@@ -40,6 +40,10 @@ public final class PriceHistory {
     public record Sample(long time, double topBuy, double lowSell, double weekIn, double weekOut) {
     }
 
+    /** 通常の価格（記録の中央値）。gap は 売り − 買い の中央値（売りが買いより高い記録だけ）。 */
+    public record Normal(double topBuy, double lowSell, double gap) {
+    }
+
     private final Path file;
     private final Map<String, ArrayDeque<Sample>> recent = new HashMap<>();
     private final Map<String, ArrayDeque<Sample>> longTerm = new HashMap<>();
@@ -114,6 +118,31 @@ public final class PriceHistory {
         Collections.sort(margins);
         int n = margins.size();
         return n % 2 == 1 ? margins.get(n / 2) : (margins.get(n / 2 - 1) + margins.get(n / 2)) / 2;
+    }
+
+    /**
+     * 長期の記録（最大7日）の中央値。最高買い注文・最安売り注文・売りと買いの差。
+     * 記録が minSamples 件未満なら null（判定しない）。
+     */
+    public synchronized Normal normal(String id, int minSamples) {
+        ArrayDeque<Sample> dq = longTerm.get(id);
+        if (dq == null || dq.size() < minSamples) return null;
+        List<Double> buys = new ArrayList<>();
+        List<Double> sells = new ArrayList<>();
+        List<Double> gaps = new ArrayList<>();
+        for (Sample s : dq) {
+            if (s.topBuy() > 0) buys.add(s.topBuy());
+            if (s.lowSell() > 0) sells.add(s.lowSell());
+            if (s.topBuy() > 0 && s.lowSell() > s.topBuy()) gaps.add(s.lowSell() - s.topBuy());
+        }
+        return new Normal(median(buys), median(sells), median(gaps));
+    }
+
+    private static double median(List<Double> xs) {
+        if (xs.isEmpty()) return 0;
+        Collections.sort(xs);
+        int n = xs.size();
+        return n % 2 == 1 ? xs.get(n / 2) : (xs.get(n / 2 - 1) + xs.get(n / 2)) / 2;
     }
 
     /**

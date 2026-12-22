@@ -154,14 +154,19 @@ public final class FlipTracker {
 
     /** 設定変更後に、取得済みデータで計算し直す。警告も計算し直す。 */
     public void recompute() {
-        List<FlipResult> rows = calculator.topFlips(products, 50);
-        top = rows;
+        // 罠を外しても50件そろうように、候補は多めに取って上から選ぶ
+        List<FlipResult> candidates = calculator.topFlips(products, 200);
         long now = System.currentTimeMillis();
+        List<FlipResult> rows = new ArrayList<>();
         Map<String, List<Warnings.Warning>> w = new HashMap<>();
-        for (FlipResult r : rows) {
+        for (FlipResult r : candidates) {
+            if (rows.size() >= 50) break;
             List<Warnings.Warning> ws = warningsOf(r, now);
+            if (config.hideTraps && Warnings.hasTrap(ws)) continue;
+            rows.add(r);
             if (!ws.isEmpty()) w.put(r.product().id(), ws);
         }
+        top = rows;
         warnings = w;
     }
 

@@ -54,6 +54,7 @@ public final class CoreTests {
         testFillModel();
         testWarnings();
         testHistory();
+        testTraps();
         testHistoryFile();
         testChatOrders();
         testMyOrder();
@@ -271,6 +272,54 @@ public final class CoreTests {
         check("history: 5-min sampling keeps 12 long samples", h4.longTermCount("Q") == 12);
         check("history: unknown id -> NaN", Double.isNaN(h4.medianMarginPercent("NOPE", now, 24, 0.0125, 1)));
         check("history: base margin sanity", base > 0);
+    }
+
+    static void testTraps() throws Exception {
+        PriceHistory h = new PriceHistory(null);
+        long t0 = 10_000_000L;
+        // 24時間ぶん（5分ごと288件）、通常は 買い 100 / 売り 110（差 10）
+        for (int i = 0; i < 288; i++) {
+            h.record(t0 + i * 300_000L, List.of(new Product("N", 100, 110, 1000, 1000, 1, 1, -1, -1, 1000, 500, 200)));
+        }
+        PriceHistory.Normal n = h.normal("N", 288);
+        check("trap: normal known after 24 h", n != null);
+        check("trap: normal prices are medians", n != null && near(n.topBuy(), 100, 1e-9)
+                && near(n.lowSell(), 110, 1e-9) && near(n.gap(), 10, 1e-9));
+        check("trap: normal needs enough samples", h.normal("N", 289) == null);
+        check("trap: unknown id has no normal", h.normal("NOPE", 1) == null);
+
+        Warnings.Thresholds t = new Warnings.Thresholds();
+        Warnings.Thresholds off = new Warnings.Thresholds();
+        off.crashPercent = 0;
+        off.pumpPercent = 0;
+        off.gapMultiple = 0;
+        FlipCalculator.Settings open = new FlipCalculator.Settings();
+        open.minHourlyVolume = 0;
+        open.maxBacklogDays = 0;
+        FlipCalculator calc = new FlipCalculator(open);
+
+        FlipResult normal = calc.evaluate(new Product("N", 100, 110, 1000, 1000, 1, 1, -1, -1, 1000, 500, 200));
+        check("trap: normal market not flagged", normal != null && !Warnings.hasTrap(Warnings.check(normal, t, Double.NaN, -1, n)));
+
+        FlipResult crash = calc.evaluate(new Product("C", 60, 110, 1000, 1000, 1, 1, -1, -1, 1000, 500, 200));
+        check("trap: crash (60 is 40% under 100) flagged", crash != null
+                && kinds(Warnings.check(crash, t, Double.NaN, -1, n)).contains(Warnings.Kind.TRAP_CRASH));
+        check("trap: crash off when crashPercent 0", crash != null
+                && !kinds(Warnings.check(crash, off, Double.NaN, -1, n)).contains(Warnings.Kind.TRAP_CRASH));
+
+        FlipResult pump = calc.evaluate(new Product("P", 100, 160, 1000, 1000, 1, 1, -1, -1, 1000, 500, 200));
+        check("trap: pump (160 is 45% over 110) flagged", pump != null
+                && kinds(Warnings.check(pump, t, Double.NaN, -1, n)).contains(Warnings.Kind.TRAP_PUMP));
+
+        FlipResult mild = calc.evaluate(new Product("M", 100, 140, 1000, 1000, 1, 1, -1, -1, 1000, 500, 200));
+        check("trap: 27% over is not a pump", mild != null
+                && !kinds(Warnings.check(mild, t, Double.NaN, -1, n)).contains(Warnings.Kind.TRAP_PUMP));
+        check("trap: gap 40 vs normal 10 flagged", mild != null
+                && kinds(Warnings.check(mild, t, Double.NaN, -1, n)).contains(Warnings.Kind.GAP_WIDE));
+        check("trap: unknown normal -> no traps", crash != null && !Warnings.hasTrap(Warnings.check(crash, t, Double.NaN, -1, null)));
+        check("trap: crash/pump/gap are traps, thin book is not", Warnings.hasTrap(List.of(
+                new Warnings.Warning(Warnings.Kind.TRAP_CRASH, "x")))
+                && !new Warnings.Warning(Warnings.Kind.THIN_BOOK, "x").isTrap());
     }
 
     static void testHistoryFile() throws Exception {
