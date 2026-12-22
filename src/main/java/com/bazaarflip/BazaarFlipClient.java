@@ -56,6 +56,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private FlipHud hud;
     private KeyMapping toggleHudKey;
     private KeyMapping openGuiKey;
+    private KeyMapping openGuiShiftKey;
     /** チャットからコマンドで開くと、チャットが閉じるときに画面が上書きされるので次のtickで開く。 */
     private boolean openGuiNextTick;
 
@@ -69,6 +70,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 new KeyMapping("key.bazaarflip.toggle_hud", InputConstants.KEY_J, category));
         openGuiKey = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.bazaarflip.open_gui", InputConstants.KEY_K, category));
+        // 右シフトでも設定画面を開く（操作設定で変えられます）
+        openGuiShiftKey = KeyMappingHelper.registerKeyMapping(
+                new KeyMapping("key.bazaarflip.open_gui_shift", InputConstants.KEY_RSHIFT, category));
 
         // [Bazaar] の注文メッセージ（登録・キャンセル）から自分の注文を自動で登録・削除する
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> onChatLine(message.getString()));
@@ -84,6 +88,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 config.save();
             }
             while (openGuiKey.consumeClick()) openGuiNextTick = true;
+            while (openGuiShiftKey.consumeClick()) openGuiNextTick = true;
             if (openGuiNextTick) {
                 openGuiNextTick = false;
                 client.gui.setScreen(new ConfigScreen(config, tracker, hud));

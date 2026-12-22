@@ -12,6 +12,7 @@
 	"bazaarflip.budget.list": "  budget: %s pcs → +%s",
 	"bazaarflip.budget.item": "With budget %s: buy %s pcs (cost %s) → profit +%s after tax",
 	"key.bazaarflip.open_gui": "Open Bazaar Flip settings",
+	"key.bazaarflip.open_gui_shift": "Open Bazaar Flip settings (Right Shift)",
 	"bazaarflip.gui.title": "Bazaar Flip",
 	"bazaarflip.gui.matches": "%s matches",
 	"bazaarflip.gui.section.filter": "Filters",

@@ -12,6 +12,7 @@
 	"bazaarflip.budget.list": "  予算で%s個→+%s",
 	"bazaarflip.budget.item": "予算 %s なら: %s個 買える（費用 %s）→ 全部売ると税引き後 +%s",
 	"key.bazaarflip.open_gui": "Bazaarフリップ設定を開く",
+	"key.bazaarflip.open_gui_shift": "Bazaarフリップ設定を開く（右シフト）",
 	"bazaarflip.gui.title": "Bazaar Flip",
 	"bazaarflip.gui.matches": "該当 %s件",
 	"bazaarflip.gui.section.filter": "フィルタ",

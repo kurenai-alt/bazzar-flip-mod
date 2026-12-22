@@ -16,6 +16,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip top 20` | 上位N件 |
 | `/bzflip item ENCHANTED_DIAMOND` | 品目の詳細とおすすめ価格（Tabで候補） |
 | `/bzflip refresh` | 今すぐデータ更新（通常は20秒ごとに自動。Hypixel側でデータが更新されたときだけ表示が変わります） |
+| `/bzflip gui` または **Kキー**（右シフトでも可） | 設定画面を開く |
 | `/bzflip hud` または **Jキー** | 画面左上の表示をON/OFF |
 | `/bzflip budget 50000000` | 1回のフリップに使う予算。一覧・`item`・HUD に、この予算で買える個数とその利益が出ます |
 | `/bzflip tax 1.125` | Bazaar税率（%）。Bazaar Flipper強化に合わせて変更 |
