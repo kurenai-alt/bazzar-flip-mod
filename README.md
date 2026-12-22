@@ -132,3 +132,7 @@ BAZAAR モードの品目だけが対象です（NPC売りは板を使わない�
 - `src/main/java/com/bazaarflip/core/` … Minecraftに依存しない計算部分（API取得・利益計算）
   - `Main.java` でゲーム外でも試せます
 - `src/main/java/com/bazaarflip/` … mod本体（コマンド、HUD、設定、定期更新）
+
+## 謝辞
+
+設定画面の配色は、[Odin](https://github.com/odtheking/Odin)（odtheking、BSD-3-Clause ライセンス）の見た目を参考にしました。コードは写していません。
