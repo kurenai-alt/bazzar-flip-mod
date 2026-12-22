@@ -836,9 +836,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
             info(ctx, "今日の受け取りの記録はありません（受け取りのチャットが出ると記録します）");
             return 1;
         }
-        info(ctx, "今日の収支: " + signedCoins(s.net())
-                + "（売りの受け取り " + FlipResult.coins(s.sales) + "、買いの支払い " + FlipResult.coins(s.cost) + "）");
-        info(ctx, "売った " + String.format("%,d", s.soldQty) + " 個、買った " + String.format("%,d", s.boughtQty) + " 個");
+        info(ctx, "今日の収支 " + signedCoins(s.net())
+                + "（売 " + FlipResult.coins(s.sales) + " / 買 " + FlipResult.coins(s.cost) + "）");
+        info(ctx, "売 " + String.format("%,d", s.soldQty) + "個 / 買 " + String.format("%,d", s.boughtQty) + "個");
         int shown = 0;
         for (Map.Entry<String, double[]> e : s.byProduct.entrySet()) {
             if (shown++ >= 10) break;
@@ -850,11 +850,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
                     break;
                 }
             }
-            info(ctx, "  " + name + ": 売 " + String.format("%,d", (long) p[2]) + "個 " + FlipResult.coins(p[0])
-                    + " / 買 " + String.format("%,d", (long) p[3]) + "個 " + FlipResult.coins(p[1])
-                    + " / 差 " + signedCoins(p[0] - p[1]));
+            info(ctx, "  " + shortName(name) + " 売" + (long) p[2] + " " + FlipResult.coins(p[0])
+                    + " / 買" + (long) p[3] + " " + FlipResult.coins(p[1])
+                    + " / " + signedCoins(p[0] - p[1]));
         }
-        info(ctx, "※ 前の日に買って今日売ったものも入るので、利益ではなく、今日の現金の増減の目安です。");
+        info(ctx, "※ 利益ではなく、今日の現金の増減の目安です");
         return 1;
     }
 
@@ -872,6 +872,11 @@ public final class BazaarFlipClient implements ClientModInitializer {
                 + "、上がった品目 " + String.format(Locale.ROOT, "%.0f%%", r.upShare() * 100));
         info(ctx, "判定の基準: 中央値が ±" + (int) Market.MOVE_PERCENT + "% 以上で、同じ向きに動いた品目が半分以上");
         return 1;
+    }
+
+    /** チャットの一行を短くするため、「Enchanted 」は「E 」にする。 */
+    private static String shortName(String name) {
+        return name.startsWith("Enchanted ") ? "E " + name.substring("Enchanted ".length()) : name;
     }
 
     private static String signedCoins(double v) {
