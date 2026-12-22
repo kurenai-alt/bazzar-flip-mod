@@ -437,6 +437,9 @@ public final class CoreTests {
         ChatOrders.Claim auc = ChatOrders.parseClaim("You collected 7,920,000 coins from selling Master Skull - Tier 4 to [MVP++] EvanChalkBoard in an auction!");
         check("claim: auction sale line", auc != null && auc.sell() && auc.qty() == 1 && auc.product().equals("Master Skull - Tier 4") && near(auc.amount(), 7920000, 1e-9));
         check("claim: auction buyer-side line is not a sale", ChatOrders.parseClaim("[VIP+] LegitHealerJP collected an auction for 7,920,000 coins!") == null);
+        ChatOrders.Claim buyAuc = ChatOrders.parseClaim("You purchased God Potion for 1,699,999 coins!");
+        check("claim: auction purchase line", buyAuc != null && !buyAuc.sell() && buyAuc.qty() == 1 && buyAuc.product().equals("God Potion") && near(buyAuc.amount(), 1699999, 1e-9));
+        check("claim: auction claim line is not counted again", ChatOrders.parseClaim("You claimed God Potion from [MVP+] Klasifyy's auction!") == null);
 
         List<Ledger.Entry> log = new ArrayList<>();
         Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 2, 100);

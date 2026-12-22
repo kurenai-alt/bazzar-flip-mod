@@ -34,6 +34,10 @@ public final class ChatOrders {
     // 「[VIP+] X collected an auction for ...」は自分の売り手側の別の文なので対象にしない
     private static final Pattern AUCTION_SOLD = Pattern.compile(
             "You collected ([\\d,]+(?:\\.\\d+)?) coins from selling (.+?) to .+? in an auction!");
+    // オークションの購入（1個）: 「You purchased God Potion for 1,699,999 coins!」（coins は小文字。NPC の Coins! とは別）
+    // 「You claimed God Potion from X's auction!」は受け取りの文なので、金額を二重に数えないよう対象にしない
+    private static final Pattern AUCTION_BOUGHT = Pattern.compile(
+            "You purchased (.+?) for ([\\d,]+(?:\\.\\d+)?) coins!");
 
     private ChatOrders() {
     }
@@ -102,6 +106,10 @@ public final class ChatOrders {
         Matcher a = AUCTION_SOLD.matcher(line);
         if (a.find()) {
             return new Claim(true, 1, cleanName(a.group(2)), parseNum(a.group(1)));
+        }
+        Matcher p = AUCTION_BOUGHT.matcher(line);
+        if (p.find()) {
+            return new Claim(false, 1, cleanName(p.group(1)), parseNum(p.group(2)));
         }
         return null;
     }
