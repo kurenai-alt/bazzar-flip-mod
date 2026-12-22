@@ -431,6 +431,8 @@ public final class CoreTests {
         ChatOrders.Claim big = ChatOrders.parseClaim("[Bazaar] Claimed 53,030x Enchanted Wheat worth 21,005,183.0 coins bought for 396.1 each!");
         check("claim: comma quantity", big != null && big.qty() == 53030 && near(big.amount(), 53030 * 396.1, 1e-6));
         check("claim: other line is null", ChatOrders.parseClaim("[Bazaar] Claiming order...") == null);
+        ChatOrders.Claim npc = ChatOrders.parseClaim("You sold Enchanted Cactus Green x64 for 15,360 Coins!");
+        check("claim: NPC sale line", npc != null && npc.sell() && npc.qty() == 64 && npc.product().equals("Enchanted Cactus Green") && near(npc.amount(), 15360, 1e-9));
 
         List<Ledger.Entry> log = new ArrayList<>();
         Ledger.add(log, 1000, true, "ENCHANTED_WHEAT", 2, 100);

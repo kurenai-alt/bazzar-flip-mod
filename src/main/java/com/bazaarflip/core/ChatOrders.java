@@ -27,6 +27,9 @@ public final class ChatOrders {
             "\\[Bazaar\\] Claimed ([\\d,]+)x (.+?) worth [\\d,]+(?:\\.\\d+)? coins bought for ([\\d,]+(?:\\.\\d+)?) each");
     private static final Pattern CLAIM_SELL = Pattern.compile(
             "\\[Bazaar\\] Claimed ([\\d,]+(?:\\.\\d+)?) coins from selling ([\\d,]+)x (.+?) at [\\d,]+(?:\\.\\d+)? each");
+    // NPC への売却: 「You sold Enchanted Cactus Green x64 for 15,360 Coins!」（コインは大文字の Coins）
+    private static final Pattern NPC_SOLD = Pattern.compile(
+            "You sold (.+?) x([\\d,]+) for ([\\d,]+(?:\\.\\d+)?) Coins!");
 
     private ChatOrders() {
     }
@@ -87,6 +90,10 @@ public final class ChatOrders {
         Matcher s = CLAIM_SELL.matcher(line);
         if (s.find()) {
             return new Claim(true, (long) parseNum(s.group(2)), cleanName(s.group(3)), parseNum(s.group(1)));
+        }
+        Matcher n = NPC_SOLD.matcher(line);
+        if (n.find()) {
+            return new Claim(true, (long) parseNum(n.group(2)), cleanName(n.group(1)), parseNum(n.group(3)));
         }
         return null;
     }
