@@ -11,6 +11,7 @@ import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
 import com.bazaarflip.core.InputParse;
 import com.bazaarflip.core.Ledger;
+import com.bazaarflip.core.Market;
 import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Preset;
@@ -206,6 +207,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                         .executes(ctx -> setWarn(ctx, "streak", DoubleArgumentType.getDouble(ctx, "value"))))))
                         // /bzflip profit  今日の受け取り（売りの受け取り額 − 買いの支払い額）
                         .then(literal("profit").executes(ctx -> showProfit(ctx)))
+                        // /bzflip market  市場全体が急落・急騰しているかの判定
+                        .then(literal("market").executes(ctx -> showMarket(ctx)))
                         // /bzflip traps on|off  罠の品目（投げ売り・買い上げ・板が急に開いた）をフリップ一覧から外す
                         .then(literal("traps")
                                 .then(literal("on").executes(ctx -> setTraps(ctx, true)))
@@ -847,6 +850,22 @@ public final class BazaarFlipClient implements ClientModInitializer {
                     + " / 差 " + signedCoins(p[0] - p[1]));
         }
         info(ctx, "※ 前の日に買って今日売ったものも入るので、利益ではなく、今日の現金の増減の目安です。");
+        return 1;
+    }
+
+    /** 市場全体の判定（急落・急騰など）を出す。 */
+    private int showMarket(CommandContext<FabricClientCommandSource> ctx) {
+        Market.Result r = tracker.market();
+        info(ctx, "市場全体: " + Market.label(r.state()));
+        if (r.state() == Market.State.UNKNOWN) {
+            info(ctx, "比べられた品目は " + r.compared() + " 件です。" + Market.MIN_COMPARED
+                    + " 件そろうと判定します（7日分の価格の記録が要ります）");
+            return 1;
+        }
+        info(ctx, "比べた品目 " + r.compared() + " 件、通常の価格からの中央値 " + String.format(Locale.ROOT, "%+.1f%%", r.medianPercent())
+                + "、下がった品目 " + String.format(Locale.ROOT, "%.0f%%", r.downShare() * 100)
+                + "、上がった品目 " + String.format(Locale.ROOT, "%.0f%%", r.upShare() * 100));
+        info(ctx, "判定の基準: 中央値が ±" + (int) Market.MOVE_PERCENT + "% 以上で、同じ向きに動いた品目が半分以上");
         return 1;
     }
 

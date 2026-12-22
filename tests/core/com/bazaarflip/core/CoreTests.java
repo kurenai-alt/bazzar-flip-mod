@@ -61,6 +61,7 @@ public final class CoreTests {
         testOrderLimit();
         testPlainText();
         testLedger();
+        testMarket();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
@@ -445,5 +446,27 @@ public final class CoreTests {
         Ledger.add(log, 1000 + Ledger.KEEP_MS + 1, false, "X", 1, 5);
         check("ledger: entries older than 30 days are dropped", log.stream().noneMatch(e -> e.time == 500));
         check("ledger: day start is at or before now", Ledger.dayStart(1_000_000_000_000L) <= 1_000_000_000_000L);
+    }
+
+    static void testMarket() {
+        java.util.function.Function<String, PriceHistory.Normal> base100 = id -> new PriceHistory.Normal(100, 110, 10);
+        List<Product> down = new ArrayList<>();
+        for (int i = 0; i < 30; i++) down.add(new Product("P" + i, 80, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        Market.Result r1 = Market.assess(down, base100);
+        check("market: everything 20% down -> crash", r1.state() == Market.State.CRASH && r1.compared() == 30 && near(r1.medianPercent(), -20, 1e-9));
+        List<Product> up = new ArrayList<>();
+        for (int i = 0; i < 30; i++) up.add(new Product("P" + i, 120, 130, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        check("market: everything 20% up -> pump", Market.assess(up, base100).state() == Market.State.PUMP);
+        List<Product> flat = new ArrayList<>();
+        for (int i = 0; i < 30; i++) flat.add(new Product("P" + i, 101, 110, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        check("market: small moves -> normal", Market.assess(flat, base100).state() == Market.State.NORMAL);
+        List<Product> mixed = new ArrayList<>();
+        for (int i = 0; i < 15; i++) mixed.add(new Product("D" + i, 80, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        for (int i = 0; i < 15; i++) mixed.add(new Product("U" + i, 120, 130, 0, 0, 0, 0, 0, 0, 0, 0, 0));
+        check("market: half down, half up -> normal", Market.assess(mixed, base100).state() == Market.State.NORMAL);
+        check("market: too few comparable items -> unknown", Market.assess(down.subList(0, 10), base100).state() == Market.State.UNKNOWN);
+        check("market: items without history are skipped", Market.assess(down, id -> null).state() == Market.State.UNKNOWN);
+        check("market: items with no buy order are skipped", Market.assess(
+                List.of(new Product("Z", 0, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0)), base100).compared() == 0);
     }
 }

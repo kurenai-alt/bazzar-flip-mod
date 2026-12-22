@@ -7,6 +7,7 @@ import com.bazaarflip.core.PriceHistory;
 import com.bazaarflip.core.Warnings;
 import com.bazaarflip.core.FlipCalculator;
 import com.bazaarflip.core.FlipResult;
+import com.bazaarflip.core.Market;
 import com.bazaarflip.core.NpcPriceClient;
 import com.bazaarflip.core.OrderWatch;
 import com.bazaarflip.core.Product;
@@ -23,6 +24,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.Consumer;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Bazaar データを定期的に（初期値20秒ごと）裏で取得し、最新のフリップ候補を保持する。 */
@@ -48,6 +50,9 @@ public final class FlipTracker {
     private volatile Consumer<String> notifier;
     private volatile String lastError = null;
     private int ticksUntilRefresh = 0;
+    /** 市場全体の判定（急落・急騰など）。recompute で更新する。 */
+    private volatile Market.Result market = Market.Result.UNKNOWN;
+    private volatile Market.State lastMarketState = Market.State.UNKNOWN;
 
     public FlipTracker(FlipConfig config) {
         this.config = config;
@@ -154,6 +159,7 @@ public final class FlipTracker {
 
     /** 設定変更後に、取得済みデータで計算し直す。警告も計算し直す。 */
     public void recompute() {
+        assessMarket();
         // 罠を外しても50件そろうように、候補は多めに取って上から選ぶ
         List<FlipResult> candidates = calculator.topFlips(products, 200);
         long now = System.currentTimeMillis();
@@ -218,6 +224,32 @@ public final class FlipTracker {
     }
 
     public List<Product> products() { return products; }
+
+    /** 市場全体の判定（/bzflip market で表示）。 */
+    public Market.Result market() { return market; }
+
+    /** 市場全体の動きを判定する。急落・急騰になったとき、通常に戻ったときだけ通知する。 */
+    private void assessMarket() {
+        Market.Result r = Market.assess(products, id -> history.normal(id, config.warn.normalMinSamples));
+        market = r;
+        Market.State prev = lastMarketState;
+        lastMarketState = r.state();
+        if (prev == r.state() || r.state() == Market.State.UNKNOWN) return;
+        if (r.state() == Market.State.NORMAL) {
+            if (prev == Market.State.CRASH || prev == Market.State.PUMP) {
+                notices.add("市場全体の動きが落ち着きました（中央値 " + pct(r.medianPercent()) + "）");
+            }
+            return;
+        }
+        double share = r.state() == Market.State.CRASH ? r.downShare() : r.upShare();
+        notices.add(Market.label(r.state()) + "しています（中央値 " + pct(r.medianPercent())
+                + "、同じ向きに動いた品目 " + String.format(Locale.ROOT, "%.0f%%", share * 100)
+                + "）。フリップの数字は、いつもより当てにならない可能性があります");
+    }
+
+    private static String pct(double v) {
+        return String.format(Locale.ROOT, "%+.1f%%", v);
+    }
     public boolean hasData() { return lastUpdateMillis > 0; }
     public boolean isFetching() { return fetching.get(); }
     public String lastError() { return lastError; }
