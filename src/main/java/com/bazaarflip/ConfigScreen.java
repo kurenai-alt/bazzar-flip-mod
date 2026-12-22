@@ -36,17 +36,18 @@ import java.util.function.Function;
  * - 右側の数値をクリックするとキーボードで直接入力（Enterで確定、Escで取り消し）
  */
 public final class ConfigScreen extends Screen {
-    private static final int PANEL_BG = 0xE6121216;
-    private static final int HEADER_BG = 0xFF1B1B22;
-    private static final int SECTION_BG = 0xFF17171D;
+    // Odin の配色に寄せる（gray26 の面、gray38 の見出し、青のアクセント）
+    private static final int PANEL_BG = 0xEE262626;
+    private static final int HEADER_BG = 0xFF1C1C1C;
+    private static final int SECTION_BG = 0xFF383838;
     private static final int ROW_HOVER = 0x18FFFFFF;
-    private static final int ACCENT = 0xFF3DDC84;
-    private static final int ACCENT_DIM = 0xFF1F6E44;
-    private static final int TRACK = 0xFF2A2A33;
-    private static final int TEXT = 0xFFE8E8EE;
-    private static final int TEXT_DIM = 0xFF9A9AA8;
-    private static final int OFF = 0xFF4A4A55;
-    private static final int INPUT_BG = 0xFF0B0B0E;
+    private static final int ACCENT = 0xFF3296DC;
+    private static final int ACCENT_DIM = 0xFF1F5F8A;
+    private static final int TRACK = 0xFF4A4A4A;
+    private static final int TEXT = 0xFFFFFFFF;
+    private static final int TEXT_DIM = 0xFFB0B0B0;
+    private static final int OFF = 0xFF5A5A5A;
+    private static final int INPUT_BG = 0xFF1A1A1A;
     private static final int ERROR = 0xFFFF5555;
 
     /** 詳細パネルの幅。 */
@@ -329,6 +330,8 @@ public final class ConfigScreen extends Screen {
 
         int x0 = panelX, y0 = panelY;
         int bodyH = columnBodyH();
+        // 影（面の右下に少しずらした黒い四角）
+        g.fill(x0 + 2, y0 + 3, x0 + layoutWidth() + 2, y0 + HEADER_H + 4 + bodyH + 3, 0x66000000);
         // タイトル
         g.fill(x0, y0, x0 + layoutWidth(), y0 + HEADER_H, HEADER_BG);
         g.fill(x0, y0 + HEADER_H - 1, x0 + layoutWidth(), y0 + HEADER_H, ACCENT);
