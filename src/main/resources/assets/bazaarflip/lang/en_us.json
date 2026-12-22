@@ -32,6 +32,8 @@
 	"bazaarflip.gui.tax": "Bazaar tax",
 	"bazaarflip.gui.hud": "Show HUD",
 	"bazaarflip.gui.hudlines": "HUD rows",
+	"bazaarflip.gui.profit_hud": "Show profit HUD",
+	"bazaarflip.gui.profit_hudlines": "Profit HUD rows",
 	"bazaarflip.gui.refresh": "Refresh interval",
 	"bazaarflip.gui.refresh_now": "Refresh now",
 	"bazaarflip.gui.hint": "Click or right-click a module for details. Click a value to type. Scroll to adjust.",

@@ -67,11 +67,12 @@ public final class ConfigScreen extends Screen {
         return open;
     }
 
-    private enum Drag { NONE, PANEL, HUD, SLIDER }
+    private enum Drag { NONE, PANEL, HUD, PROFIT, SLIDER }
 
     private final FlipConfig config;
     private final FlipTracker tracker;
     private final FlipHud hud;
+    private final FlipProfitHud profitHud;
     private final List<Section> sections = new ArrayList<>();
 
     /** ドラッグ中のスライダーの位置（操作した行の左端と幅）。 */
@@ -95,11 +96,12 @@ public final class ConfigScreen extends Screen {
      */
     private double lastMx = -1, lastMy = -1;
 
-    public ConfigScreen(FlipConfig config, FlipTracker tracker, FlipHud hud) {
+    public ConfigScreen(FlipConfig config, FlipTracker tracker, FlipHud hud, FlipProfitHud profitHud) {
         super(Component.translatable("bazaarflip.gui.title"));
         this.config = config;
         this.tracker = tracker;
         this.hud = hud;
+        this.profitHud = profitHud;
         build();
     }
 
@@ -169,6 +171,10 @@ public final class ConfigScreen extends Screen {
         hudSec.rows.add(new Toggle("bazaarflip.gui.hud", () -> config.hudEnabled, v -> config.hudEnabled = v));
         hudSec.rows.add(new Slider("bazaarflip.gui.hudlines", 1, 15, Scale.LINEAR, step(1),
                 () -> config.hudLines, v -> config.hudLines = (int) Math.round(v),
+                v -> String.valueOf((int) Math.round(v)), InputParse::plain));
+        hudSec.rows.add(new Toggle("bazaarflip.gui.profit_hud", () -> config.profitHudEnabled, v -> config.profitHudEnabled = v));
+        hudSec.rows.add(new Slider("bazaarflip.gui.profit_hudlines", 1, 10, Scale.LINEAR, step(1),
+                () -> config.profitHudLines, v -> config.profitHudLines = (int) Math.round(v),
                 v -> String.valueOf((int) Math.round(v)), InputParse::plain));
         sections.add(hudSec);
 
@@ -328,6 +334,19 @@ public final class ConfigScreen extends Screen {
             }
         }
 
+        // 2個目の HUD（収支。移動用の枠つき）
+        if (config.profitHudEnabled) {
+            int[] pp = profitPos();
+            int px = pp[0], py = pp[1], pw = profitHud.width(), ph = profitHud.height();
+            profitHud.draw(g, px, py);
+            boolean hover = inside(mx, my, px, py, pw, ph) && !overPanel(mx, my);
+            int border = drag == Drag.PROFIT || hover ? ACCENT : 0x80FFFFFF;
+            outline(g, px - 1, py - 1, pw + 2, ph + 2, border);
+            if (hover || drag == Drag.PROFIT) {
+                g.text(font, tr("bazaarflip.gui.hud_drag"), px, py + ph + 3, ACCENT);
+            }
+        }
+
         int x0 = panelX, y0 = panelY;
         int bodyH = columnBodyH();
         // 影（面の右下に少しずらした黒い四角）
@@ -371,6 +390,14 @@ public final class ConfigScreen extends Screen {
         g.text(font, tr("bazaarflip.gui.hint"), x0 + PAD, top + bodyH + 3, TEXT_DIM);
     }
 
+    /** 2個目の HUD の位置を、画面の中に収めた値で返す。 */
+    private int[] profitPos() {
+        int[] p = profitHud.position();
+        int x = (int) clamp(p[0], 0, Math.max(0, this.width - profitHud.width()));
+        int y = (int) clamp(p[1], 0, Math.max(0, this.height - profitHud.height()));
+        return new int[]{x, y};
+    }
+
     /** ドラッグ中は毎フレームマウス位置を反映する（mouseDragged が来ない環境でも動くように）。 */
     private void updateDrag(double mx, double my) {
         switch (drag) {
@@ -381,6 +408,11 @@ public final class ConfigScreen extends Screen {
             case HUD -> {
                 config.hudX = (int) clamp(mx - dragOffX, 0, Math.max(0, this.width - hud.width()));
                 config.hudY = (int) clamp(my - dragOffY, 0, Math.max(0, this.height - hud.height()));
+                dirty = true;
+            }
+            case PROFIT -> {
+                config.profitHudX = (int) clamp(mx - dragOffX, 0, Math.max(0, this.width - profitHud.width()));
+                config.profitHudY = (int) clamp(my - dragOffY, 0, Math.max(0, this.height - profitHud.height()));
                 dirty = true;
             }
             case SLIDER -> {
@@ -448,6 +480,14 @@ public final class ConfigScreen extends Screen {
 
         if (config.hudEnabled && inside(mx, my, config.hudX, config.hudY, hud.width(), hud.height())) {
             startDrag(Drag.HUD, mx - config.hudX, my - config.hudY);
+        } else if (config.profitHudEnabled) {
+            int[] pp = profitPos();
+            if (inside(mx, my, pp[0], pp[1], profitHud.width(), profitHud.height())) {
+                // 掴んだ時点の位置を保存してから動かす（自動配置のままでもドラッグできる）
+                config.profitHudX = pp[0];
+                config.profitHudY = pp[1];
+                startDrag(Drag.PROFIT, mx - pp[0], my - pp[1]);
+            }
         }
     }
 

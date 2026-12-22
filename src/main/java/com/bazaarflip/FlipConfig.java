@@ -56,6 +56,13 @@ public final class FlipConfig {
     public List<Ledger.Entry> ledger = new ArrayList<>();
     /** おすすめ度の考え方（balanced / profit / safe）。 */
     public String scoreMode = "balanced";
+    /** 2個目の HUD（今日の収支を商品ごとに出す）を表示するか。 */
+    public boolean profitHudEnabled = true;
+    /** 2個目の HUD の位置（GUI座標）。-1 のときは、主の HUD の下に置く。設定画面でドラッグできる。 */
+    public int profitHudX = -1;
+    public int profitHudY = -1;
+    /** 2個目の HUD に出す商品の行数。 */
+    public int profitHudLines = 5;
 
     public static FlipConfig load() {
         try {

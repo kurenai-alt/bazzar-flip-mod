@@ -55,6 +55,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private FlipConfig config;
     private FlipTracker tracker;
     private FlipHud hud;
+    private FlipProfitHud profitHud;
     private KeyMapping toggleHudKey;
     private KeyMapping openGuiKey;
     private KeyMapping openGuiShiftKey;
@@ -92,7 +93,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
             while (openGuiShiftKey.consumeClick()) openGuiNextTick = true;
             if (openGuiNextTick) {
                 openGuiNextTick = false;
-                client.gui.setScreen(new ConfigScreen(config, tracker, hud));
+                client.gui.setScreen(new ConfigScreen(config, tracker, hud, profitHud));
             }
             // ワールド（サーバー）に入っている間だけ取得する
             if (client.level != null) tracker.tick();
@@ -100,6 +101,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
 
         hud = new FlipHud(config, tracker);
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "hud"), hud);
+        profitHud = new FlipProfitHud(config, tracker, hud);
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "profit_hud"), profitHud);
         registerCommands();
     }
 
@@ -905,7 +908,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         return name.startsWith("Enchanted ") ? "E " + name.substring("Enchanted ".length()) : name;
     }
 
-    private static String signedCoins(double v) {
+    static String signedCoins(double v) {
         return (v >= 0 ? "+" : "-") + FlipResult.coins(Math.abs(v));
     }
 

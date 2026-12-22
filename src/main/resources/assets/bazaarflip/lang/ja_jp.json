@@ -32,6 +32,8 @@
 	"bazaarflip.gui.tax": "Bazaar税",
 	"bazaarflip.gui.hud": "HUDを表示",
 	"bazaarflip.gui.hudlines": "HUDの行数",
+	"bazaarflip.gui.profit_hud": "収支HUDを表示",
+	"bazaarflip.gui.profit_hudlines": "収支HUDの行数",
 	"bazaarflip.gui.refresh": "更新間隔",
 	"bazaarflip.gui.refresh_now": "今すぐ更新",
 	"bazaarflip.gui.hint": "項目をクリックで詳細・右クリックでも開く／数値クリックで入力／ホイールで調整",
