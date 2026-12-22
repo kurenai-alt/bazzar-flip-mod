@@ -54,6 +54,8 @@ public final class FlipConfig {
     public Map<String, FilterSet> templates = new LinkedHashMap<>();
     /** 受け取りの記録（売り・買いの金額。30日ぶん）。/bzflip profit で集計する。 */
     public List<Ledger.Entry> ledger = new ArrayList<>();
+    /** おすすめ度の考え方（balanced / profit / safe）。 */
+    public String scoreMode = "balanced";
 
     public static FlipConfig load() {
         try {

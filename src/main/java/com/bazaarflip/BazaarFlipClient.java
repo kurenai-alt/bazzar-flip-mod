@@ -16,6 +16,7 @@ import com.bazaarflip.core.MyOrder;
 import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
+import com.bazaarflip.core.Score;
 import com.bazaarflip.core.Warnings;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -214,6 +215,12 @@ public final class BazaarFlipClient implements ClientModInitializer {
                         .then(literal("profit").executes(ctx -> showProfit(ctx)))
                         // /bzflip market  市場全体が急落・急騰しているかの判定
                         .then(literal("market").executes(ctx -> showMarket(ctx)))
+                        // /bzflip score balanced|profit|safe  おすすめ度（★）の考え方を切り替える
+                        .then(literal("score")
+                                .executes(ctx -> showScore(ctx))
+                                .then(literal("balanced").executes(ctx -> setScore(ctx, "balanced")))
+                                .then(literal("profit").executes(ctx -> setScore(ctx, "profit")))
+                                .then(literal("safe").executes(ctx -> setScore(ctx, "safe"))))
                         // /bzflip traps on|off  罠の品目（投げ売り・買い上げ・板が急に開いた）をフリップ一覧から外す
                         .then(literal("traps")
                                 .then(literal("on").executes(ctx -> setTraps(ctx, true)))
@@ -699,6 +706,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         int rank = 1;
         for (FlipResult r : rows) {
             ctx.getSource().sendFeedback(Component.literal(rank++ + ". ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal("[" + starsOf(r) + "/5] ").withStyle(ChatFormatting.GOLD))
                     .append(Component.literal(r.product().displayName()).withStyle(ChatFormatting.WHITE))
                     .append(Component.literal("  買 " + FlipResult.coins(r.buyPrice()) + " → 売 " + r.sellLabel())
                             .withStyle(ChatFormatting.AQUA))
@@ -856,6 +864,30 @@ public final class BazaarFlipClient implements ClientModInitializer {
         }
         info(ctx, "※ 利益ではなく、今日の現金の増減の目安です");
         return 1;
+    }
+
+    private int showScore(CommandContext<FabricClientCommandSource> ctx) {
+        info(ctx, "おすすめ度の考え方: " + Score.Mode.of(config.scoreMode).label
+                + "（/bzflip score balanced・profit・safe で変えられます）");
+        return 1;
+    }
+
+    private int setScore(CommandContext<FabricClientCommandSource> ctx, String key) {
+        config.scoreMode = key;
+        config.save();
+        info(ctx, "おすすめ度の考え方を「" + Score.Mode.of(key).label + "」にしました");
+        return 1;
+    }
+
+    /** おすすめ度（1〜5）。罠・警告・市場の急変があると減点する。 */
+    private int starsOf(FlipResult r) {
+        List<Warnings.Warning> ws = tracker.warningsFor(r.product().id());
+        Market.State ms = tracker.market().state();
+        double pen = Score.penalty(Warnings.hasTrap(ws), !ws.isEmpty(),
+                ms == Market.State.CRASH || ms == Market.State.PUMP);
+        double v = Score.value(r.profitPerHour(), r.marginPercent(), r.buyFillDays(), r.sellFillDays(),
+                Score.Mode.of(config.scoreMode), pen);
+        return Score.stars(v);
     }
 
     /** 市場全体の判定（急落・急騰など）を出す。 */

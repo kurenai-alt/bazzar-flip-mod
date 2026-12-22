@@ -62,6 +62,7 @@ public final class CoreTests {
         testPlainText();
         testLedger();
         testMarket();
+        testScore();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
@@ -470,5 +471,26 @@ public final class CoreTests {
         check("market: items without history are skipped", Market.assess(down, id -> null).state() == Market.State.UNKNOWN);
         check("market: items with no buy order are skipped", Market.assess(
                 List.of(new Product("Z", 0, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0)), base100).compared() == 0);
+    }
+
+    static void testScore() {
+        // A: 利益が大きいが、埋まるまで時間がかかる / B: 利益は小さいが、すぐ埋まる
+        double aValue = Score.value(2_000_000, 10, 2.0, 2.0, Score.Mode.BALANCED, 1);
+        double bValue = Score.value(500_000, 5, 0.01, 0.01, Score.Mode.BALANCED, 1);
+        check("score: value is in 0..1", aValue >= 0 && aValue <= 1 && bValue >= 0 && bValue <= 1);
+        double pA = Score.value(2_000_000, 10, 2.0, 2.0, Score.Mode.PROFIT, 1);
+        double pB = Score.value(500_000, 5, 0.01, 0.01, Score.Mode.PROFIT, 1);
+        check("score: profit mode prefers A (big profit, slow)", pA > pB);
+        double sA = Score.value(2_000_000, 10, 2.0, 2.0, Score.Mode.SAFE, 1);
+        double sB = Score.value(500_000, 5, 0.01, 0.01, Score.Mode.SAFE, 1);
+        check("score: safe mode prefers B (fast fill)", sB > sA);
+        check("score: penalty lowers the value", Score.value(2_000_000, 10, 0.1, 0.1, Score.Mode.BALANCED, 0.5)
+                < Score.value(2_000_000, 10, 0.1, 0.1, Score.Mode.BALANCED, 1));
+        check("score: NaN days count as slow", Score.value(2_000_000, 10, Double.NaN, 0.1, Score.Mode.SAFE, 1)
+                < Score.value(2_000_000, 10, 0.1, 0.1, Score.Mode.SAFE, 1));
+        check("score: stars 1..5", Score.stars(0) == 1 && Score.stars(1.0) == 5 && Score.stars(0.5) == 3);
+        check("score: penalty values", near(Score.penalty(true, true, true), 0.5 * 0.8, 1e-9)
+                && near(Score.penalty(false, true, false), 0.9, 1e-9) && near(Score.penalty(false, false, false), 1, 1e-9));
+        check("score: mode keys round-trip", Score.Mode.of(Score.Mode.SAFE.key()) == Score.Mode.SAFE && Score.Mode.of("xx") == Score.Mode.BALANCED);
     }
 }
