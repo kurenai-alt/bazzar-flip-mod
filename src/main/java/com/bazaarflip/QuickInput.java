@@ -13,6 +13,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -64,11 +65,19 @@ public final class QuickInput {
         if (!ATTACHED.add(screen)) return;
         String mode = prompt(screen);
         if (mode == null) return;
-        if (System.currentTimeMillis() - lastContainerAt > RECENT_MILLIS) return;
-        if (!(lastContainer.get() instanceof AbstractContainerScreen<?> cs)) return;
-        Product p = productOf(cs, tracker);
+        if (System.currentTimeMillis() - lastContainerAt > RECENT_MILLIS) {
+            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前に開いた画面が5分より前だったので付けませんでした", mode);
+            return;
+        }
+        if (!(lastContainer.get() instanceof AbstractContainerScreen<?> cs)) {
+            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前に開いた画面が見つかりませんでした", mode);
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        Product p = productOf(cs, tracker, names);
         if (p == null) {
-            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前の画面から品目を一つに決められませんでした", mode);
+            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前の画面から品目を一つに決められませんでした（画面の名前: {}）",
+                    mode, String.join(", ", names));
             return;
         }
 
@@ -86,6 +95,7 @@ public final class QuickInput {
                     .build();
             Screens.getWidgets(screen).add(button);
         }
+        BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}、品目は{}、ボタン{}個を付けました", mode, p.displayName(), items.size());
 
         Font font = screen.getFont();
         String head = (amount ? "数量: " : "価格: ") + p.displayName();
@@ -101,19 +111,24 @@ public final class QuickInput {
             if (!(child instanceof EditBox box)) continue;
             String v = PlainText.strip(box.getValue());
             if (v.contains("Enter amount")) return "amount";
-            if (v.toLowerCase(Locale.ROOT).contains("enter price")) return "price";
+            if (v.toLowerCase(Locale.ROOT).contains("price")) return "price";
         }
         return null;
     }
 
-    /** 画面のアイテムから品目を探す。品目が一つに決まらないときは null。 */
-    private static Product productOf(AbstractContainerScreen<?> cs, FlipTracker tracker) {
+    /**
+     * 画面のアイテムから品目を探す。プレイヤーの持ち物は見ない（持ち物に別の品目があると一つに決まらないため）。
+     * 品目が一つに決まらないときは null。読んだ名前は names に入れる（ログ用）。
+     */
+    private static Product productOf(AbstractContainerScreen<?> cs, FlipTracker tracker, List<String> names) {
         Product found = null;
         for (Slot slot : cs.getMenu().slots) {
+            if (slot.container instanceof Inventory) continue;
             ItemStack st = slot.getItem();
             if (st.isEmpty()) continue;
             String name = PlainText.strip(st.getHoverName().getString()).trim();
             if (name.startsWith("BUY ") || name.startsWith("SELL ")) continue;
+            if (names.size() < 12 && !names.contains(name)) names.add(name);
             Product p = byName(tracker, name);
             if (p == null) continue;
             if (found != null && !found.id().equals(p.id())) return null;
