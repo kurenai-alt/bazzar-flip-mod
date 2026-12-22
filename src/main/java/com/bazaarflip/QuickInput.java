@@ -17,7 +17,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,9 +38,11 @@ public final class QuickInput {
     private static final int COLOR_HEADER = 0xFFFFFFFF;
     private static final int COLOR_NOTE = 0xFFAAAAAA;
 
-    // 直前に開いた画面（/bz の品目画面を含む）と、開いた時刻
-    private static WeakReference<Screen> lastContainer = new WeakReference<>(null);
-    private static long lastContainerAt;
+    // 直前に開いた品目の画面の品目。数量を選ぶ画面は品目名を含まないので、それより前の品目を覚えておく。
+    private static String lastProductId;
+    private static long lastProductAt;
+    // 直前に開いた画面の名前（ログ用）
+    private static List<String> lastNames = new ArrayList<>();
     // ボタンを付けた看板（同じ画面に二重に付けないため）
     private static final Set<Screen> ATTACHED = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -52,8 +53,13 @@ public final class QuickInput {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?> cs) {
                 if (!ManageOrdersSync.isManageOrders(cs)) {
-                    lastContainer = new WeakReference<>(screen);
-                    lastContainerAt = System.currentTimeMillis();
+                    List<String> names = new ArrayList<>();
+                    Product p = productOf(cs, tracker, names);
+                    lastNames = names;
+                    if (p != null) {
+                        lastProductId = p.id();
+                        lastProductAt = System.currentTimeMillis();
+                    }
                 }
             } else if (screen instanceof AbstractSignEditScreen) {
                 attach(screen, width, height, config, tracker);
@@ -65,19 +71,10 @@ public final class QuickInput {
         if (!ATTACHED.add(screen)) return;
         String mode = prompt(screen);
         if (mode == null) return;
-        if (System.currentTimeMillis() - lastContainerAt > RECENT_MILLIS) {
-            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前に開いた画面が5分より前だったので付けませんでした", mode);
-            return;
-        }
-        if (!(lastContainer.get() instanceof AbstractContainerScreen<?> cs)) {
-            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前に開いた画面が見つかりませんでした", mode);
-            return;
-        }
-        List<String> names = new ArrayList<>();
-        Product p = productOf(cs, tracker, names);
+        Product p = currentProduct(tracker);
         if (p == null) {
-            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、直前の画面から品目を一つに決められませんでした（画面の名前: {}）",
-                    mode, String.join(", ", names));
+            BazaarFlipClient.LOGGER.info("補助ボタン: 看板は{}ですが、5分以内に開いた品目の画面がありませんでした（直前の画面の名前: {}）",
+                    mode, String.join(", ", lastNames));
             return;
         }
 
@@ -103,6 +100,15 @@ public final class QuickInput {
             g.text(font, head, x, top - 24, COLOR_HEADER);
             g.text(font, "入力欄に入るだけです。確定は Done", x, top - 12, COLOR_NOTE);
         });
+    }
+
+    /** 直前に開いた品目の画面の品目を、いまの値で返す。5分より前なら null。 */
+    private static Product currentProduct(FlipTracker tracker) {
+        if (lastProductId == null || System.currentTimeMillis() - lastProductAt > RECENT_MILLIS) return null;
+        for (Product p : tracker.products()) {
+            if (p.id().equals(lastProductId)) return p;
+        }
+        return null;
     }
 
     /** 看板の行に「数量」「価格」の案内があるかを見る。なければ null。 */
