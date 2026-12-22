@@ -137,19 +137,33 @@ public final class QuickInput {
         return out;
     }
 
+    private static final double EPS = 1e-9;
+
+    /**
+     * 価格のボタン。即買い・即売りになる価格のボタンは出さない。
+     * 買い注文は一番安い売り注文より低く、売り注文は一番高い買い注文より高くする。
+     */
     private static List<String[]> priceItems(Product p) {
         List<String[]> out = new ArrayList<>();
-        if (p.topBuyOrder() > 0) {
-            String outbid = price(p.topBuyOrder() + 0.1);
-            String same = price(p.topBuyOrder());
-            out.add(new String[]{"買 1位 " + outbid, outbid});
-            out.add(new String[]{"買 同値 " + same, same});
+        double top = p.topBuyOrder();
+        double low = p.lowestSellOffer();
+        if (top > 0) {
+            double outbid = top + 0.1;
+            if (low <= 0 || outbid < low - EPS) {
+                out.add(new String[]{"買 1位 " + price(outbid), price(outbid)});
+            }
+            if (low <= 0 || top < low - EPS) {
+                out.add(new String[]{"買 同値 " + price(top), price(top)});
+            }
         }
-        if (p.lowestSellOffer() > 0.1) {
-            String under = price(p.lowestSellOffer() - 0.1);
-            String same = price(p.lowestSellOffer());
-            out.add(new String[]{"売 最安 " + under, under});
-            out.add(new String[]{"売 同値 " + same, same});
+        if (low > 0) {
+            double under = low - 0.1;
+            if (under > 0 && (top <= 0 || under > top + EPS)) {
+                out.add(new String[]{"売 最安 " + price(under), price(under)});
+            }
+            if (top <= 0 || low > top + EPS) {
+                out.add(new String[]{"売 同値 " + price(low), price(low)});
+            }
         }
         return out;
     }
