@@ -916,11 +916,15 @@ public final class BazaarFlipClient implements ClientModInitializer {
             info(ctx, (i + 1) + ". " + displayName(rc.output) + " ×" + rc.count
                     + "  +" + FlipResult.coins(r.profitPerCraft()) + " (" + String.format(Locale.ROOT, "%.1f", r.marginPercent())
                     + "%)  ≈+" + FlipResult.coins(r.profitPerHour()) + "/時");
+            // チャットで折り返さないよう、材料は 4 種類までにする
             StringBuilder mats = new StringBuilder("   材料: ");
+            int n = 0;
             for (Map.Entry<String, Integer> e : rc.ingredients.entrySet()) {
-                if (mats.length() > 9) mats.append(", ");
+                if (n++ >= 4) break;
+                if (n > 1) mats.append(", ");
                 mats.append(displayName(e.getKey())).append("×").append(e.getValue());
             }
+            if (rc.ingredients.size() > 4) mats.append(" 他").append(rc.ingredients.size() - 4).append("種");
             info(ctx, mats.toString());
         }
         info(ctx, "※ 材料は買い注文、完成品は売り注文の値段で見積もっています");
