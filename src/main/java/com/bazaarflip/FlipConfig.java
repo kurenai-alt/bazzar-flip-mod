@@ -58,6 +58,8 @@ public final class FlipConfig {
     public String scoreMode = "balanced";
     /** 2個目の HUD（今日の収支を商品ごとに出す）を表示するか。 */
     public boolean profitHudEnabled = true;
+    /** Bazaar の画面の横に、フリップ一覧（Bazaar と Craft）を出すか。 */
+    public boolean bazaarPanelEnabled = true;
     /** 2個目の HUD の位置（GUI座標）。-1 のときは、主の HUD の下に置く。設定画面でドラッグできる。 */
     public int profitHudX = -1;
     public int profitHudY = -1;

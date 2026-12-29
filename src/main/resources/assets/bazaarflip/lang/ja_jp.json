@@ -33,6 +33,7 @@
 	"bazaarflip.gui.hud": "HUDを表示",
 	"bazaarflip.gui.hudlines": "HUDの行数",
 	"bazaarflip.gui.profit_hud": "収支HUDを表示",
+	"bazaarflip.gui.bazaar_panel": "Bazaar画面の横にフリップ一覧を表示",
 	"bazaarflip.gui.profit_hudlines": "収支HUDの行数",
 	"bazaarflip.gui.refresh": "更新間隔",
 	"bazaarflip.gui.refresh_now": "今すぐ更新",

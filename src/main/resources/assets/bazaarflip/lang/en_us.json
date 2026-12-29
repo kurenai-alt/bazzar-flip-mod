@@ -33,6 +33,7 @@
 	"bazaarflip.gui.hud": "Show HUD",
 	"bazaarflip.gui.hudlines": "HUD rows",
 	"bazaarflip.gui.profit_hud": "Show profit HUD",
+	"bazaarflip.gui.bazaar_panel": "Show flip panel on Bazaar screen",
 	"bazaarflip.gui.profit_hudlines": "Profit HUD rows",
 	"bazaarflip.gui.refresh": "Refresh interval",
 	"bazaarflip.gui.refresh_now": "Refresh now",

@@ -87,6 +87,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
         OrderSlotHighlight.register(config, tracker);
         QuickInput.register(config, tracker);
 
+        new BazaarPanel(config, tracker).register();
         // 開いた容器の名前をログに残す（Bazaar 画面のタイトルを確かめるため）
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?> cs) {

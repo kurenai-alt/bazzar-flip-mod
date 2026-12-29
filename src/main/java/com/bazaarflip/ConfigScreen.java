@@ -173,6 +173,7 @@ public final class ConfigScreen extends Screen {
                 () -> config.hudLines, v -> config.hudLines = (int) Math.round(v),
                 v -> String.valueOf((int) Math.round(v)), InputParse::plain));
         hudSec.rows.add(new Toggle("bazaarflip.gui.profit_hud", () -> config.profitHudEnabled, v -> config.profitHudEnabled = v));
+        hudSec.rows.add(new Toggle("bazaarflip.gui.bazaar_panel", () -> config.bazaarPanelEnabled, v -> config.bazaarPanelEnabled = v));
         hudSec.rows.add(new Slider("bazaarflip.gui.profit_hudlines", 1, 10, Scale.LINEAR, step(1),
                 () -> config.profitHudLines, v -> config.profitHudLines = (int) Math.round(v),
                 v -> String.valueOf((int) Math.round(v)), InputParse::plain));
