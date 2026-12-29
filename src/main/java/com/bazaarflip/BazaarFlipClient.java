@@ -17,6 +17,9 @@ import com.bazaarflip.core.OrderLimit;
 import com.bazaarflip.core.Preset;
 import com.bazaarflip.core.Product;
 import com.bazaarflip.core.Score;
+import com.bazaarflip.core.Crafts;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import com.bazaarflip.core.Warnings;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -84,6 +87,12 @@ public final class BazaarFlipClient implements ClientModInitializer {
         OrderSlotHighlight.register(config, tracker);
         QuickInput.register(config, tracker);
 
+        // 開いた容器の名前をログに残す（Bazaar 画面のタイトルを確かめるため）
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof AbstractContainerScreen<?> cs) {
+                LOGGER.info("容器を開きました: {}", cs.getTitle().getString().replaceAll("§.", ""));
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleHudKey.consumeClick()) {
                 config.hudEnabled = !config.hudEnabled;
@@ -220,6 +229,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
                                 .then(literal("week").executes(ctx -> showProfitWeek(ctx))))
                         // /bzflip market  市場全体が急落・急騰しているかの判定
                         .then(literal("market").executes(ctx -> showMarket(ctx)))
+                        // /bzflip craft  クラフト（1段）の上位を出す
+                        .then(literal("craft").executes(ctx -> showCraft(ctx)))
                         // /bzflip score balanced|profit|safe  おすすめ度（★）の考え方を切り替える
                         .then(literal("score")
                                 .executes(ctx -> showScore(ctx))
@@ -888,6 +899,38 @@ public final class BazaarFlipClient implements ClientModInitializer {
         info(ctx, "7日の合計 " + signedCoins(total));
         info(ctx, "※ 利益ではなく、現金の増減の目安です");
         return 1;
+    }
+
+    /** クラフト（1段）の上位を出す。材料は買い注文、完成品は売り注文の値段で見積もる。 */
+    private int showCraft(CommandContext<FabricClientCommandSource> ctx) {
+        List<Crafts.Result> list = tracker.crafts();
+        if (list.isEmpty()) {
+            info(ctx, tracker.hasData() ? "条件に合うクラフトはありません" : "価格を取得中です");
+            return 1;
+        }
+        int shown = Math.min(10, list.size());
+        info(ctx, "クラフト（1段）の上位 " + shown + " 件");
+        for (int i = 0; i < shown; i++) {
+            Crafts.Result r = list.get(i);
+            Crafts.Recipe rc = r.recipe();
+            info(ctx, (i + 1) + ". " + displayName(rc.output) + " ×" + rc.count
+                    + "  +" + FlipResult.coins(r.profitPerCraft()) + " (" + String.format(Locale.ROOT, "%.1f", r.marginPercent())
+                    + "%)  ≈+" + FlipResult.coins(r.profitPerHour()) + "/時");
+            StringBuilder mats = new StringBuilder("   材料: ");
+            for (Map.Entry<String, Integer> e : rc.ingredients.entrySet()) {
+                if (mats.length() > 9) mats.append(", ");
+                mats.append(displayName(e.getKey())).append("×").append(e.getValue());
+            }
+            info(ctx, mats.toString());
+        }
+        info(ctx, "※ 材料は買い注文、完成品は売り注文の値段で見積もっています");
+        return 1;
+    }
+
+    /** 品目IDを表示名にする（Enchanted は E X）。見つからなければ IDのまま。 */
+    private String displayName(String id) {
+        Product p = tracker.product(id);
+        return shortName(p == null ? id : p.displayName());
     }
 
     private int showScore(CommandContext<FabricClientCommandSource> ctx) {

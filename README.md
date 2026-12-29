@@ -40,6 +40,7 @@ Hypixel の公開 Bazaar API（APIキー不要）から計算して表示する�
 | `/bzflip warn` | 警告のしきい値を表示。`margin <倍率>`（既定3）/ `median <時間>`（既定24）/ `gap <%>`（既定10）/ `streak <分>`（既定5）/ `crowded <時間>`（既定6）/ `crash <%>`（既定30）/ `pump <%>`（既定40）/ `spread <倍>`（既定3）。`0` で無効。設定画面の「警告のしきい値」でも変えられる |
 | `/bzflip profit` | 今日の収支を出す。Bazaar の「Claimed」のチャットと NPC への売却（「You sold … Coins!」）、オークションの売却（「You collected … in an auction!」）と購入（「You purchased … coins!」）から集計し（売りは受け取ったコイン、買いは数量 × 単価）、商品ごとの売上・仕入れも出す。前の日に買って今日売った品物も入るので、利益ではなく現金の増減の目安。記録は30日ぶん残す |
 | `/bzflip profit week` | 直近7日の収支を日ごとに出す（今日から過去へ、売・買・差と7日の合計）|
+| `/bzflip craft` | クラフト（1段）の上位を出す。材料は買い注文、完成品は売り注文の値段で見積もる。レシピは同梱の表（NotEnoughUpdates-REPO のデータ）。材料の材料（中間品）までは計算しない |
 | `/bzflip score balanced` / `profit` / `safe` | おすすめ度（[n/5]、1〜5）の考え方を切り替える（既定 balanced）。balanced は利益・速さ・利益率をバランスよく、profit は1時間の利益重視、safe は埋まる速さ重視。罠・警告・市場の急変があると減点する。`/bzflip top` の先頭に出る |
 | `/bzflip market` | 市場全体が急落・急騰していないかを表示。各品目の最高買い注文を、7日の通常の価格と比べ、中央値が ±15% 以上で、同じ向きに動いた品目が半分以上のとき「市場全体が急落（急騰）」とする。変わったときだけチャットで知らせる。イベントなどで全体が動いたときに、フリップの数字を疑う目安 |
 | `/bzflip traps on` / `off` | 罠（投げ売り・買い上げ・板が急に開いた品目）をフリップ一覧から外す（既定 on）。外さずに ⚠ だけ出すには `off` |
@@ -141,3 +142,5 @@ BAZAAR モードの品目だけが対象です（NPC売りは板を使わない�
 ## 謝辞
 
 設定画面の配色は、[Odin](https://github.com/odtheking/Odin)（odtheking、BSD-3-Clause ライセンス）の見た目を参考にしました。コードは写していません。
+
+クラフトのレシピは [NotEnoughUpdates-REPO](https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO)（MIT License、Copyright (c) 2020 Moulberry）から取り、同梱しています。ライセンス本文は `src/main/resources/assets/bazaarflip/crafts-LICENSE-NEU.txt` にあります。表の作り方は `tools/gen_crafts.py` を参照してください。

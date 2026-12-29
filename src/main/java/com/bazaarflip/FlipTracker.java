@@ -11,10 +11,13 @@ import com.bazaarflip.core.Market;
 import com.bazaarflip.core.NpcPriceClient;
 import com.bazaarflip.core.OrderWatch;
 import com.bazaarflip.core.Product;
+import com.bazaarflip.core.Crafts;
 import com.bazaarflip.core.Score;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -39,6 +42,8 @@ public final class FlipTracker {
     private volatile long npcLoadedMillis = 0;
 
     private volatile List<Product> products = List.of();
+    /** 同梱のクラフト表（1段）。tools/gen_crafts.py で作る。 */
+    private static final List<Crafts.Recipe> CRAFT_RECIPES = loadCraftRecipes();
     private volatile List<FlipResult> top = List.of();
     private volatile long lastUpdateMillis = 0;
     private final OrderWatch orderWatch = new OrderWatch();
@@ -225,6 +230,22 @@ public final class FlipTracker {
     }
 
     public List<Product> products() { return products; }
+
+    /** クラフト（1段）の見積もり。同梱の表と、今の Bazaar の価格から作る。 */
+    public List<Crafts.Result> crafts() {
+        Map<String, Product> byId = new HashMap<>();
+        for (Product p : products) byId.put(p.id(), p);
+        return Crafts.ranked(CRAFT_RECIPES, byId, config.calc.taxRate, config.calc.minMarginPercent);
+    }
+
+    private static List<Crafts.Recipe> loadCraftRecipes() {
+        try (InputStream in = FlipTracker.class.getResourceAsStream("/assets/bazaarflip/crafts.json")) {
+            if (in == null) return List.of();
+            return Crafts.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
 
     /** おすすめ度（1〜5）。罠・警告・市場の急変があると減点する。 */
     public int stars(FlipResult r) {

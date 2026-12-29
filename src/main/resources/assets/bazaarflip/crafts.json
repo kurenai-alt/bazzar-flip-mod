@@ -1,0 +1,1164 @@
+[
+ {
+  "output": "AMALGAMATED_CRIMSONITE_NEW",
+  "count": 2,
+  "ingredients": {
+   "ENCHANTED_BLAZE_POWDER": 32,
+   "ENCHANTED_GLOWSTONE_DUST": 32,
+   "ENCHANTED_MAGMA_CREAM": 32,
+   "ENCHANTED_MYCELIUM": 8,
+   "ENCHANTED_NETHER_STALK": 32,
+   "ENCHANTED_RED_SAND": 8
+  }
+ },
+ {
+  "output": "AMALGAMATED_CRIMSONITE_NEW",
+  "count": 40,
+  "ingredients": {
+   "ENCHANTED_BLAZE_ROD": 4,
+   "ENCHANTED_GLOWSTONE": 4,
+   "ENCHANTED_MYCELIUM_CUBE": 1,
+   "ENCHANTED_RED_SAND_CUBE": 1,
+   "MUTANT_NETHER_STALK": 4,
+   "WHIPPED_MAGMA_CREAM": 4
+  }
+ },
+ {
+  "output": "AUTO_SMELTER",
+  "count": 1,
+  "ingredients": {
+   "COAL": 1,
+   "COBBLESTONE": 64
+  }
+ },
+ {
+  "output": "BACHELOR_ROSE",
+  "count": 1,
+  "ingredients": {
+   "COMPACTED_WILD_ROSE": 8,
+   "RED_ROSE": 64
+  }
+ },
+ {
+  "output": "BAYOU_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "ALLIGATOR_SKIN": 8,
+   "BRONZE_BOWL": 32,
+   "BUSTED_BELT_BUCKLE": 8,
+   "CONDENSED_WATER_LILY": 1,
+   "OLD_LEATHER_BOOT": 1,
+   "POISON_SAMPLE": 1,
+   "RUSTY_COIN": 64,
+   "TORN_CLOTH": 32,
+   "WATER_ORB": 1
+  }
+ },
+ {
+  "output": "BEE_SALIVA",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HELIX_LOG": 64,
+   "ENCHANTED_HONEYCOMB_BLOCK": 1
+  }
+ },
+ {
+  "output": "BLESSED_BAIT",
+  "count": 1,
+  "ingredients": {
+   "GOLD_INGOT": 9,
+   "PRISMARINE_CRYSTALS": 1,
+   "RAW_FISH": 1
+  }
+ },
+ {
+  "output": "BLOOMING_THORNS",
+  "count": 1,
+  "ingredients": {
+   "CACTUS_FLOWER": 18,
+   "COMPACTED_WILD_ROSE": 18,
+   "THORNSHADE": 2,
+   "THORN_FRAGMENT": 4
+  }
+ },
+ {
+  "output": "BLUE_ICE_HUNK",
+  "count": 1,
+  "ingredients": {
+   "ICE_HUNK": 160
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_BASIC",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 2
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_CARROT",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CARROT": 1,
+   "ENCHANTED_RAW_FISH": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_COMMON",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "WALKER_SCUTE": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_EPIC",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "ENDSTONE_ROSE": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_FISH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 2,
+   "ENCHANTED_RAW_SALMON": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_ICE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ICE": 1,
+   "ENCHANTED_RAW_FISH": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_LEGENDARY",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "GLISTENING_SCALE": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_MYTHIC",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "HYDRA_HEART": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_RARE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "LEECH_SUCKER": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_SPOOKY",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_PUMPKIN": 1,
+   "ENCHANTED_RAW_FISH": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_UNCOMMON",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "SOGGY_SKULL": 1
+  }
+ },
+ {
+  "output": "BOX_OF_FISHING_BAIT_WHALE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 1,
+   "GLISTENING_SCALE": 1,
+   "HYDRA_HEART": 1
+  }
+ },
+ {
+  "output": "BOX_OF_SEEDS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SEEDS": 160
+  }
+ },
+ {
+  "output": "BRINE_TONIC",
+  "count": 1,
+  "ingredients": {
+   "LUSHLILAC": 32,
+   "SEA_BRINE": 1,
+   "WET_WATER": 32
+  }
+ },
+ {
+  "output": "BUCKET_OF_FROGSPAWN",
+  "count": 1,
+  "ingredients": {
+   "CONDENSED_WATER_LILY": 7,
+   "LOTUS_WATER_ORB": 1
+  }
+ },
+ {
+  "output": "CARROT_BAIT",
+  "count": 1,
+  "ingredients": {
+   "CARROT_ITEM": 1,
+   "RAW_FISH": 1
+  }
+ },
+ {
+  "output": "COMPACTED_MOONFLOWER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MOONFLOWER": 160
+  }
+ },
+ {
+  "output": "COMPACTED_SUNFLOWER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUNFLOWER": 160
+  }
+ },
+ {
+  "output": "COMPACTED_WILD_ROSE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WILD_ROSE": 160
+  }
+ },
+ {
+  "output": "COMPACTOR",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COBBLESTONE": 7,
+   "ENCHANTED_REDSTONE": 1
+  }
+ },
+ {
+  "output": "CONDENSED_HELIANTHUS",
+  "count": 1,
+  "ingredients": {
+   "HELIANTHUS": 9
+  }
+ },
+ {
+  "output": "CONDENSED_WATER_LILY",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WATER_LILY": 160
+  }
+ },
+ {
+  "output": "CORRUPTED_BAIT",
+  "count": 16,
+  "ingredients": {
+   "CORRUPTED_FRAGMENT": 1,
+   "MAGMA_FISH": 1
+  }
+ },
+ {
+  "output": "CROSSGUARD_POLISH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 32,
+   "ENCHANTED_SLIME_BALL": 4
+  }
+ },
+ {
+  "output": "DAEDALUS_NOTES",
+  "count": 1,
+  "ingredients": {
+   "DAEDALUS_STICK": 1,
+   "ENCHANTED_ANCIENT_CLAW": 32,
+   "ENCHANTED_PAPER": 128,
+   "GRIFFIN_FEATHER": 64,
+   "MYTHOS_FRAGMENT": 4
+  }
+ },
+ {
+  "output": "DIAMOND_FLESH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND_BLOCK": 4,
+   "ENCHANTED_ROTTEN_FLESH": 64
+  }
+ },
+ {
+  "output": "DIRT_BOTTLE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GLASS": 3,
+   "SAND": 1
+  }
+ },
+ {
+  "output": "DISPLACED_LEECH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BONE": 64,
+   "HEMOGLASS": 1
+  }
+ },
+ {
+  "output": "ENCHANTED_ACACIA_LOG",
+  "count": 1,
+  "ingredients": {
+   "LOG_2": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_CACTUS_GREEN",
+  "count": 1,
+  "ingredients": {
+   "CACTUS": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COAL",
+  "count": 1,
+  "ingredients": {
+   "COAL": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COAL_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COAL": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COBBLESTONE",
+  "count": 1,
+  "ingredients": {
+   "COBBLESTONE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COOKED_PUFFERFISH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_PUFFERFISH": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COOKED_RABBIT",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RABBIT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COOKED_TROPICAL_FISH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CLOWNFISH": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COOKIE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COCOA": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COPPER_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_COPPER_INGOT",
+  "count": 1,
+  "ingredients": {
+   "COPPER_INGOT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_DIAMOND",
+  "count": 1,
+  "ingredients": {
+   "DIAMOND": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_DIAMOND_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_EMERALD",
+  "count": 1,
+  "ingredients": {
+   "EMERALD": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_EMERALD_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_FIG_LOG",
+  "count": 1,
+  "ingredients": {
+   "FIG_LOG": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_GLASS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SAND": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_GOLD",
+  "count": 1,
+  "ingredients": {
+   "GOLD_INGOT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_GOLDEN_CARROT",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CARROT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_HELIX_LOG",
+  "count": 1,
+  "ingredients": {
+   "HELIX_LOG": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_HONEYCOMB",
+  "count": 1,
+  "ingredients": {
+   "HONEYCOMB": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_HONEYCOMB_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HONEYCOMB": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_HOPPER",
+  "count": 1,
+  "ingredients": {
+   "BUDGET_HOPPER": 1,
+   "ENCHANTED_GOLD_BLOCK": 5
+  }
+ },
+ {
+  "output": "ENCHANTED_HUGE_MUSHROOM_1",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BROWN_MUSHROOM": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_HUGE_MUSHROOM_2",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RED_MUSHROOM": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_ICE",
+  "count": 1,
+  "ingredients": {
+   "ICE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_ICE",
+  "count": 9,
+  "ingredients": {
+   "PACKED_ICE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_INK_PUDDLE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_INK_SACK": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_IRON",
+  "count": 1,
+  "ingredients": {
+   "IRON_INGOT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_IRON_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_IRON": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_LAPIS_LAZULI_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_LAVA_BUCKET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COAL_BLOCK": 2,
+   "ENCHANTED_IRON": 3
+  }
+ },
+ {
+  "output": "ENCHANTED_LEATHER",
+  "count": 1,
+  "ingredients": {
+   "LEATHER": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_MANGROVE_LOG",
+  "count": 1,
+  "ingredients": {
+   "MANGROVE_LOG": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_MOONFLOWER",
+  "count": 1,
+  "ingredients": {
+   "MOONFLOWER": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_OAK_LOG",
+  "count": 1,
+  "ingredients": {
+   "LOG": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_RABBIT_HIDE",
+  "count": 1,
+  "ingredients": {
+   "RABBIT_HIDE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_RAW_FISH",
+  "count": 1,
+  "ingredients": {
+   "RAW_FISH": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_REDSTONE",
+  "count": 1,
+  "ingredients": {
+   "REDSTONE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_REDSTONE_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_REDSTONE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_RUBY_VEILSHROOM",
+  "count": 1,
+  "ingredients": {
+   "RUBY_VEILSHROOM": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_SAND",
+  "count": 1,
+  "ingredients": {
+   "SAND": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_SEA_LUMIES",
+  "count": 1,
+  "ingredients": {
+   "SEA_LUMIES": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_SPONGE",
+  "count": 1,
+  "ingredients": {
+   "SPONGE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_SUNFLOWER",
+  "count": 1,
+  "ingredients": {
+   "DOUBLE_PLANT": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_TENDER_WOOD",
+  "count": 1,
+  "ingredients": {
+   "TENDER_WOOD": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_TURBO_GOURD",
+  "count": 1,
+  "ingredients": {
+   "TURBO_GOURD": 5
+  }
+ },
+ {
+  "output": "ENCHANTED_VINESAP",
+  "count": 1,
+  "ingredients": {
+   "VINESAP": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_WATER_LILY",
+  "count": 1,
+  "ingredients": {
+   "WATER_LILY": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_WET_SPONGE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SPONGE": 160
+  }
+ },
+ {
+  "output": "ENCHANTED_WILD_ROSE",
+  "count": 1,
+  "ingredients": {
+   "WILD_ROSE": 160
+  }
+ },
+ {
+  "output": "EXALTED_LUSHLILAC_BONBON",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SEA_LUMIES": 4,
+   "LUSHLILAC": 64
+  }
+ },
+ {
+  "output": "FAMILY_SIZED_POT_OF_HONEYCOMB",
+  "count": 8,
+  "ingredients": {
+   "ENCHANTED_HELIX_LOG": 32,
+   "ENCHANTED_HONEYCOMB": 8
+  }
+ },
+ {
+  "output": "FEAST_BURGER",
+  "count": 1,
+  "ingredients": {
+   "CORNUCOPIA": 12,
+   "DEEPFRIES": 12,
+   "ENCHANTED_HAY_BALE": 24,
+   "FEASTFUNGUS": 12
+  }
+ },
+ {
+  "output": "FIGSTONE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_FIG_LOG": 160
+  }
+ },
+ {
+  "output": "FRAGRANCED_BROWN_MUSHROOM_PASTE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HUGE_MUSHROOM_1": 1,
+   "FEASTFUNGUS": 2
+  }
+ },
+ {
+  "output": "FUEL_GABAGOOL",
+  "count": 1,
+  "ingredients": {
+   "CRUDE_GABAGOOL": 24,
+   "SULPHURIC_COAL": 1
+  }
+ },
+ {
+  "output": "FUEL_GABAGOOL",
+  "count": 8,
+  "ingredients": {
+   "SULPHURIC_COAL": 8,
+   "VERY_CRUDE_GABAGOOL": 1
+  }
+ },
+ {
+  "output": "FULL_JAW_FANGING_KIT",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BONE_BLOCK": 3,
+   "ENCHANTED_REDSTONE_BLOCK": 3,
+   "HEMOGLASS": 32
+  }
+ },
+ {
+  "output": "FUN_SIZED_POT_OF_HONEYCOMB",
+  "count": 1,
+  "ingredients": {
+   "HELIX_LOG": 64,
+   "HONEYCOMB": 64
+  }
+ },
+ {
+  "output": "GEOMETRIC_ODDITY",
+  "count": 1,
+  "ingredients": {
+   "FROGCOIN": 8,
+   "INK_SACK": 32,
+   "REVERSE_REFORGE_STONE_CORE": 1,
+   "RUSTY_COIN": 16,
+   "TREASURE_BAIT": 64
+  }
+ },
+ {
+  "output": "HASHBROWN",
+  "count": 1,
+  "ingredients": {
+   "DEEPFRIES": 12,
+   "ENCHANTED_BAKED_POTATO": 16,
+   "SUNFLOWER_OIL": 8
+  }
+ },
+ {
+  "output": "HELIXIS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HELIX_LOG": 160
+  }
+ },
+ {
+  "output": "HOTSPOT_BAIT",
+  "count": 32,
+  "ingredients": {
+   "ENCHANTED_PUFFERFISH": 1,
+   "SCORCHED_CRAB_STICK": 1
+  }
+ },
+ {
+  "output": "HOTSPOT_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "BLUE_RING": 8,
+   "BROKEN_RADAR": 8,
+   "FRIED_FEATHER": 64,
+   "HALF_EATEN_MUSHROOM": 64,
+   "INK_SPLAT": 16,
+   "SCORCHED_CRAB_STICK": 8,
+   "SEARED_ESCARGOT": 16,
+   "SINGED_POWDER": 8,
+   "WATER_ORB": 1
+  }
+ },
+ {
+  "output": "HOT_BAIT",
+  "count": 16,
+  "ingredients": {
+   "BLAZE_ASHES": 1,
+   "MAGMA_FISH": 1
+  }
+ },
+ {
+  "output": "ICE_BAIT",
+  "count": 1,
+  "ingredients": {
+   "ICE": 1,
+   "RAW_FISH": 1
+  }
+ },
+ {
+  "output": "JACOBS_PARTICIPATION_MEDAL",
+  "count": 1,
+  "ingredients": {
+   "BOTROOT": 32,
+   "JACOBS_TICKET": 1
+  }
+ },
+ {
+  "output": "JUMBO_POT_OF_HONEYCOMB",
+  "count": 8,
+  "ingredients": {
+   "ENCHANTED_HONEYCOMB": 16,
+   "HELIXIS": 1
+  }
+ },
+ {
+  "output": "LAVA_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "CUP_OF_BLOOD": 32,
+   "FLAMING_HEART": 32,
+   "HORN_OF_TAURUS": 16,
+   "LUMP_OF_MAGMA": 64,
+   "MAGMA_FISH_SILVER": 32,
+   "MOOGMA_PELT": 64,
+   "THUNDER_SHARDS": 2,
+   "WATER_ORB": 1
+  }
+ },
+ {
+  "output": "LAZULIAN_BRAIN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI": 160,
+   "ENCHANTED_ROTTEN_FLESH": 4
+  }
+ },
+ {
+  "output": "LIVING_ALLOY",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 8,
+   "ENCHANTED_GOLD": 16,
+   "ENCHANTED_IRON": 12
+  }
+ },
+ {
+  "output": "LOTUS_DIAMOND",
+  "count": 1,
+  "ingredients": {
+   "LOTUS_GOLD": 20
+  }
+ },
+ {
+  "output": "LOTUS_GOLD",
+  "count": 1,
+  "ingredients": {
+   "LOTUS_SILVER": 80
+  }
+ },
+ {
+  "output": "LOTUS_SILVER",
+  "count": 1,
+  "ingredients": {
+   "LOTUS": 80
+  }
+ },
+ {
+  "output": "LOTUS_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "FROGCOIN": 32,
+   "LOTUS_GOLD": 16,
+   "REVERSE_REFORGE_STONE_CORE": 8,
+   "UNLUCKY_DOUBLOON": 8,
+   "WATER_ORB": 1
+  }
+ },
+ {
+  "output": "LUSHLILAC_BONBON",
+  "count": 1,
+  "ingredients": {
+   "LUSHLILAC": 4,
+   "SEA_LUMIES": 4
+  }
+ },
+ {
+  "output": "MANGCORE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MANGROVE_LOG": 160
+  }
+ },
+ {
+  "output": "MANGROVE_GEM",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MANGROVE_LOG": 144
+  }
+ },
+ {
+  "output": "MARSHROOM",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_VINESAP": 4,
+   "STRETCHING_STICKS": 64,
+   "WET_WATER": 16
+  }
+ },
+ {
+  "output": "MINNOW_BAIT",
+  "count": 1,
+  "ingredients": {
+   "RAW_FISH": 2
+  }
+ },
+ {
+  "output": "MOONDEW",
+  "count": 1,
+  "ingredients": {
+   "CRYSTALIZED_MOONLIGHT": 2,
+   "ENCHANTED_ENDSTONE": 16
+  }
+ },
+ {
+  "output": "MOONSTONE",
+  "count": 1,
+  "ingredients": {
+   "COMPACTED_MOONFLOWER": 8,
+   "FINE_AMETHYST_GEM": 8
+  }
+ },
+ {
+  "output": "OCEANDY",
+  "count": 1,
+  "ingredients": {
+   "LUSHLILAC": 4,
+   "WET_WATER": 4
+  }
+ },
+ {
+  "output": "PACKED_ICE",
+  "count": 1,
+  "ingredients": {
+   "ICE": 9
+  }
+ },
+ {
+  "output": "POTTED_CACTUS",
+  "count": 60,
+  "ingredients": {
+   "CACTUS_FLOWER": 2,
+   "ENCHANTED_CACTUS": 1,
+   "ENCHANTED_CLAY_BLOCK": 1,
+   "THORNSHADE": 1
+  }
+ },
+ {
+  "output": "PRICKLY_CREEPER",
+  "count": 1,
+  "ingredients": {
+   "CACTUS_FLOWER": 16,
+   "ENCHANTED_CACTUS": 7,
+   "ENCHANTED_GUNPOWDER": 64
+  }
+ },
+ {
+  "output": "PRICKLY_KISS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WILD_ROSE": 5
+  }
+ },
+ {
+  "output": "PRIME_LUSHLILAC_BONBON",
+  "count": 1,
+  "ingredients": {
+   "LUSHLILAC": 12,
+   "SEA_LUMIES": 64
+  }
+ },
+ {
+  "output": "ROYAL_JELLY",
+  "count": 1,
+  "ingredients": {
+   "FLORAL_GELATIN": 64,
+   "JELLY": 64
+  }
+ },
+ {
+  "output": "SHARK_BAIT",
+  "count": 16,
+  "ingredients": {
+   "SHARK_FIN": 2
+  }
+ },
+ {
+  "output": "SHARK_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "BLUE_SHARK_TOOTH": 6,
+   "ENCHANTED_SHARK_FIN": 4,
+   "GREAT_WHITE_SHARK_TOOTH": 1,
+   "NURSE_SHARK_TOOTH": 12,
+   "TIGER_SHARK_TOOTH": 4,
+   "WATER_ORB": 1
+  }
+ },
+ {
+  "output": "SLAYER_PROMOTION",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COOKED_MUTTON": 32,
+   "ENCHANTED_PAPER": 64,
+   "GOLDEN_TOOTH": 64
+  }
+ },
+ {
+  "output": "SLIMERALD",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 8,
+   "ENCHANTED_SLIME_BALL": 1
+  }
+ },
+ {
+  "output": "SMALL_ENCHANTED_CHEST",
+  "count": 1,
+  "ingredients": {
+   "LOG": 64
+  }
+ },
+ {
+  "output": "SPOOKY_BAIT",
+  "count": 1,
+  "ingredients": {
+   "PUMPKIN": 1,
+   "RAW_FISH": 1
+  }
+ },
+ {
+  "output": "SPOOKY_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "PURPLE_CANDY": 64,
+   "SOUL_FRAGMENT": 1,
+   "WATER_ORB": 1,
+   "WEREWOLF_SKIN": 24
+  }
+ },
+ {
+  "output": "SULPHURIC_COAL",
+  "count": 12,
+  "ingredients": {
+   "CHILI_PEPPER": 4,
+   "ENCHANTED_COAL": 12,
+   "ENCHANTED_SULPHUR": 1
+  }
+ },
+ {
+  "output": "SULPHURIC_COAL",
+  "count": 4,
+  "ingredients": {
+   "ENCHANTED_COAL": 12,
+   "ENCHANTED_SULPHUR": 1
+  }
+ },
+ {
+  "output": "SUNFLOWER_OIL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUNFLOWER": 9
+  }
+ },
+ {
+  "output": "SUNSTONE",
+  "count": 1,
+  "ingredients": {
+   "COMPACTED_SUNFLOWER": 8,
+   "FINE_TOPAZ_GEM": 8
+  }
+ },
+ {
+  "output": "SUPER_COMPACTOR_3000",
+  "count": 1,
+  "ingredients": {
+   "COMPACTOR": 1,
+   "ENCHANTED_COBBLESTONE": 224,
+   "ENCHANTED_REDSTONE": 32
+  }
+ },
+ {
+  "output": "TURBO_GOURD",
+  "count": 1,
+  "ingredients": {
+   "AGGOURDIAN": 2,
+   "GLOOMGOURD": 2,
+   "POLISHED_PUMPKIN": 2,
+   "SQUASH": 2
+  }
+ },
+ {
+  "output": "UNALLOYED_SPEED",
+  "count": 1,
+  "ingredients": {
+   "CANE_KNOT": 32,
+   "ENCHANTED_SUGAR": 512
+  }
+ },
+ {
+  "output": "VEILSHROOM_BUNCH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RUBY_VEILSHROOM": 160
+  }
+ },
+ {
+  "output": "WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CLAY_BALL": 16,
+   "ENCHANTED_CLOWNFISH": 16,
+   "ENCHANTED_COOKED_FISH": 1,
+   "ENCHANTED_PRISMARINE_CRYSTALS": 16,
+   "ENCHANTED_PRISMARINE_SHARD": 16,
+   "ENCHANTED_PUFFERFISH": 16,
+   "ENCHANTED_RAW_SALMON": 16,
+   "ENCHANTED_SPONGE": 16,
+   "ENCHANTED_WATER_LILY": 16
+  }
+ },
+ {
+  "output": "WINTER_WATER_ORB",
+  "count": 1,
+  "ingredients": {
+   "BLUE_ICE_HUNK": 32,
+   "ENCHANTED_SNOW_BLOCK": 64,
+   "GREEN_GIFT": 16,
+   "ICE_HUNK": 128,
+   "WATER_ORB": 1,
+   "WHITE_GIFT": 64
+  }
+ },
+ {
+  "output": "WORM_BAIT",
+  "count": 16,
+  "ingredients": {
+   "CLAY_BALL": 1,
+   "WORM_MEMBRANE": 1
+  }
+ }
+]

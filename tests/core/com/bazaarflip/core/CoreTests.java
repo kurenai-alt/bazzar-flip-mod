@@ -46,6 +46,42 @@ public final class CoreTests {
             }}
             """;
 
+    /** クラフトの計算: 材料費、完成品の売値（税引き後）、利益、頭打ち、並べ替え。 */
+    private static void testCrafts() {
+        // レシピの読み込み
+        java.util.List<Crafts.Recipe> rs = Crafts.parse("[{\"output\":\"ENCHANTED_GOLD\",\"count\":1,\"ingredients\":{\"GOLD_INGOT\":160}}]");
+        check("craft: parse recipe", rs.size() == 1 && rs.get(0).output.equals("ENCHANTED_GOLD")
+                && rs.get(0).count == 1 && rs.get(0).ingredients.get("GOLD_INGOT") == 160);
+
+        // 材料は買い注文 +0.1、完成品は売り注文 -0.1 の税引き後で売る
+        java.util.Map<String, Product> ps = new java.util.HashMap<>();
+        ps.put("GOLD_INGOT", new Product("GOLD_INGOT", 100, 110, 168 * 100, 168 * 200, 0, 0, 0, 0));
+        ps.put("ENCHANTED_GOLD", new Product("ENCHANTED_GOLD", 19000, 20000, 168 * 100, 168 * 200, 0, 0, 0, 0));
+        Crafts.Recipe r = rs.get(0);
+        Crafts.Result res = Crafts.evaluate(r, ps, 0.0125);
+        double cost = 160 * 100.1;
+        double revenue = (20000 - 0.1) * 1 * (1 - 0.0125);
+        check("craft: cost is 160 gold at buy-order price", res != null && near(res.cost(), cost, 1e-6));
+        check("craft: revenue after tax", res != null && near(res.revenue(), revenue, 1e-6));
+        check("craft: profit per craft", res != null && near(res.profitPerCraft(), revenue - cost, 1e-6));
+        // 1時間に動ける量: 材料は 100/h ÷ 160 = 0.625回、完成品は 100/h ÷ 1 = 100回。少ない方の 0.625 回
+        check("craft: limited by ingredient volume", res != null && near(res.craftsPerHour(), 0.625, 1e-9));
+        check("craft: profit per hour", res != null && near(res.profitPerHour(), (revenue - cost) * 0.625, 1e-6));
+
+        // 材料の価格がなければ見積もらない
+        java.util.Map<String, Product> noMat = new java.util.HashMap<>(ps);
+        noMat.remove("GOLD_INGOT");
+        check("craft: missing ingredient gives null", Crafts.evaluate(r, noMat, 0.0125) == null);
+
+        // 並べ替えと、同じ完成品の複数レシピは利益の大きい方だけ
+        java.util.List<Crafts.Recipe> two = new java.util.ArrayList<>(rs);
+        two.add(new Crafts.Recipe("ENCHANTED_GOLD", 1, java.util.Map.of("GOLD_INGOT", 200)));
+        java.util.List<Crafts.Result> ranked = Crafts.ranked(two, ps, 0.0125, 1.0);
+        check("craft: one result per output", ranked.size() == 1);
+        check("craft: keeps the more profitable recipe", ranked.size() == 1 && ranked.get(0).recipe().ingredients.get("GOLD_INGOT") == 160);
+        check("craft: min margin filters out", Crafts.ranked(rs, ps, 0.0125, 1000.0).isEmpty());
+    }
+
     public static void main(String[] args) throws Exception {
         testShare();
         testParse();
@@ -63,6 +99,7 @@ public final class CoreTests {
         testLedger();
         testMarket();
         testScore();
+        testCrafts();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);
