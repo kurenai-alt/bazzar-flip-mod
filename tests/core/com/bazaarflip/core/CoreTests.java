@@ -82,6 +82,52 @@ public final class CoreTests {
         check("craft: min margin filters out", Crafts.ranked(rs, ps, 0.0125, 1000.0).isEmpty());
     }
 
+    /** AH へのクラフト: 手数料の帯、税（100万以下は無し）、件数、価格なし。 */
+    private static void testAh() {
+        java.util.Map<String, Product> ps = new java.util.HashMap<>();
+        ps.put("GOLD_INGOT", new Product("GOLD_INGOT", 100, 110, 168 * 100, 168 * 200, 0, 0, 0, 0));
+        Crafts.Recipe r = new Crafts.Recipe("ENCHANTED_GOLD", 1, java.util.Map.of("GOLD_INGOT", 160));
+        r.sell = "ah";
+        r.outputName = "Enchanted Gold";
+        java.util.Map<String, Integer> cnt = java.util.Map.of("Enchanted Gold", 7);
+
+        // 最安 BIN 30,000 → 1 コイン下の 29,999。手数料 1%、税は 100 万以下なので無し
+        Crafts.AhResult a = Crafts.evaluateAh(r, ps, java.util.Map.of("Enchanted Gold", 30000.0), cnt);
+        double list = 29999;
+        check("ah: listing fee 1% under 10M, no tax under 1M", a != null && near(a.netPerItem(), list - list * 0.01, 1e-6));
+        check("ah: profit per craft", a != null && near(a.profitPerCraft(), (list - list * 0.01) - 160 * 100.1, 1e-6));
+        check("ah: listings count", a != null && a.listings() == 7);
+
+        // 最安 BIN 5,000 万超 → 手数料 2%、税 1%
+        Crafts.AhResult b = Crafts.evaluateAh(r, ps, java.util.Map.of("Enchanted Gold", 50_001_000.0), cnt);
+        double big = 50_000_999;
+        check("ah: 2% fee tier and 1% tax", b != null && near(b.netPerItem(), big - big * 0.02 - big * 0.01, 1e-3));
+
+        check("ah: no AH price gives null", Crafts.evaluateAh(r, ps, java.util.Map.of(), cnt) == null);
+        java.util.List<Crafts.Recipe> rs = new java.util.ArrayList<>();
+        rs.add(r);
+        rs.add(new Crafts.Recipe("ENCHANTED_GOLD", 1, java.util.Map.of("GOLD_INGOT", 10)));  // bazaar 売りのレシピは AH の一覧に入らない
+        check("ah: ranked keeps only ah recipes",
+                Crafts.rankedAh(rs, ps, java.util.Map.of("Enchanted Gold", 30000.0), cnt, 1.0).size() == 1);
+    }
+
+    /** AH のページ読み取り: BIN の最安値と件数。入札中・受け取り済みは数えない。 */
+    private static void testAuctionBins() throws Exception {
+        String json = "{\"success\":true,\"page\":0,\"totalPages\":3,\"auctions\":["
+                + "{\"item_name\":\"§9Enchanted Book\",\"bin\":true,\"starting_bid\":100,\"claimed\":false},"
+                + "{\"item_name\":\"§9Enchanted Book\",\"bin\":true,\"starting_bid\":50,\"claimed\":false},"
+                + "{\"item_name\":\"Auction Item\",\"bin\":false,\"starting_bid\":10,\"claimed\":false},"
+                + "{\"item_name\":\"Sold\",\"bin\":true,\"starting_bid\":5,\"claimed\":true}]}";
+        java.util.Map<String, Double> low = new java.util.HashMap<>();
+        java.util.Map<String, Integer> cnt = new java.util.HashMap<>();
+        int pages = AuctionBins.readPage(new java.io.ByteArrayInputStream(
+                json.getBytes(java.nio.charset.StandardCharsets.UTF_8)), low, cnt);
+        check("auction: total pages", pages == 3);
+        check("auction: lowest BIN by name", low.get("Enchanted Book") != null && near(low.get("Enchanted Book"), 50, 1e-9));
+        check("auction: counts BIN listings only",
+                cnt.get("Enchanted Book") == 2 && !cnt.containsKey("Auction Item") && !cnt.containsKey("Sold"));
+    }
+
     public static void main(String[] args) throws Exception {
         testShare();
         testParse();
@@ -100,6 +146,8 @@ public final class CoreTests {
         testMarket();
         testScore();
         testCrafts();
+        testAh();
+        testAuctionBins();
 
         System.out.println(passed + " passed, " + failed.size() + " failed");
         if (!failed.isEmpty()) System.exit(1);

@@ -231,6 +231,11 @@ public final class FlipTracker {
 
     public List<Product> products() { return products; }
 
+    /** 同梱のクラフト表（Bazaar と AH の両方）。 */
+    public List<Crafts.Recipe> craftRecipes() {
+        return CRAFT_RECIPES;
+    }
+
     /** クラフト（1段）の見積もり。同梱の表と、今の Bazaar の価格から作る。 */
     public List<Crafts.Result> crafts() {
         Map<String, Product> byId = new HashMap<>();

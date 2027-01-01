@@ -41,6 +41,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -59,6 +60,7 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private FlipTracker tracker;
     private FlipHud hud;
     private FlipProfitHud profitHud;
+    private AhPrices ahPrices;
     private KeyMapping toggleHudKey;
     private KeyMapping openGuiKey;
     private KeyMapping openGuiShiftKey;
@@ -87,6 +89,8 @@ public final class BazaarFlipClient implements ClientModInitializer {
         OrderSlotHighlight.register(config, tracker);
         QuickInput.register(config, tracker);
 
+        ahPrices = new AhPrices();
+        ahPrices.start();
         new BazaarPanel(config, tracker).register();
         // 開いた容器の名前をログに残す（Bazaar 画面のタイトルを確かめるため）
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
@@ -231,7 +235,9 @@ public final class BazaarFlipClient implements ClientModInitializer {
                         // /bzflip market  市場全体が急落・急騰しているかの判定
                         .then(literal("market").executes(ctx -> showMarket(ctx)))
                         // /bzflip craft  クラフト（1段）の上位を出す
-                        .then(literal("craft").executes(ctx -> showCraft(ctx)))
+                        .then(literal("craft")
+                                .executes(ctx -> showCraft(ctx))
+                                .then(literal("ah").executes(ctx -> showCraftAh(ctx))))
                         // /bzflip score balanced|profit|safe  おすすめ度（★）の考え方を切り替える
                         .then(literal("score")
                                 .executes(ctx -> showScore(ctx))
@@ -936,6 +942,44 @@ public final class BazaarFlipClient implements ClientModInitializer {
     private String displayName(String id) {
         Product p = tracker.product(id);
         return shortName(p == null ? id : p.displayName());
+    }
+
+    /** AH へのクラフト（1段）の上位。完成品は AH の最安 BIN の 1 コイン下で、1個ずつ出す想定。 */
+    private int showCraftAh(CommandContext<FabricClientCommandSource> ctx) {
+        Map<String, Double> low = ahPrices.lowest();
+        if (low.isEmpty()) {
+            info(ctx, "AH の価格を取得中です（数分かかります）");
+            return 1;
+        }
+        Map<String, Product> byId = new HashMap<>();
+        for (Product p : tracker.products()) byId.put(p.id(), p);
+        List<Crafts.AhResult> list = Crafts.rankedAh(tracker.craftRecipes(), byId, low, ahPrices.counts(),
+                config.calc.minMarginPercent);
+        if (list.isEmpty()) {
+            info(ctx, "条件に合う AH へのクラフトはありません");
+            return 1;
+        }
+        int shown = Math.min(10, list.size());
+        long minutes = (System.currentTimeMillis() - ahPrices.updatedAt()) / 60_000;
+        info(ctx, "Bazaar → AH のクラフト（1段）上位 " + shown + " 件（約 " + minutes + " 分前の価格）");
+        for (int i = 0; i < shown; i++) {
+            Crafts.AhResult r = list.get(i);
+            Crafts.Recipe rc = r.recipe();
+            info(ctx, (i + 1) + ". " + shortName(rc.outputName) + " ×" + rc.count
+                    + "  +" + FlipResult.coins(r.profitPerCraft()) + " (" + String.format(Locale.ROOT, "%.1f", r.marginPercent())
+                    + "%)  AH " + FlipResult.coins(r.lowestBin()) + "  出品 " + r.listings());
+            StringBuilder mats = new StringBuilder("   材料: ");
+            int n = 0;
+            for (Map.Entry<String, Integer> e : rc.ingredients.entrySet()) {
+                if (n++ >= 4) break;
+                if (n > 1) mats.append(", ");
+                mats.append(displayName(e.getKey())).append("×").append(e.getValue());
+            }
+            if (rc.ingredients.size() > 4) mats.append(" 他").append(rc.ingredients.size() - 4).append("種");
+            info(ctx, mats.toString());
+        }
+        info(ctx, "※ AH の手数料と税を引いた額です。AH の売れる量は測っていないので、1時間の数字は出しません");
+        return 1;
     }
 
     private int showScore(CommandContext<FabricClientCommandSource> ctx) {

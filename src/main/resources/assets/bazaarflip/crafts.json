@@ -1,5 +1,1727 @@
 [
  {
+  "output": "ABYSMAL_LASSO",
+  "count": 1,
+  "ingredients": {
+   "VINESAP": 5
+  },
+  "sell": "ah",
+  "outputName": "Abysmal Lasso"
+ },
+ {
+  "output": "ACCRETION_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HELIX_LOG": 2,
+   "ENCHANTED_RUBY_VEILSHROOM": 2
+  },
+  "sell": "ah",
+  "outputName": "Accretion Talisman"
+ },
+ {
+  "output": "ANGUISH_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "PLASMA": 16,
+   "SORROW": 16
+  },
+  "sell": "ah",
+  "outputName": "Anguish Talisman"
+ },
+ {
+  "output": "ANOMALY_DETECTOR",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 8,
+   "ENCHANTED_IRON": 64
+  },
+  "sell": "ah",
+  "outputName": "Anomaly Detector"
+ },
+ {
+  "output": "AUTOSTEP_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 4
+  },
+  "sell": "ah",
+  "outputName": "Autostep Talisman"
+ },
+ {
+  "output": "BAIT_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 72
+  },
+  "sell": "ah",
+  "outputName": "Bait Talisman"
+ },
+ {
+  "output": "BARREL_OF_RICHES",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GOLD_BLOCK": 1,
+   "LOTUS_WATER_ORB": 1,
+   "MANGCORE": 7
+  },
+  "sell": "ah",
+  "outputName": "Barrel of Riches"
+ },
+ {
+  "output": "BASE_GRIFFIN_UPGRADE_STONE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COBBLESTONE": 8,
+   "ENCHANTED_GOLD": 16,
+   "GRIFFIN_FEATHER": 8
+  },
+  "sell": "ah",
+  "outputName": "Base Griffin Upgrade Stone"
+ },
+ {
+  "output": "BASIC_FISHING_NET",
+  "count": 1,
+  "ingredients": {
+   "SEA_LUMIES": 32
+  },
+  "sell": "ah",
+  "outputName": "Basic Fishing Net"
+ },
+ {
+  "output": "BEGINNER_AGRONOMY_SACK",
+  "count": 1,
+  "ingredients": {
+   "LEATHER": 1,
+   "WHEAT": 8
+  },
+  "sell": "ah",
+  "outputName": "Beginner Agronomy Sack"
+ },
+ {
+  "output": "BEGINNER_COMBAT_SACK",
+  "count": 1,
+  "ingredients": {
+   "LEATHER": 1,
+   "ROTTEN_FLESH": 8
+  },
+  "sell": "ah",
+  "outputName": "Beginner Combat Sack"
+ },
+ {
+  "output": "BEGINNER_FISHING_SACK",
+  "count": 1,
+  "ingredients": {
+   "LEATHER": 1,
+   "RAW_FISH": 8
+  },
+  "sell": "ah",
+  "outputName": "Beginner Fishing Sack"
+ },
+ {
+  "output": "BEGINNER_HUSBANDRY_SACK",
+  "count": 1,
+  "ingredients": {
+   "LEATHER": 1,
+   "MUTTON": 8
+  },
+  "sell": "ah",
+  "outputName": "Beginner Husbandry Sack"
+ },
+ {
+  "output": "BEGINNER_MINING_SACK",
+  "count": 1,
+  "ingredients": {
+   "COAL": 8,
+   "LEATHER": 1
+  },
+  "sell": "ah",
+  "outputName": "Beginner Mining Sack"
+ },
+ {
+  "output": "BLOOD_DONOR_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "HEMOVIBE": 108
+  },
+  "sell": "ah",
+  "outputName": "Blood Donor Talisman"
+ },
+ {
+  "output": "BUBBLES_OF_AIR",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SEA_LUMIES": 1,
+   "GILL_MEMBRANE": 56
+  },
+  "sell": "ah",
+  "outputName": "Bubbles of Air"
+ },
+ {
+  "output": "CARROT_COLORED_VINYL_SET",
+  "count": 1,
+  "ingredients": {
+   "CARROT_ZEST": 9,
+   "ENCHANTED_OAK_LOG": 15
+  },
+  "sell": "ah",
+  "outputName": "Carrot-Colored Vinyl Set"
+ },
+ {
+  "output": "CATACOMBS_GOBBLER",
+  "count": 1,
+  "ingredients": {
+   "DEVOURER": 1,
+   "WITHER_CATALYST": 14
+  },
+  "sell": "ah",
+  "outputName": "Catacombs Gobbler"
+ },
+ {
+  "output": "CHALLENGER_BELT",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 32,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Belt"
+ },
+ {
+  "output": "CHALLENGER_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GOLD": 64,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Boots"
+ },
+ {
+  "output": "CHALLENGER_BRACELET",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 32,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Bracelet"
+ },
+ {
+  "output": "CHALLENGER_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 48,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Chestplate"
+ },
+ {
+  "output": "CHALLENGER_CLOAK",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 32,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Cloak"
+ },
+ {
+  "output": "CHALLENGER_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 32,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Helmet"
+ },
+ {
+  "output": "CHALLENGER_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 128,
+   "ENCHANTED_GOLD": 16,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Leggings"
+ },
+ {
+  "output": "CHALLENGER_NECKLACE",
+  "count": 1,
+  "ingredients": {
+   "ANCIENT_CLAW": 64,
+   "ENCHANTED_GOLD": 32,
+   "GRIFFIN_FEATHER": 4
+  },
+  "sell": "ah",
+  "outputName": "Challenger's Necklace"
+ },
+ {
+  "output": "COAL_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "COAL": 9
+  },
+  "sell": "ah",
+  "outputName": "Block of Coal"
+ },
+ {
+  "output": "COD_SINKER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 3
+  },
+  "sell": "ah",
+  "outputName": "Cod Sinker"
+ },
+ {
+  "output": "COIN_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "EMERALD": 128
+  },
+  "sell": "ah",
+  "outputName": "Talisman of Coins"
+ },
+ {
+  "output": "COMMON_HOOK",
+  "count": 1,
+  "ingredients": {
+   "RUSTY_COIN": 1,
+   "WATER_LILY": 128
+  },
+  "sell": "ah",
+  "outputName": "Common Hook"
+ },
+ {
+  "output": "CONTRABAND",
+  "count": 1,
+  "ingredients": {
+   "BUSTED_BELT_BUCKLE": 8,
+   "OLD_LEATHER_BOOT": 1,
+   "RUSTY_COIN": 64,
+   "WATER_ORB": 1
+  },
+  "sell": "ah",
+  "outputName": "Drone Mod: Contraband"
+ },
+ {
+  "output": "COPPER_BLOCK",
+  "count": 1,
+  "ingredients": {
+   "COPPER_INGOT": 9
+  },
+  "sell": "ah",
+  "outputName": "Block of Copper"
+ },
+ {
+  "output": "COPPER_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "COPPER_INGOT": 8
+  },
+  "sell": "ah",
+  "outputName": "Copper Chestplate"
+ },
+ {
+  "output": "COPPER_HELMET",
+  "count": 1,
+  "ingredients": {
+   "COPPER_INGOT": 5
+  },
+  "sell": "ah",
+  "outputName": "Copper Helmet"
+ },
+ {
+  "output": "COPPER_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "COPPER_INGOT": 7
+  },
+  "sell": "ah",
+  "outputName": "Copper Leggings"
+ },
+ {
+  "output": "DEMONLORD_GAUNTLET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GLOWSTONE": 64,
+   "ENCHANTED_RABBIT_HIDE": 192,
+   "MOLTEN_POWDER": 96
+  },
+  "sell": "ah",
+  "outputName": "Demonslayer Gauntlet"
+ },
+ {
+  "output": "EDIBLE_MACE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MUTTON": 18,
+   "WOLF_TOOTH": 32
+  },
+  "sell": "ah",
+  "outputName": "Edible Mace"
+ },
+ {
+  "output": "EMERALD_ARMOR_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD_BLOCK": 4
+  },
+  "sell": "ah",
+  "outputName": "Emerald Boots"
+ },
+ {
+  "output": "EMERALD_ARMOR_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD_BLOCK": 8
+  },
+  "sell": "ah",
+  "outputName": "Emerald Chestplate"
+ },
+ {
+  "output": "EMERALD_ARMOR_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD_BLOCK": 5
+  },
+  "sell": "ah",
+  "outputName": "Emerald Helmet"
+ },
+ {
+  "output": "EMERALD_ARMOR_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD_BLOCK": 7
+  },
+  "sell": "ah",
+  "outputName": "Emerald Leggings"
+ },
+ {
+  "output": "EMERALD_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 18
+  },
+  "sell": "ah",
+  "outputName": "Emerald Talisman"
+ },
+ {
+  "output": "EMPEROR_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "DIVER_FRAGMENT": 4
+  },
+  "sell": "ah",
+  "outputName": "Emperor's Talisman"
+ },
+ {
+  "output": "EPIC_HOOK",
+  "count": 1,
+  "ingredients": {
+   "ALLIGATOR_SKIN": 16,
+   "CONDENSED_WATER_LILY": 2
+  },
+  "sell": "ah",
+  "outputName": "Epic Hook"
+ },
+ {
+  "output": "EXPERIENCE_RING",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI": 72
+  },
+  "sell": "ah",
+  "outputName": "Experience Ring"
+ },
+ {
+  "output": "FARMER_ORB",
+  "count": 1,
+  "ingredients": {
+   "PUMPKIN": 96
+  },
+  "sell": "ah",
+  "outputName": "Farmer Orb"
+ },
+ {
+  "output": "FARMING_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SEEDS": 16,
+   "ENCHANTED_WHEAT": 80
+  },
+  "sell": "ah",
+  "outputName": "Farming Talisman"
+ },
+ {
+  "output": "FARM_SUIT_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "WHEAT": 32
+  },
+  "sell": "ah",
+  "outputName": "Farmhand Boots"
+ },
+ {
+  "output": "FARM_SUIT_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "WHEAT": 64
+  },
+  "sell": "ah",
+  "outputName": "Farmhand Chestplate"
+ },
+ {
+  "output": "FARM_SUIT_HELMET",
+  "count": 1,
+  "ingredients": {
+   "WHEAT": 40
+  },
+  "sell": "ah",
+  "outputName": "Farmhand Helmet"
+ },
+ {
+  "output": "FARM_SUIT_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "WHEAT": 56
+  },
+  "sell": "ah",
+  "outputName": "Farmhand Leggings"
+ },
+ {
+  "output": "FIG_AXE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_FIG_LOG": 30,
+   "STRETCHING_STICKS": 8
+  },
+  "sell": "ah",
+  "outputName": "Fig Hew"
+ },
+ {
+  "output": "FISH_AFFINITY_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 4,
+   "WALKER_SCUTE": 4
+  },
+  "sell": "ah",
+  "outputName": "Fish Affinity Talisman"
+ },
+ {
+  "output": "FROGGLES",
+  "count": 1,
+  "ingredients": {
+   "LOTUS": 8
+  },
+  "sell": "ah",
+  "outputName": "Froggles"
+ },
+ {
+  "output": "FUNGAL_TIP_JAR",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HUGE_MUSHROOM_2": 96,
+   "FEASTFUNGUS": 128
+  },
+  "sell": "ah",
+  "outputName": "Fungal Tip Jar"
+ },
+ {
+  "output": "GARDEN_SACK",
+  "count": 1,
+  "ingredients": {
+   "BOX_OF_SEEDS": 4,
+   "ENCHANTED_LEATHER": 1,
+   "FERMENTO": 4
+  },
+  "sell": "ah",
+  "outputName": "Garden Sack"
+ },
+ {
+  "output": "GLOWSTONE_GAUNTLET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GLOWSTONE_DUST": 12,
+   "ENCHANTED_LEATHER": 9
+  },
+  "sell": "ah",
+  "outputName": "Glowstone Gauntlet"
+ },
+ {
+  "output": "GOLD_NUGGET",
+  "count": 9,
+  "ingredients": {
+   "GOLD_INGOT": 1
+  },
+  "sell": "ah",
+  "outputName": "Gold Nugget"
+ },
+ {
+  "output": "GOLEM_ARMOR_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_IRON": 4
+  },
+  "sell": "ah",
+  "outputName": "Golem Boots"
+ },
+ {
+  "output": "GOLEM_ARMOR_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_IRON": 8
+  },
+  "sell": "ah",
+  "outputName": "Golem Chestplate"
+ },
+ {
+  "output": "GOLEM_ARMOR_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_IRON": 5
+  },
+  "sell": "ah",
+  "outputName": "Golem Helmet"
+ },
+ {
+  "output": "GOLEM_ARMOR_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_IRON": 7
+  },
+  "sell": "ah",
+  "outputName": "Golem Leggings"
+ },
+ {
+  "output": "GRATITUDE_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "VISITORS_GRATITUDE": 5
+  },
+  "sell": "ah",
+  "outputName": "Gratitude Talisman"
+ },
+ {
+  "output": "HARDENED_DIAMOND_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 4
+  },
+  "sell": "ah",
+  "outputName": "Hardened Diamond Boots"
+ },
+ {
+  "output": "HARDENED_DIAMOND_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 8
+  },
+  "sell": "ah",
+  "outputName": "Hardened Diamond Chestplate"
+ },
+ {
+  "output": "HARDENED_DIAMOND_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 5
+  },
+  "sell": "ah",
+  "outputName": "Hardened Diamond Helmet"
+ },
+ {
+  "output": "HARDENED_DIAMOND_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 7
+  },
+  "sell": "ah",
+  "outputName": "Hardened Diamond Leggings"
+ },
+ {
+  "output": "HARD_GLASS",
+  "count": 8,
+  "ingredients": {
+   "COAL": 8,
+   "ENCHANTED_SAND": 1
+  },
+  "sell": "ah",
+  "outputName": "Hard Glass"
+ },
+ {
+  "output": "HASTE_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COBBLESTONE": 8
+  },
+  "sell": "ah",
+  "outputName": "Haste Talisman"
+ },
+ {
+  "output": "HEALING_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "REVENANT_VISCERA": 4,
+   "UNDEAD_CATALYST": 1
+  },
+  "sell": "ah",
+  "outputName": "Healing Talisman"
+ },
+ {
+  "output": "HONEYCOMB_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "HONEYCOMB": 64
+  },
+  "sell": "ah",
+  "outputName": "Honeycomb Talisman"
+ },
+ {
+  "output": "HOTSPOT_HOOK",
+  "count": 1,
+  "ingredients": {
+   "BROKEN_RADAR": 8,
+   "CONDENSED_WATER_LILY": 1,
+   "INK_SPLAT": 16
+  },
+  "sell": "ah",
+  "outputName": "Hotspot Hook"
+ },
+ {
+  "output": "HOTSPOT_SINKER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CLAY_BLOCK": 1,
+   "SEARED_ESCARGOT": 16,
+   "SINGED_POWDER": 8
+  },
+  "sell": "ah",
+  "outputName": "Hotspot Sinker"
+ },
+ {
+  "output": "HOTSPOT_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CLAY_BALL": 4,
+   "RUSTY_COIN": 4
+  },
+  "sell": "ah",
+  "outputName": "Hotspot Talisman"
+ },
+ {
+  "output": "HOTSPOT_TONIC_MIXIN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_INK_SACK": 4,
+   "INK_SPLAT": 8
+  },
+  "sell": "ah",
+  "outputName": "Hotspot Tonic Mixin"
+ },
+ {
+  "output": "HUB_CRYPTS_TRAVEL_SCROLL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ENDER_PEARL": 16,
+   "ENCHANTED_OBSIDIAN": 80,
+   "REVENANT_VISCERA": 3
+  },
+  "sell": "ah",
+  "outputName": "Travel Scroll to Hub Crypts"
+ },
+ {
+  "output": "HYPER_FURNACE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COAL": 8,
+   "ENCHANTED_COBBLESTONE": 64
+  },
+  "sell": "ah",
+  "outputName": "Hyper Furnace"
+ },
+ {
+  "output": "INK_SACK-1",
+  "count": 1,
+  "ingredients": {
+   "RED_ROSE": 1
+  },
+  "sell": "ah",
+  "outputName": "Rose Red"
+ },
+ {
+  "output": "INK_SACK-11",
+  "count": 2,
+  "ingredients": {
+   "DOUBLE_PLANT": 1
+  },
+  "sell": "ah",
+  "outputName": "Dandelion Yellow"
+ },
+ {
+  "output": "INK_SACK-11",
+  "count": 1,
+  "ingredients": {
+   "YELLOW_FLOWER": 1
+  },
+  "sell": "ah",
+  "outputName": "Dandelion Yellow"
+ },
+ {
+  "output": "JUICY_NOZZLE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MELON": 192
+  },
+  "sell": "ah",
+  "outputName": "Juicy Nozzle"
+ },
+ {
+  "output": "KUUDRAS_KIDNEY",
+  "count": 1,
+  "ingredients": {
+   "KUUDRA_TENTACLE": 9
+  },
+  "sell": "ah",
+  "outputName": "Kuudra's Kidney"
+ },
+ {
+  "output": "LARGE_ENCHANTED_AGRONOMY_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HAY_BALE": 16,
+   "ENCHANTED_LEATHER": 12,
+   "ENCHANTED_STRING": 16
+  },
+  "sell": "ah",
+  "outputName": "Large Enchanted Agronomy Sack"
+ },
+ {
+  "output": "LARGE_ENCHANTED_COMBAT_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 12,
+   "ENCHANTED_ROTTEN_FLESH": 112,
+   "ENCHANTED_STRING": 16
+  },
+  "sell": "ah",
+  "outputName": "Large Enchanted Combat Sack"
+ },
+ {
+  "output": "LARGE_ENCHANTED_FORAGING_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BIRCH_LOG": 112,
+   "ENCHANTED_LEATHER": 12,
+   "ENCHANTED_STRING": 16
+  },
+  "sell": "ah",
+  "outputName": "Large Enchanted Foraging Sack"
+ },
+ {
+  "output": "LARGE_ENCHANTED_HUSBANDRY_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 12,
+   "ENCHANTED_MUTTON": 112,
+   "ENCHANTED_STRING": 16
+  },
+  "sell": "ah",
+  "outputName": "Large Enchanted Husbandry Sack"
+ },
+ {
+  "output": "LARGE_ENCHANTED_MINING_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COAL": 112,
+   "ENCHANTED_LEATHER": 12,
+   "ENCHANTED_STRING": 16
+  },
+  "sell": "ah",
+  "outputName": "Large Enchanted Mining Sack"
+ },
+ {
+  "output": "LEAFLET_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "LOG": 4
+  },
+  "sell": "ah",
+  "outputName": "Leaflet Sandals"
+ },
+ {
+  "output": "LEAFLET_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "LOG": 8
+  },
+  "sell": "ah",
+  "outputName": "Leaflet Tunic"
+ },
+ {
+  "output": "LEAFLET_HELMET",
+  "count": 1,
+  "ingredients": {
+   "LOG": 5
+  },
+  "sell": "ah",
+  "outputName": "Leaflet Hat"
+ },
+ {
+  "output": "LEAFLET_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "LOG": 7
+  },
+  "sell": "ah",
+  "outputName": "Leaflet Pants"
+ },
+ {
+  "output": "LEASH",
+  "count": 2,
+  "ingredients": {
+   "STRING": 5
+  },
+  "sell": "ah",
+  "outputName": "Lead"
+ },
+ {
+  "output": "LIQUID_TUNING",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_GLASS": 48,
+   "ENCHANTED_REDSTONE_BLOCK": 128
+  },
+  "sell": "ah",
+  "outputName": "Liquid Tuning"
+ },
+ {
+  "output": "LOTUS_SINKER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WATER_LILY": 32,
+   "LOTUS_SILVER": 16
+  },
+  "sell": "ah",
+  "outputName": "Lotus Sinker"
+ },
+ {
+  "output": "LUMBERJACK_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_HELIX_LOG": 9
+  },
+  "sell": "ah",
+  "outputName": "Lumberjack Talisman"
+ },
+ {
+  "output": "MAGIC_FOR_PETS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_PAPER": 3,
+   "ENCHANTED_RABBIT_HIDE": 1
+  },
+  "sell": "ah",
+  "outputName": "Magic For Pets In A Hurry"
+ },
+ {
+  "output": "MAGMA_LORD_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "MAGMA_LORD_FRAGMENT": 4
+  },
+  "sell": "ah",
+  "outputName": "Magma Lord Boots"
+ },
+ {
+  "output": "MAGMA_LORD_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "MAGMA_LORD_FRAGMENT": 8
+  },
+  "sell": "ah",
+  "outputName": "Magma Lord Chestplate"
+ },
+ {
+  "output": "MAGMA_LORD_GAUNTLET",
+  "count": 1,
+  "ingredients": {
+   "MAGMA_LORD_FRAGMENT": 5
+  },
+  "sell": "ah",
+  "outputName": "Magma Lord Necklace"
+ },
+ {
+  "output": "MAGMA_LORD_HELMET",
+  "count": 1,
+  "ingredients": {
+   "MAGMA_LORD_FRAGMENT": 5
+  },
+  "sell": "ah",
+  "outputName": "Magma Lord Helmet"
+ },
+ {
+  "output": "MAGMA_LORD_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "MAGMA_LORD_FRAGMENT": 7
+  },
+  "sell": "ah",
+  "outputName": "Magma Lord Leggings"
+ },
+ {
+  "output": "MAGNETIC_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI_BLOCK": 3,
+   "ENCHANTED_REDSTONE_BLOCK": 4
+  },
+  "sell": "ah",
+  "outputName": "Magnetic Talisman"
+ },
+ {
+  "output": "MANGROVE_GRIPPERS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SEA_LUMIES": 6,
+   "MANGCORE": 6
+  },
+  "sell": "ah",
+  "outputName": "Mangrove Grippers"
+ },
+ {
+  "output": "MANGROVE_LOCKET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MANGROVE_LOG": 20,
+   "SEA_LUMIES": 32
+  },
+  "sell": "ah",
+  "outputName": "Mangrove Locket"
+ },
+ {
+  "output": "MANGROVE_VINE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_MANGROVE_LOG": 64,
+   "ENCHANTED_SEA_LUMIES": 1,
+   "STRETCHING_STICKS": 64
+  },
+  "sell": "ah",
+  "outputName": "Moonglade Belt"
+ },
+ {
+  "output": "MINE_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COAL": 4,
+   "ENCHANTED_COBBLESTONE": 1
+  },
+  "sell": "ah",
+  "outputName": "Mine Affinity Talisman"
+ },
+ {
+  "output": "MURKWATER_TRAVEL_SCROLL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ENDER_PEARL": 16,
+   "MANGROVE_LOG": 512
+  },
+  "sell": "ah",
+  "outputName": "Travel Scroll to Murkwater Loch"
+ },
+ {
+  "output": "MUSEUM_TRAVEL_SCROLL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BONE": 128,
+   "ENCHANTED_ENDER_PEARL": 16
+  },
+  "sell": "ah",
+  "outputName": "Travel Scroll to Museum"
+ },
+ {
+  "output": "NOT_VERY_MOLDY_BREAD",
+  "count": 1,
+  "ingredients": {
+   "CORNUCOPIA": 32,
+   "FINE_FLOUR": 16
+  },
+  "sell": "ah",
+  "outputName": "Not Very Moldy Bread"
+ },
+ {
+  "output": "ORE_LASER",
+  "count": 1,
+  "ingredients": {
+   "COBBLESTONE": 448,
+   "ENCHANTED_EMERALD": 1,
+   "ENCHANTED_REDSTONE": 1
+  },
+  "sell": "ah",
+  "outputName": "Ore Laser"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_COMBAT_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SPIDER_EYE": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Combat Compactor 4000"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_FARMING_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CARROT": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Farming Compactor 4000"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_FISHING_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_CLAY_BALL": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Fishing Compactor 4000"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_FORAGING_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SPRUCE_LOG": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Foraging Compactor 4000"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_HUSBANDRY_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Husbandry Compactor 4000"
+ },
+ {
+  "output": "PERSONAL_COMPACTOR_MINING_4000",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_REDSTONE": 6
+  },
+  "sell": "ah",
+  "outputName": "Personal Mining Compactor 4000"
+ },
+ {
+  "output": "PET_ITEM_HARDENED_SCALES_UNCOMMON",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DIAMOND": 5,
+   "ENCHANTED_IRON": 4
+  },
+  "sell": "ah",
+  "outputName": "Diamond Scales"
+ },
+ {
+  "output": "PET_ITEM_LUCKY_CLOVER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 256,
+   "PET_ITEM_LUCKY_CLOVER_DROP": 1
+  },
+  "sell": "ah",
+  "outputName": "Lucky Clover"
+ },
+ {
+  "output": "PET_ITEM_TEXTBOOK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI_BLOCK": 8,
+   "ENCHANTED_PAPER": 64
+  },
+  "sell": "ah",
+  "outputName": "Textbook"
+ },
+ {
+  "output": "POCKET_LIGHTNING_ROD",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 48
+  },
+  "sell": "ah",
+  "outputName": "Pocket Lightning Rod"
+ },
+ {
+  "output": "POIGNANT_CARROT_BAIT",
+  "count": 1,
+  "ingredients": {
+   "CARROT_BAIT": 1,
+   "CARROT_ZEST": 32
+  },
+  "sell": "ah",
+  "outputName": "Poignant Carrot Bait"
+ },
+ {
+  "output": "POLTERGEIST_PITCHFORK",
+  "count": 1,
+  "ingredients": {
+   "BEJEWELED_HANDLE": 2,
+   "ECTOPLASM": 3
+  },
+  "sell": "ah",
+  "outputName": "Poltergeist Pitchfork"
+ },
+ {
+  "output": "PRESSURE_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "DEEP_ROOT": 1,
+   "ENCHANTED_SEA_LUMIES": 8
+  },
+  "sell": "ah",
+  "outputName": "Pressure Talisman"
+ },
+ {
+  "output": "PRISMARINE_SINKER",
+  "count": 1,
+  "ingredients": {
+   "PRISMARINE_CRYSTALS": 8,
+   "PRISMARINE_SHARD": 8,
+   "WATER_LILY": 16
+  },
+  "sell": "ah",
+  "outputName": "Prismarine Sinker"
+ },
+ {
+  "output": "PUDDLE_JUMPER_HOOK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RAW_FISH": 32,
+   "LOTUS_GOLD": 2
+  },
+  "sell": "ah",
+  "outputName": "Puddle Jumper Hook"
+ },
+ {
+  "output": "RABBIT_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "RABBIT_HIDE": 4
+  },
+  "sell": "ah",
+  "outputName": "Rabbit Boots"
+ },
+ {
+  "output": "RABBIT_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "RABBIT_HIDE": 8
+  },
+  "sell": "ah",
+  "outputName": "Rabbit Chestplate"
+ },
+ {
+  "output": "RABBIT_HELMET",
+  "count": 1,
+  "ingredients": {
+   "RABBIT_HIDE": 5
+  },
+  "sell": "ah",
+  "outputName": "Rabbit Helmet"
+ },
+ {
+  "output": "RABBIT_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "RABBIT_HIDE": 7
+  },
+  "sell": "ah",
+  "outputName": "Rabbit Leggings"
+ },
+ {
+  "output": "RADIANT_POWER_ORB",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 8,
+   "WOLF_TOOTH": 16
+  },
+  "sell": "ah",
+  "outputName": "Radiant Power Orb"
+ },
+ {
+  "output": "RARE_HOOK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WATER_LILY": 64,
+   "OLD_LEATHER_BOOT": 1
+  },
+  "sell": "ah",
+  "outputName": "Rare Hook"
+ },
+ {
+  "output": "REDSTONE_REPULSOR",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LAPIS_LAZULI": 192,
+   "ENCHANTED_REDSTONE": 192,
+   "ENCHANTED_ROTTEN_FLESH": 4
+  },
+  "sell": "ah",
+  "outputName": "Redstone Repulsor"
+ },
+ {
+  "output": "RED_SWEATER",
+  "count": 1,
+  "ingredients": {
+   "LOTUS": 64,
+   "REDSTONE": 128
+  },
+  "sell": "ah",
+  "outputName": "Red Sweater"
+ },
+ {
+  "output": "RETIA_BASICA",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_FIG_LOG": 4,
+   "TENDER_WOOD": 4
+  },
+  "sell": "ah",
+  "outputName": "Small Huntrap"
+ },
+ {
+  "output": "SALTY_NOZZLE",
+  "count": 1,
+  "ingredients": {
+   "SALTED_SUNFLOWER_SEEDS": 96
+  },
+  "sell": "ah",
+  "outputName": "Salty Nozzle"
+ },
+ {
+  "output": "SCORPION_BOW",
+  "count": 1,
+  "ingredients": {
+   "SPIDER_CATALYST": 3,
+   "TARANTULA_WEB": 3
+  },
+  "sell": "ah",
+  "outputName": "Spider Shortbow"
+ },
+ {
+  "output": "SMALL_BAIT_SACK",
+  "count": 1,
+  "ingredients": {
+   "RAW_FISH": 8
+  },
+  "sell": "ah",
+  "outputName": "Small Bait Sack"
+ },
+ {
+  "output": "SMALL_DRAGON_SACK",
+  "count": 1,
+  "ingredients": {
+   "CRYSTAL_FRAGMENT": 8,
+   "DRAGON_CLAW": 4,
+   "ENCHANTED_LEATHER": 1
+  },
+  "sell": "ah",
+  "outputName": "Small Dragon Sack"
+ },
+ {
+  "output": "SMALL_FISH_BOWL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_FIG_LOG": 4,
+   "ENCHANTED_RAW_FISH": 1,
+   "TENDER_WOOD": 4
+  },
+  "sell": "ah",
+  "outputName": "Small Fish Bowl"
+ },
+ {
+  "output": "SMALL_GEMSTONE_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 1,
+   "ROUGH_RUBY_GEM": 80
+  },
+  "sell": "ah",
+  "outputName": "Small Gemstone Sack"
+ },
+ {
+  "output": "SMALL_LAVA_FISHING_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 1,
+   "MAGMA_FISH_SILVER": 8
+  },
+  "sell": "ah",
+  "outputName": "Small Lava Fishing Sack"
+ },
+ {
+  "output": "SMALL_MUTATIONS_SACK",
+  "count": 1,
+  "ingredients": {
+   "DUSTGRAIN": 4,
+   "ENCHANTED_LEATHER": 1,
+   "VEILSHROOM": 4
+  },
+  "sell": "ah",
+  "outputName": "Small Mutations Sack"
+ },
+ {
+  "output": "SMALL_NETHER_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SULPHUR": 8,
+   "KADA_LEAD": 20
+  },
+  "sell": "ah",
+  "outputName": "Small Nether Sack"
+ },
+ {
+  "output": "SMALL_SLAYER_SACK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 1,
+   "REVENANT_VISCERA": 8
+  },
+  "sell": "ah",
+  "outputName": "Small Slayer Sack"
+ },
+ {
+  "output": "SMELTING_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "COAL": 32
+  },
+  "sell": "ah",
+  "outputName": "Smelting Talisman"
+ },
+ {
+  "output": "SPECKLED_BELT",
+  "count": 1,
+  "ingredients": {
+   "DIAMOND": 32,
+   "EMERALD": 128
+  },
+  "sell": "ah",
+  "outputName": "Speckled Belt"
+ },
+ {
+  "output": "SPECKLED_CLOAK",
+  "count": 1,
+  "ingredients": {
+   "DIAMOND": 96,
+   "EMERALD": 128
+  },
+  "sell": "ah",
+  "outputName": "Speckled Cloak"
+ },
+ {
+  "output": "SPECKLED_GAUNTLET",
+  "count": 1,
+  "ingredients": {
+   "DIAMOND": 192,
+   "EMERALD": 96
+  },
+  "sell": "ah",
+  "outputName": "Speckled Gauntlet"
+ },
+ {
+  "output": "SPECKLED_NECKLACE",
+  "count": 1,
+  "ingredients": {
+   "DIAMOND": 96,
+   "EMERALD": 64
+  },
+  "sell": "ah",
+  "outputName": "Speckled Necklace"
+ },
+ {
+  "output": "SPEEDSTER_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUGAR": 4
+  },
+  "sell": "ah",
+  "outputName": "Speedster Boots"
+ },
+ {
+  "output": "SPEEDSTER_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUGAR": 8
+  },
+  "sell": "ah",
+  "outputName": "Speedster Chestplate"
+ },
+ {
+  "output": "SPEEDSTER_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUGAR": 5
+  },
+  "sell": "ah",
+  "outputName": "Speedster Helmet"
+ },
+ {
+  "output": "SPEEDSTER_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUGAR": 7
+  },
+  "sell": "ah",
+  "outputName": "Speedster Leggings"
+ },
+ {
+  "output": "SPIDER_QUEENS_STINGER",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_DARK_OAK_LOG": 12,
+   "ENCHANTED_SPIDER_EYE": 6,
+   "SOUL_STRING": 48
+  },
+  "sell": "ah",
+  "outputName": "Spider Queen's Stinger"
+ },
+ {
+  "output": "SPIKED_TALISMAN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_PUFFERFISH": 8
+  },
+  "sell": "ah",
+  "outputName": "Spiked Talisman"
+ },
+ {
+  "output": "SPONGE_BELT",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SPONGE": 5
+  },
+  "sell": "ah",
+  "outputName": "Sponge Belt"
+ },
+ {
+  "output": "SPONGE_BOOTS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WET_SPONGE": 4
+  },
+  "sell": "ah",
+  "outputName": "Sponge Boots"
+ },
+ {
+  "output": "SPONGE_CHESTPLATE",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WET_SPONGE": 8
+  },
+  "sell": "ah",
+  "outputName": "Sponge Chestplate"
+ },
+ {
+  "output": "SPONGE_HELMET",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WET_SPONGE": 5
+  },
+  "sell": "ah",
+  "outputName": "Sponge Helmet"
+ },
+ {
+  "output": "SPONGE_LEGGINGS",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_WET_SPONGE": 7
+  },
+  "sell": "ah",
+  "outputName": "Sponge Leggings"
+ },
+ {
+  "output": "SPONGE_SINKER",
+  "count": 1,
+  "ingredients": {
+   "SPONGE": 8,
+   "WATER_LILY": 16
+  },
+  "sell": "ah",
+  "outputName": "Sponge Sinker"
+ },
+ {
+  "output": "SUNDIAL",
+  "count": 1,
+  "ingredients": {
+   "CHLORONITE": 5,
+   "COMPACTED_SUNFLOWER": 16
+  },
+  "sell": "ah",
+  "outputName": "Sundial"
+ },
+ {
+  "output": "SUNFLOWER_HEAD",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_SUNFLOWER": 8
+  },
+  "sell": "ah",
+  "outputName": "Sunflower Head"
+ },
+ {
+  "output": "SVEN_GENERATOR_1",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_LEATHER": 1,
+   "WOLF_TOOTH": 80
+  },
+  "sell": "ah",
+  "outputName": "Sven Minion I"
+ },
+ {
+  "output": "TINY_SCAFFOLDING",
+  "count": 1,
+  "ingredients": {
+   "FIG_LOG": 64,
+   "STRETCHING_STICKS": 4
+  },
+  "sell": "ah",
+  "outputName": "Tiny Scaffolding"
+ },
+ {
+  "output": "TITAN_LINE",
+  "count": 1,
+  "ingredients": {
+   "BAYOU_WATER_ORB": 1,
+   "CONDENSED_WATER_LILY": 1,
+   "TITANOBOA_SHED": 1
+  },
+  "sell": "ah",
+  "outputName": "Titan Line"
+ },
+ {
+  "output": "TORRHUS_CANYON_PORTAL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ENDER_PEARL": 16,
+   "ENCHANTED_HELIX_LOG": 8
+  },
+  "sell": "ah",
+  "outputName": "Portal to the Torrhus Canyon"
+ },
+ {
+  "output": "TORRHUS_CANYON_TRAVEL_SCROLL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ENDER_PEARL": 16,
+   "HELIX_LOG": 512
+  },
+  "sell": "ah",
+  "outputName": "Travel Scroll to Torrhus Canyon"
+ },
+ {
+  "output": "TORRHUS_SPRINGS_TRAVEL_SCROLL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_ENDER_PEARL": 16,
+   "RUBY_VEILSHROOM": 128
+  },
+  "sell": "ah",
+  "outputName": "Travel Scroll to Torrhus Springs"
+ },
+ {
+  "output": "TRADE_TOKEN",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_EMERALD": 32,
+   "ENCHANTED_GOLD": 4
+  },
+  "sell": "ah",
+  "outputName": "Trade Token"
+ },
+ {
+  "output": "TROPHY_LINE",
+  "count": 1,
+  "ingredients": {
+   "LOTUS_GOLD": 6
+  },
+  "sell": "ah",
+  "outputName": "Trophy Line"
+ },
+ {
+  "output": "UNCOMMON_HOOK",
+  "count": 1,
+  "ingredients": {
+   "BUSTED_BELT_BUCKLE": 1,
+   "ENCHANTED_WATER_LILY": 2
+  },
+  "sell": "ah",
+  "outputName": "Uncommon Hook"
+ },
+ {
+  "output": "VENATOR_GENESIS",
+  "count": 1,
+  "ingredients": {
+   "STRETCHING_STICKS": 2,
+   "VINESAP": 3
+  },
+  "sell": "ah",
+  "outputName": "Worn Huntaxe - Genesis"
+ },
+ {
+  "output": "VENOMS_TOUCH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_BROWN_MUSHROOM": 120,
+   "ENCHANTED_SPIDER_EYE": 16,
+   "SOUL_STRING": 48
+  },
+  "sell": "ah",
+  "outputName": "Venom's Touch"
+ },
+ {
+  "output": "VENOMS_TOUCH",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_RED_MUSHROOM": 120,
+   "ENCHANTED_SPIDER_EYE": 10,
+   "SOUL_STRING": 48
+  },
+  "sell": "ah",
+  "outputName": "Venom's Touch"
+ },
+ {
+  "output": "WEATHER_STICK",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_COPPER_INGOT": 3
+  },
+  "sell": "ah",
+  "outputName": "Weather Wand"
+ },
+ {
+  "output": "WOODCUTTING_CRYSTAL",
+  "count": 1,
+  "ingredients": {
+   "ENCHANTED_QUARTZ": 1,
+   "ENCHANTED_SPRUCE_LOG": 96
+  },
+  "sell": "ah",
+  "outputName": "Woodcutting Crystal"
+ },
+ {
   "output": "AMALGAMATED_CRIMSONITE_NEW",
   "count": 2,
   "ingredients": {
@@ -9,7 +1731,9 @@
    "ENCHANTED_MYCELIUM": 8,
    "ENCHANTED_NETHER_STALK": 32,
    "ENCHANTED_RED_SAND": 8
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Amalgamated Crimsonite"
  },
  {
   "output": "AMALGAMATED_CRIMSONITE_NEW",
@@ -21,7 +1745,9 @@
    "ENCHANTED_RED_SAND_CUBE": 1,
    "MUTANT_NETHER_STALK": 4,
    "WHIPPED_MAGMA_CREAM": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Amalgamated Crimsonite"
  },
  {
   "output": "AUTO_SMELTER",
@@ -29,7 +1755,9 @@
   "ingredients": {
    "COAL": 1,
    "COBBLESTONE": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Auto Smelter"
  },
  {
   "output": "BACHELOR_ROSE",
@@ -37,7 +1765,9 @@
   "ingredients": {
    "COMPACTED_WILD_ROSE": 8,
    "RED_ROSE": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Bachelor's Rose"
  },
  {
   "output": "BAYOU_WATER_ORB",
@@ -52,7 +1782,9 @@
    "RUSTY_COIN": 64,
    "TORN_CLOTH": 32,
    "WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Bayou Water Orb"
  },
  {
   "output": "BEE_SALIVA",
@@ -60,7 +1792,9 @@
   "ingredients": {
    "ENCHANTED_HELIX_LOG": 64,
    "ENCHANTED_HONEYCOMB_BLOCK": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Bee Saliva"
  },
  {
   "output": "BLESSED_BAIT",
@@ -69,7 +1803,9 @@
    "GOLD_INGOT": 9,
    "PRISMARINE_CRYSTALS": 1,
    "RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Blessed Bait"
  },
  {
   "output": "BLOOMING_THORNS",
@@ -79,21 +1815,27 @@
    "COMPACTED_WILD_ROSE": 18,
    "THORNSHADE": 2,
    "THORN_FRAGMENT": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Blooming Thorns"
  },
  {
   "output": "BLUE_ICE_HUNK",
   "count": 1,
   "ingredients": {
    "ICE_HUNK": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Hunk of Blue Ice"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_BASIC",
   "count": 1,
   "ingredients": {
    "ENCHANTED_RAW_FISH": 2
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Basic Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_CARROT",
@@ -101,7 +1843,9 @@
   "ingredients": {
    "ENCHANTED_CARROT": 1,
    "ENCHANTED_RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Carrot Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_COMMON",
@@ -109,7 +1853,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "WALKER_SCUTE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Common Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_EPIC",
@@ -117,7 +1863,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "ENDSTONE_ROSE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Epic Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_FISH",
@@ -125,7 +1873,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 2,
    "ENCHANTED_RAW_SALMON": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Fish Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_ICE",
@@ -133,7 +1883,9 @@
   "ingredients": {
    "ENCHANTED_ICE": 1,
    "ENCHANTED_RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Ice Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_LEGENDARY",
@@ -141,7 +1893,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "GLISTENING_SCALE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Legendary Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_MYTHIC",
@@ -149,7 +1903,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "HYDRA_HEART": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Mythic Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_RARE",
@@ -157,7 +1913,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "LEECH_SUCKER": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Rare Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_SPOOKY",
@@ -165,7 +1923,9 @@
   "ingredients": {
    "ENCHANTED_PUMPKIN": 1,
    "ENCHANTED_RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Spooky Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_UNCOMMON",
@@ -173,7 +1933,9 @@
   "ingredients": {
    "ENCHANTED_RAW_FISH": 1,
    "SOGGY_SKULL": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Uncommon Bait"
  },
  {
   "output": "BOX_OF_FISHING_BAIT_WHALE",
@@ -182,14 +1944,18 @@
    "ENCHANTED_RAW_FISH": 1,
    "GLISTENING_SCALE": 1,
    "HYDRA_HEART": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Whale Bait"
  },
  {
   "output": "BOX_OF_SEEDS",
   "count": 1,
   "ingredients": {
    "ENCHANTED_SEEDS": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Box of Seeds"
  },
  {
   "output": "BRINE_TONIC",
@@ -198,7 +1964,9 @@
    "LUSHLILAC": 32,
    "SEA_BRINE": 1,
    "WET_WATER": 32
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Brine Tonic"
  },
  {
   "output": "BUCKET_OF_FROGSPAWN",
@@ -206,7 +1974,9 @@
   "ingredients": {
    "CONDENSED_WATER_LILY": 7,
    "LOTUS_WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Frogspawn Bucket"
  },
  {
   "output": "CARROT_BAIT",
@@ -214,28 +1984,36 @@
   "ingredients": {
    "CARROT_ITEM": 1,
    "RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Carrot Bait"
  },
  {
   "output": "COMPACTED_MOONFLOWER",
   "count": 1,
   "ingredients": {
    "ENCHANTED_MOONFLOWER": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Compacted Moonflower"
  },
  {
   "output": "COMPACTED_SUNFLOWER",
   "count": 1,
   "ingredients": {
    "ENCHANTED_SUNFLOWER": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Compacted Sunflower"
  },
  {
   "output": "COMPACTED_WILD_ROSE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_WILD_ROSE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Compacted Wild Rose"
  },
  {
   "output": "COMPACTOR",
@@ -243,21 +2021,27 @@
   "ingredients": {
    "ENCHANTED_COBBLESTONE": 7,
    "ENCHANTED_REDSTONE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Compactor"
  },
  {
   "output": "CONDENSED_HELIANTHUS",
   "count": 1,
   "ingredients": {
    "HELIANTHUS": 9
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Condensed Helianthus"
  },
  {
   "output": "CONDENSED_WATER_LILY",
   "count": 1,
   "ingredients": {
    "ENCHANTED_WATER_LILY": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Condensed Lily Pad"
  },
  {
   "output": "CORRUPTED_BAIT",
@@ -265,7 +2049,9 @@
   "ingredients": {
    "CORRUPTED_FRAGMENT": 1,
    "MAGMA_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Corrupted Bait"
  },
  {
   "output": "CROSSGUARD_POLISH",
@@ -273,7 +2059,9 @@
   "ingredients": {
    "ENCHANTED_DIAMOND": 32,
    "ENCHANTED_SLIME_BALL": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Crossguard Polish"
  },
  {
   "output": "DAEDALUS_NOTES",
@@ -284,7 +2072,9 @@
    "ENCHANTED_PAPER": 128,
    "GRIFFIN_FEATHER": 64,
    "MYTHOS_FRAGMENT": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Daedalus' Notes"
  },
  {
   "output": "DIAMOND_FLESH",
@@ -292,7 +2082,9 @@
   "ingredients": {
    "ENCHANTED_DIAMOND_BLOCK": 4,
    "ENCHANTED_ROTTEN_FLESH": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Diamond Flesh"
  },
  {
   "output": "DIRT_BOTTLE",
@@ -300,7 +2092,9 @@
   "ingredients": {
    "ENCHANTED_GLASS": 3,
    "SAND": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Bottle of Sand"
  },
  {
   "output": "DISPLACED_LEECH",
@@ -308,161 +2102,207 @@
   "ingredients": {
    "ENCHANTED_BONE": 64,
    "HEMOGLASS": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Displaced Leech"
  },
  {
   "output": "ENCHANTED_ACACIA_LOG",
   "count": 1,
   "ingredients": {
    "LOG_2": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Acacia Log"
  },
  {
   "output": "ENCHANTED_CACTUS_GREEN",
   "count": 1,
   "ingredients": {
    "CACTUS": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cactus Green"
  },
  {
   "output": "ENCHANTED_COAL",
   "count": 1,
   "ingredients": {
    "COAL": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Coal"
  },
  {
   "output": "ENCHANTED_COAL_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_COAL": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Coal Block"
  },
  {
   "output": "ENCHANTED_COBBLESTONE",
   "count": 1,
   "ingredients": {
    "COBBLESTONE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cobblestone"
  },
  {
   "output": "ENCHANTED_COOKED_PUFFERFISH",
   "count": 1,
   "ingredients": {
    "ENCHANTED_PUFFERFISH": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cooked Pufferfish"
  },
  {
   "output": "ENCHANTED_COOKED_RABBIT",
   "count": 1,
   "ingredients": {
    "ENCHANTED_RABBIT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cooked Rabbit"
  },
  {
   "output": "ENCHANTED_COOKED_TROPICAL_FISH",
   "count": 1,
   "ingredients": {
    "ENCHANTED_CLOWNFISH": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cooked Tropical Fish"
  },
  {
   "output": "ENCHANTED_COOKIE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_COCOA": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Cookie"
  },
  {
   "output": "ENCHANTED_COPPER_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_COPPER_INGOT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Copper Block"
  },
  {
   "output": "ENCHANTED_COPPER_INGOT",
   "count": 1,
   "ingredients": {
    "COPPER_INGOT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Copper Ingot"
  },
  {
   "output": "ENCHANTED_DIAMOND",
   "count": 1,
   "ingredients": {
    "DIAMOND": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Diamond"
  },
  {
   "output": "ENCHANTED_DIAMOND_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_DIAMOND": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Diamond Block"
  },
  {
   "output": "ENCHANTED_EMERALD",
   "count": 1,
   "ingredients": {
    "EMERALD": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Emerald"
  },
  {
   "output": "ENCHANTED_EMERALD_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_EMERALD": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Emerald Block"
  },
  {
   "output": "ENCHANTED_FIG_LOG",
   "count": 1,
   "ingredients": {
    "FIG_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Fig Log"
  },
  {
   "output": "ENCHANTED_GLASS",
   "count": 1,
   "ingredients": {
    "ENCHANTED_SAND": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Glass"
  },
  {
   "output": "ENCHANTED_GOLD",
   "count": 1,
   "ingredients": {
    "GOLD_INGOT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Gold Ingot"
  },
  {
   "output": "ENCHANTED_GOLDEN_CARROT",
   "count": 1,
   "ingredients": {
    "ENCHANTED_CARROT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Golden Carrot"
  },
  {
   "output": "ENCHANTED_HELIX_LOG",
   "count": 1,
   "ingredients": {
    "HELIX_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Helix Log"
  },
  {
   "output": "ENCHANTED_HONEYCOMB",
   "count": 1,
   "ingredients": {
    "HONEYCOMB": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Honeycomb"
  },
  {
   "output": "ENCHANTED_HONEYCOMB_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_HONEYCOMB": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Honeycomb Block"
  },
  {
   "output": "ENCHANTED_HOPPER",
@@ -470,63 +2310,81 @@
   "ingredients": {
    "BUDGET_HOPPER": 1,
    "ENCHANTED_GOLD_BLOCK": 5
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Golden Hopper"
  },
  {
   "output": "ENCHANTED_HUGE_MUSHROOM_1",
   "count": 1,
   "ingredients": {
    "ENCHANTED_BROWN_MUSHROOM": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Brown Mushroom Block"
  },
  {
   "output": "ENCHANTED_HUGE_MUSHROOM_2",
   "count": 1,
   "ingredients": {
    "ENCHANTED_RED_MUSHROOM": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Red Mushroom Block"
  },
  {
   "output": "ENCHANTED_ICE",
   "count": 1,
   "ingredients": {
    "ICE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Ice"
  },
  {
   "output": "ENCHANTED_ICE",
   "count": 9,
   "ingredients": {
    "PACKED_ICE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Ice"
  },
  {
   "output": "ENCHANTED_INK_PUDDLE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_INK_SACK": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Ink Puddle"
  },
  {
   "output": "ENCHANTED_IRON",
   "count": 1,
   "ingredients": {
    "IRON_INGOT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Iron Ingot"
  },
  {
   "output": "ENCHANTED_IRON_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_IRON": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Iron Block"
  },
  {
   "output": "ENCHANTED_LAPIS_LAZULI_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_LAPIS_LAZULI": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Lapis Lazuli Block"
  },
  {
   "output": "ENCHANTED_LAVA_BUCKET",
@@ -534,140 +2392,180 @@
   "ingredients": {
    "ENCHANTED_COAL_BLOCK": 2,
    "ENCHANTED_IRON": 3
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Lava Bucket"
  },
  {
   "output": "ENCHANTED_LEATHER",
   "count": 1,
   "ingredients": {
    "LEATHER": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Leather"
  },
  {
   "output": "ENCHANTED_MANGROVE_LOG",
   "count": 1,
   "ingredients": {
    "MANGROVE_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Mangrove Log"
  },
  {
   "output": "ENCHANTED_MOONFLOWER",
   "count": 1,
   "ingredients": {
    "MOONFLOWER": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Moonflower"
  },
  {
   "output": "ENCHANTED_OAK_LOG",
   "count": 1,
   "ingredients": {
    "LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Oak Log"
  },
  {
   "output": "ENCHANTED_RABBIT_HIDE",
   "count": 1,
   "ingredients": {
    "RABBIT_HIDE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Rabbit Hide"
  },
  {
   "output": "ENCHANTED_RAW_FISH",
   "count": 1,
   "ingredients": {
    "RAW_FISH": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Raw Cod"
  },
  {
   "output": "ENCHANTED_REDSTONE",
   "count": 1,
   "ingredients": {
    "REDSTONE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Redstone Dust"
  },
  {
   "output": "ENCHANTED_REDSTONE_BLOCK",
   "count": 1,
   "ingredients": {
    "ENCHANTED_REDSTONE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Redstone Block"
  },
  {
   "output": "ENCHANTED_RUBY_VEILSHROOM",
   "count": 1,
   "ingredients": {
    "RUBY_VEILSHROOM": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Ruby Veilshroom"
  },
  {
   "output": "ENCHANTED_SAND",
   "count": 1,
   "ingredients": {
    "SAND": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Sand"
  },
  {
   "output": "ENCHANTED_SEA_LUMIES",
   "count": 1,
   "ingredients": {
    "SEA_LUMIES": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Sea Lumies"
  },
  {
   "output": "ENCHANTED_SPONGE",
   "count": 1,
   "ingredients": {
    "SPONGE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Sponge"
  },
  {
   "output": "ENCHANTED_SUNFLOWER",
   "count": 1,
   "ingredients": {
    "DOUBLE_PLANT": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Sunflower"
  },
  {
   "output": "ENCHANTED_TENDER_WOOD",
   "count": 1,
   "ingredients": {
    "TENDER_WOOD": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Tender Wood"
  },
  {
   "output": "ENCHANTED_TURBO_GOURD",
   "count": 1,
   "ingredients": {
    "TURBO_GOURD": 5
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Turbo Gourd"
  },
  {
   "output": "ENCHANTED_VINESAP",
   "count": 1,
   "ingredients": {
    "VINESAP": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Vinesap"
  },
  {
   "output": "ENCHANTED_WATER_LILY",
   "count": 1,
   "ingredients": {
    "WATER_LILY": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Lily Pad"
  },
  {
   "output": "ENCHANTED_WET_SPONGE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_SPONGE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Wet Sponge"
  },
  {
   "output": "ENCHANTED_WILD_ROSE",
   "count": 1,
   "ingredients": {
    "WILD_ROSE": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Enchanted Wild Rose"
  },
  {
   "output": "EXALTED_LUSHLILAC_BONBON",
@@ -675,7 +2573,9 @@
   "ingredients": {
    "ENCHANTED_SEA_LUMIES": 4,
    "LUSHLILAC": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Exalted Lushlilac Bonbon"
  },
  {
   "output": "FAMILY_SIZED_POT_OF_HONEYCOMB",
@@ -683,7 +2583,9 @@
   "ingredients": {
    "ENCHANTED_HELIX_LOG": 32,
    "ENCHANTED_HONEYCOMB": 8
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Family-Sized Pot of Honeycomb"
  },
  {
   "output": "FEAST_BURGER",
@@ -693,14 +2595,18 @@
    "DEEPFRIES": 12,
    "ENCHANTED_HAY_BALE": 24,
    "FEASTFUNGUS": 12
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Feast Burger with a Side of Deepfries"
  },
  {
   "output": "FIGSTONE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_FIG_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Figstone"
  },
  {
   "output": "FRAGRANCED_BROWN_MUSHROOM_PASTE",
@@ -708,7 +2614,9 @@
   "ingredients": {
    "ENCHANTED_HUGE_MUSHROOM_1": 1,
    "FEASTFUNGUS": 2
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "\"Fragranced\" Brown Mushroom \"Paste\""
  },
  {
   "output": "FUEL_GABAGOOL",
@@ -716,7 +2624,9 @@
   "ingredients": {
    "CRUDE_GABAGOOL": 24,
    "SULPHURIC_COAL": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Fuel Gabagool"
  },
  {
   "output": "FUEL_GABAGOOL",
@@ -724,7 +2634,9 @@
   "ingredients": {
    "SULPHURIC_COAL": 8,
    "VERY_CRUDE_GABAGOOL": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Fuel Gabagool"
  },
  {
   "output": "FULL_JAW_FANGING_KIT",
@@ -733,7 +2645,9 @@
    "ENCHANTED_BONE_BLOCK": 3,
    "ENCHANTED_REDSTONE_BLOCK": 3,
    "HEMOGLASS": 32
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Full-Jaw Fanging Kit"
  },
  {
   "output": "FUN_SIZED_POT_OF_HONEYCOMB",
@@ -741,7 +2655,9 @@
   "ingredients": {
    "HELIX_LOG": 64,
    "HONEYCOMB": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Fun-Sized Pot of Honeycomb"
  },
  {
   "output": "GEOMETRIC_ODDITY",
@@ -752,7 +2668,9 @@
    "REVERSE_REFORGE_STONE_CORE": 1,
    "RUSTY_COIN": 16,
    "TREASURE_BAIT": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Geometric Oddity"
  },
  {
   "output": "HASHBROWN",
@@ -761,14 +2679,18 @@
    "DEEPFRIES": 12,
    "ENCHANTED_BAKED_POTATO": 16,
    "SUNFLOWER_OIL": 8
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Hashbrown"
  },
  {
   "output": "HELIXIS",
   "count": 1,
   "ingredients": {
    "ENCHANTED_HELIX_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Helixis"
  },
  {
   "output": "HOTSPOT_BAIT",
@@ -776,7 +2698,9 @@
   "ingredients": {
    "ENCHANTED_PUFFERFISH": 1,
    "SCORCHED_CRAB_STICK": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Hotspot Bait"
  },
  {
   "output": "HOTSPOT_WATER_ORB",
@@ -791,7 +2715,9 @@
    "SEARED_ESCARGOT": 16,
    "SINGED_POWDER": 8,
    "WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Hotspot Water Orb"
  },
  {
   "output": "HOT_BAIT",
@@ -799,7 +2725,9 @@
   "ingredients": {
    "BLAZE_ASHES": 1,
    "MAGMA_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Hot Bait"
  },
  {
   "output": "ICE_BAIT",
@@ -807,7 +2735,9 @@
   "ingredients": {
    "ICE": 1,
    "RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Ice Bait"
  },
  {
   "output": "JACOBS_PARTICIPATION_MEDAL",
@@ -815,7 +2745,9 @@
   "ingredients": {
    "BOTROOT": 32,
    "JACOBS_TICKET": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Jacob's Participation Medal"
  },
  {
   "output": "JUMBO_POT_OF_HONEYCOMB",
@@ -823,7 +2755,9 @@
   "ingredients": {
    "ENCHANTED_HONEYCOMB": 16,
    "HELIXIS": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Jumbo Pot of Honeycomb"
  },
  {
   "output": "LAVA_WATER_ORB",
@@ -837,7 +2771,9 @@
    "MOOGMA_PELT": 64,
    "THUNDER_SHARDS": 2,
    "WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Lava Water Orb"
  },
  {
   "output": "LAZULIAN_BRAIN",
@@ -845,7 +2781,9 @@
   "ingredients": {
    "ENCHANTED_LAPIS_LAZULI": 160,
    "ENCHANTED_ROTTEN_FLESH": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Lazulian Brain"
  },
  {
   "output": "LIVING_ALLOY",
@@ -854,28 +2792,36 @@
    "ENCHANTED_COPPER_INGOT": 8,
    "ENCHANTED_GOLD": 16,
    "ENCHANTED_IRON": 12
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Living Alloy"
  },
  {
   "output": "LOTUS_DIAMOND",
   "count": 1,
   "ingredients": {
    "LOTUS_GOLD": 20
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Diamond Lotus"
  },
  {
   "output": "LOTUS_GOLD",
   "count": 1,
   "ingredients": {
    "LOTUS_SILVER": 80
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Gold Lotus"
  },
  {
   "output": "LOTUS_SILVER",
   "count": 1,
   "ingredients": {
    "LOTUS": 80
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Silver Lotus"
  },
  {
   "output": "LOTUS_WATER_ORB",
@@ -886,7 +2832,9 @@
    "REVERSE_REFORGE_STONE_CORE": 8,
    "UNLUCKY_DOUBLOON": 8,
    "WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Lotus Water Orb"
  },
  {
   "output": "LUSHLILAC_BONBON",
@@ -894,21 +2842,27 @@
   "ingredients": {
    "LUSHLILAC": 4,
    "SEA_LUMIES": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Lushlilac Bonbon"
  },
  {
   "output": "MANGCORE",
   "count": 1,
   "ingredients": {
    "ENCHANTED_MANGROVE_LOG": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Mangcore"
  },
  {
   "output": "MANGROVE_GEM",
   "count": 1,
   "ingredients": {
    "ENCHANTED_MANGROVE_LOG": 144
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Mangrove Gem"
  },
  {
   "output": "MARSHROOM",
@@ -917,14 +2871,18 @@
    "ENCHANTED_VINESAP": 4,
    "STRETCHING_STICKS": 64,
    "WET_WATER": 16
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Marshroom"
  },
  {
   "output": "MINNOW_BAIT",
   "count": 1,
   "ingredients": {
    "RAW_FISH": 2
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Basic Bait"
  },
  {
   "output": "MOONDEW",
@@ -932,7 +2890,9 @@
   "ingredients": {
    "CRYSTALIZED_MOONLIGHT": 2,
    "ENCHANTED_ENDSTONE": 16
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Moondew"
  },
  {
   "output": "MOONSTONE",
@@ -940,7 +2900,9 @@
   "ingredients": {
    "COMPACTED_MOONFLOWER": 8,
    "FINE_AMETHYST_GEM": 8
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Moonstone"
  },
  {
   "output": "OCEANDY",
@@ -948,14 +2910,18 @@
   "ingredients": {
    "LUSHLILAC": 4,
    "WET_WATER": 4
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Oceandy"
  },
  {
   "output": "PACKED_ICE",
   "count": 1,
   "ingredients": {
    "ICE": 9
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Packed Ice"
  },
  {
   "output": "POTTED_CACTUS",
@@ -965,7 +2931,9 @@
    "ENCHANTED_CACTUS": 1,
    "ENCHANTED_CLAY_BLOCK": 1,
    "THORNSHADE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Potted Cactus"
  },
  {
   "output": "PRICKLY_CREEPER",
@@ -974,14 +2942,18 @@
    "CACTUS_FLOWER": 16,
    "ENCHANTED_CACTUS": 7,
    "ENCHANTED_GUNPOWDER": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Prickly Creeper"
  },
  {
   "output": "PRICKLY_KISS",
   "count": 1,
   "ingredients": {
    "ENCHANTED_WILD_ROSE": 5
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Prickly Kiss"
  },
  {
   "output": "PRIME_LUSHLILAC_BONBON",
@@ -989,7 +2961,9 @@
   "ingredients": {
    "LUSHLILAC": 12,
    "SEA_LUMIES": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Prime Lushlilac Bonbon"
  },
  {
   "output": "ROYAL_JELLY",
@@ -997,14 +2971,18 @@
   "ingredients": {
    "FLORAL_GELATIN": 64,
    "JELLY": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Royal Jelly"
  },
  {
   "output": "SHARK_BAIT",
   "count": 16,
   "ingredients": {
    "SHARK_FIN": 2
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Shark Bait"
  },
  {
   "output": "SHARK_WATER_ORB",
@@ -1016,7 +2994,9 @@
    "NURSE_SHARK_TOOTH": 12,
    "TIGER_SHARK_TOOTH": 4,
    "WATER_ORB": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Shark Water Orb"
  },
  {
   "output": "SLAYER_PROMOTION",
@@ -1025,7 +3005,9 @@
    "ENCHANTED_COOKED_MUTTON": 32,
    "ENCHANTED_PAPER": 64,
    "GOLDEN_TOOTH": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Slayer Promotion"
  },
  {
   "output": "SLIMERALD",
@@ -1033,14 +3015,18 @@
   "ingredients": {
    "ENCHANTED_EMERALD": 8,
    "ENCHANTED_SLIME_BALL": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Slimerald"
  },
  {
   "output": "SMALL_ENCHANTED_CHEST",
   "count": 1,
   "ingredients": {
    "LOG": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Small Storage"
  },
  {
   "output": "SPOOKY_BAIT",
@@ -1048,7 +3034,9 @@
   "ingredients": {
    "PUMPKIN": 1,
    "RAW_FISH": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Spooky Bait"
  },
  {
   "output": "SPOOKY_WATER_ORB",
@@ -1058,7 +3046,9 @@
    "SOUL_FRAGMENT": 1,
    "WATER_ORB": 1,
    "WEREWOLF_SKIN": 24
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Spooky Water Orb"
  },
  {
   "output": "SULPHURIC_COAL",
@@ -1067,7 +3057,9 @@
    "CHILI_PEPPER": 4,
    "ENCHANTED_COAL": 12,
    "ENCHANTED_SULPHUR": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Sulphuric Coal"
  },
  {
   "output": "SULPHURIC_COAL",
@@ -1075,14 +3067,18 @@
   "ingredients": {
    "ENCHANTED_COAL": 12,
    "ENCHANTED_SULPHUR": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Sulphuric Coal"
  },
  {
   "output": "SUNFLOWER_OIL",
   "count": 1,
   "ingredients": {
    "ENCHANTED_SUNFLOWER": 9
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Sunflower Oil"
  },
  {
   "output": "SUNSTONE",
@@ -1090,7 +3086,9 @@
   "ingredients": {
    "COMPACTED_SUNFLOWER": 8,
    "FINE_TOPAZ_GEM": 8
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Sunstone"
  },
  {
   "output": "SUPER_COMPACTOR_3000",
@@ -1099,7 +3097,9 @@
    "COMPACTOR": 1,
    "ENCHANTED_COBBLESTONE": 224,
    "ENCHANTED_REDSTONE": 32
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Super Compactor 3000"
  },
  {
   "output": "TURBO_GOURD",
@@ -1109,7 +3109,9 @@
    "GLOOMGOURD": 2,
    "POLISHED_PUMPKIN": 2,
    "SQUASH": 2
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Turbo Gourd"
  },
  {
   "output": "UNALLOYED_SPEED",
@@ -1117,14 +3119,18 @@
   "ingredients": {
    "CANE_KNOT": 32,
    "ENCHANTED_SUGAR": 512
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Unalloyed Speed"
  },
  {
   "output": "VEILSHROOM_BUNCH",
   "count": 1,
   "ingredients": {
    "ENCHANTED_RUBY_VEILSHROOM": 160
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Veilshroom Bunch"
  },
  {
   "output": "WATER_ORB",
@@ -1139,7 +3145,9 @@
    "ENCHANTED_RAW_SALMON": 16,
    "ENCHANTED_SPONGE": 16,
    "ENCHANTED_WATER_LILY": 16
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Water Orb"
  },
  {
   "output": "WINTER_WATER_ORB",
@@ -1151,7 +3159,9 @@
    "ICE_HUNK": 128,
    "WATER_ORB": 1,
    "WHITE_GIFT": 64
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Winter Water Orb"
  },
  {
   "output": "WORM_BAIT",
@@ -1159,6 +3169,8 @@
   "ingredients": {
    "CLAY_BALL": 1,
    "WORM_MEMBRANE": 1
-  }
+  },
+  "sell": "bazaar",
+  "outputName": "Worm Bait"
  }
 ]
